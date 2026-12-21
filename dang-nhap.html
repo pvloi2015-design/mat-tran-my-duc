@@ -62,7 +62,7 @@
         const userId = data.user.id;
         const { data: profile, error: profileError } = await client
           .from('profiles')
-          .select('id, organization_id, role, is_active')
+          .select('id, organization_id, role, is_active, must_change_password')
           .eq('id', userId)
           .maybeSingle();
         if (profileError) throw profileError;
@@ -78,8 +78,14 @@
         sessionStorage.setItem('matran_profile', JSON.stringify({
           id: profile.id,
           organization_id: profile.organization_id,
-          role: profile.role
+          role: profile.role,
+          must_change_password: !!profile.must_change_password
         }));
+        if (profile.must_change_password) {
+          showMessage('Tài khoản đang sử dụng mật khẩu tạm. Vui lòng đổi mật khẩu mới.', 'success');
+          window.location.href = './doi-mat-khau.html';
+          return;
+        }
         showMessage('Đăng nhập thành công. Đang chuyển đến trang quản trị...', 'success');
         window.location.href = './quan-tri.html';
       } catch (error) {
