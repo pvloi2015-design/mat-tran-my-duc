@@ -68,6 +68,37 @@
   }
 }
 
+/* HOÀN THIỆN NÚT SỔ XUỐNG */
+.org-accordion > summary {
+  list-style: none !important;
+  position: relative;
+  padding: 12px 35px 12px 5px;
+}
+
+.org-accordion > summary::marker {
+  content: "";
+}
+
+.org-accordion > summary::-webkit-details-marker {
+  display: none !important;
+}
+
+.org-accordion > summary::after {
+  content: "+";
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #a90000;
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.org-accordion[open] > summary::after {
+  content: "−";
+  transform: translateY(-50%);
+}
+
   <style>
   
 /* NHÓM TỔ CHỨC DẠNG SỔ XUỐNG */
