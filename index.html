@@ -1,713 +1,425 @@
-
 <!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
   <meta name="description" content="Cổng thông tin hoạt động Mặt trận và các tổ chức thành viên xã Mỹ Đức">
-
-  <meta name="theme-color" content="#a90000">
-
-  <title>Ủy ban Mặt trận Tổ quốc Việt Nam xã Mỹ Đức</title>
-
+  <meta name="theme-color" content="#a60000">
+  <title>Mặt trận Tổ quốc Việt Nam xã Mỹ Đức</title>
   <style>
-    /* ==============================
-       1. THIẾT LẬP CHUNG
-    ============================== */
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+    :root {
+      --red: #a60000;
+      --red-dark: #850000;
+      --red-light: #d9472f;
+      --ink: #263445;
+      --muted: #687383;
+      --line: #e2e6eb;
+      --paper: #ffffff;
+      --page: #f3f5f8;
+      --footer: #1e2b3a;
+      --container: 1200px;
     }
 
-    html {
-      scroll-behavior: smooth;
-      scroll-padding-top: 100px;
-    }
-
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--page);
       font-family: Arial, Helvetica, sans-serif;
-      color: #263445;
-      background: #f3f5f8;
+      font-size: 15px;
       line-height: 1.6;
-      font-size: 14px;
     }
-
-    a {
-      text-decoration: none;
-      color: inherit;
-    }
-
-    .container {
-      width: min(1200px, 92%);
-      margin: 0 auto;
-    }
-
-    /* ==============================
-       2. THANH THÔNG TIN PHÍA TRÊN
-    ============================== */
-
-    .top-bar {
-      background: #920000;
-      color: white;
+    a { color: inherit; }
+    .topline {
+      min-height: 24px;
+      padding: 4px 16px;
+      color: #fff;
+      background: var(--red-dark);
       text-align: center;
-      padding: 7px 12px;
       font-size: 11px;
-      font-weight: bold;
-      letter-spacing: 0.3px;
+      font-weight: 700;
+      letter-spacing: .25px;
     }
-
-    /* ==============================
-       3. HEADER
-    ============================== */
-
     .site-header {
-      background: #ffffff;
-      border-bottom: 1px solid #eeeeee;
+      background: #fff;
+      border-bottom: 1px solid #eee;
     }
-
     .header-inner {
-      min-height: 88px;
+      width: min(var(--container), 92%);
+      min-height: 82px;
+      margin: 0 auto;
       display: flex;
       align-items: center;
       gap: 16px;
     }
-
     .logo {
-      width: 54px;
-      height: 54px;
-      flex-shrink: 0;
+      width: 48px;
+      height: 48px;
+      flex: 0 0 48px;
+      display: grid;
+      place-items: center;
       border-radius: 50%;
-      background: #a90000;
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      font-weight: bold;
-      border: 3px solid #f5dada;
-    }
-
-    .brand h1 {
-      color: #990000;
-      font-size: 21px;
-      line-height: 1.35;
+      color: #fff;
+      background: var(--red);
+      font-size: 17px;
       font-weight: 800;
+      border: 2px solid #f2d7d7;
     }
-
+    .brand h1 {
+      margin: 0;
+      color: var(--red);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(17px, 2vw, 24px);
+      line-height: 1.25;
+    }
     .brand p {
-      color: #69717c;
+      margin: 4px 0 0;
+      color: var(--muted);
       font-size: 12px;
-      margin-top: 4px;
     }
-
-    /* ==============================
-       4. THANH ĐIỀU HƯỚNG
-    ============================== */
-
     .main-nav {
-      background: #a90000;
-      box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+      background: var(--red);
+      box-shadow: 0 2px 5px #00000012;
     }
-
     .nav-inner {
+      width: min(var(--container), 92%);
+      min-height: 42px;
+      margin: 0 auto;
       display: flex;
       align-items: center;
+      gap: 28px;
       flex-wrap: wrap;
-      min-height: 42px;
-      gap: 4px;
     }
-
-    .main-nav a {
-      display: block;
-      color: #ffffff;
-      padding: 12px 14px;
+    .nav-inner a {
+      display: inline-block;
+      padding: 12px 0;
+      color: #fff;
+      text-decoration: none;
       font-size: 12px;
-      font-weight: bold;
-      transition: background 0.2s;
+      font-weight: 700;
+      transition: opacity .2s ease;
     }
+    .nav-inner a:hover { opacity: .78; }
 
-    .main-nav a:hover {
-      background: #780000;
+    .container {
+      width: min(var(--container), 92%);
+      margin: 0 auto;
     }
-
-    /* ==============================
-       5. BANNER GIỚI THIỆU
-    ============================== */
-
     .hero {
       position: relative;
       overflow: hidden;
-      margin: 25px auto 24px;
-      min-height: 230px;
-      border-radius: 11px;
-      padding: 36px 34px;
-      color: #ffffff;
-      background: linear-gradient(115deg, #940000, #bd2115, #d44b32);
+      margin: 28px auto 24px;
+      padding: 42px 38px;
+      min-height: 205px;
       display: flex;
       align-items: center;
-      box-shadow: 0 5px 16px rgba(120,0,0,0.12);
+      border-radius: 12px;
+      color: #fff;
+      background: linear-gradient(112deg, #970000 0%, #b91e12 58%, #d94b32 100%);
+      box-shadow: 0 8px 22px #8b00001c;
     }
-
     .hero::after {
       content: "";
       position: absolute;
-      width: 280px;
-      height: 280px;
-      border: 35px solid rgba(255,255,255,0.06);
+      width: 300px;
+      height: 300px;
+      right: 5%;
+      bottom: -215px;
+      border: 24px solid #ffffff12;
       border-radius: 50%;
-      right: 35px;
-      bottom: -190px;
+      box-shadow: 0 0 0 25px #ffffff08, 0 0 0 55px #ffffff06;
+      pointer-events: none;
     }
-
-    .hero-content {
-      position: relative;
-      z-index: 1;
-      max-width: 720px;
-    }
-
+    .hero-content { position: relative; z-index: 1; max-width: 720px; }
     .hero-label {
       display: inline-block;
-      border: 1px solid rgba(255,255,255,0.5);
-      border-radius: 30px;
-      padding: 5px 12px;
-      font-size: 10px;
-      font-weight: bold;
-      margin-bottom: 13px;
-    }
-
-    .hero h2 {
-      font-size: 29px;
-      line-height: 1.3;
       margin-bottom: 10px;
+      padding: 4px 12px;
+      border: 1px solid #ffffff75;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .3px;
     }
-
-    .hero p {
-      font-size: 13px;
-      line-height: 1.8;
-      max-width: 680px;
-      margin-bottom: 17px;
+    .hero h2 {
+      margin: 0 0 8px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(23px, 3vw, 34px);
+      line-height: 1.2;
     }
-
+    .hero p { max-width: 690px; margin: 0 0 17px; font-size: 14px; }
     .hero-button {
       display: inline-block;
-      background: #ffffff;
-      color: #990000;
-      padding: 10px 17px;
+      padding: 9px 15px;
       border-radius: 4px;
+      color: var(--red);
+      background: #fff;
+      text-decoration: none;
       font-size: 11px;
-      font-weight: bold;
-      transition: 0.2s;
-    }
-
-    .hero-button:hover {
-      background: #f8e8e8;
-      transform: translateY(-2px);
-    }
-
-    /* ==============================
-       6. CẤU TRÚC CÁC KHU VỰC
-    ============================== */
-
-    .section {
-      margin-bottom: 23px;
-    }
-
-    .section-heading {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-      border-left: 4px solid #a90000;
-      padding-left: 10px;
-    }
-
-    .section-heading h2 {
-      color: #990000;
-      font-size: 17px;
       font-weight: 800;
     }
-
-    .more {
-      color: #990000;
-      font-size: 11px;
-      font-weight: bold;
-    }
-
-    .more:hover {
-      text-decoration: underline;
-    }
-
-    /* ==============================
-       7. HOẠT ĐỘNG MẶT TRẬN
-    ============================== */
-
-    .feature-grid {
-      display: grid;
-      grid-template-columns: 1.2fr 1fr 1fr;
-      gap: 13px;
-    }
-
-    .feature-card {
-      min-height: 135px;
-      background: #ffffff;
-      border: 1px solid #e3e6eb;
-      border-radius: 7px;
-      padding: 17px;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.035);
-      transition: 0.2s;
-    }
-
-    .feature-card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 6px 15px rgba(0,0,0,0.08);
-    }
-
-    .feature-card.primary {
-      color: #ffffff;
-      background: linear-gradient(120deg, #990000, #c93625);
-      border: none;
-    }
-
-    .feature-label {
-      display: inline-block;
-      background: #fff0ed;
-      color: #a90000;
-      padding: 4px 8px;
-      border-radius: 3px;
-      font-size: 9px;
-      font-weight: bold;
-      margin-bottom: 9px;
-    }
-
-    .primary .feature-label {
-      background: rgba(255,255,255,0.18);
-      color: #ffffff;
-    }
-
-    .feature-card h3 {
-      font-size: 14px;
-      line-height: 1.5;
-      margin-bottom: 7px;
-      color: #990000;
-    }
-
-    .feature-card.primary h3 {
-      color: #ffffff;
-    }
-
-    .feature-card p {
-      font-size: 11px;
-      color: #68717c;
-      line-height: 1.7;
-    }
-
-    .feature-card.primary p {
-      color: #ffffff;
-    }
-
-    .feature-link {
-      display: inline-block;
-      color: #990000;
-      font-weight: bold;
-      font-size: 10px;
-      margin-top: 9px;
-    }
-
-    .primary .feature-link {
-      color: #ffffff;
-    }
-
-    /* ==============================
-       8. DANH MỤC TỔ CHỨC XỔ XUỐNG
-    ============================== */
-
-    .org-accordion {
-      background: #ffffff;
-      border: 1px solid #e0e4e9;
-      border-radius: 8px;
+    .section { margin: 24px 0; scroll-margin-top: 18px; }
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
       margin-bottom: 12px;
-      padding: 15px 17px;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.035);
     }
+    .section-heading h2 {
+      margin: 0;
+      padding-left: 10px;
+      border-left: 4px solid var(--red);
+      color: var(--red);
+      font-size: 18px;
+      line-height: 1.3;
+      font-weight: 800;
+    }
+    .more {
+      color: var(--red);
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .card {
+      min-width: 0;
+      padding: 17px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--paper);
+      box-shadow: 0 3px 12px #1c2b3a08;
+    }
+    .feature-card {
+      min-height: 145px;
+      color: #fff;
+      border-color: transparent;
+      background: linear-gradient(120deg, #a00000, #c93422);
+    }
+    .tag {
+      display: inline-block;
+      margin-bottom: 8px;
+      padding: 3px 8px;
+      border-radius: 3px;
+      color: var(--red);
+      background: #fff0ed;
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    .feature-card .tag { color: #fff; background: #ffffff25; }
+    .card h3 {
+      margin: 0 0 7px;
+      color: var(--red);
+      font-size: 15px;
+      line-height: 1.4;
+    }
+    .feature-card h3 { color: #fff; }
+    .card p { margin: 0; color: var(--muted); font-size: 12px; }
+    .feature-card p { color: #fff; }
+    .card-link {
+      display: inline-block;
+      margin-top: 10px;
+      color: var(--red);
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .feature-card .card-link { color: #fff; }
 
+    /* Hai nhóm tổ chức dạng sổ xuống */
+    .org-accordion {
+      margin-bottom: 12px;
+      overflow: hidden;
+      border: 1px solid #dfe4e9;
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 3px 12px #1c2b3a08;
+    }
     .org-accordion summary {
+      position: relative;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 14px;
+      min-height: 58px;
+      padding: 15px 18px 15px 42px;
       cursor: pointer;
       list-style: none;
-      position: relative;
-      padding: 2px 32px 10px 0;
-      color: #990000;
-      font-weight: bold;
-      font-size: 13px;
-      border-bottom: 1px solid #eeeeee;
+      user-select: none;
     }
-
-    .org-accordion summary::-webkit-details-marker {
-      display: none;
-    }
-
+    .org-accordion summary::-webkit-details-marker { display: none; }
     .org-accordion summary::before {
-      content: "▸";
-      margin-right: 8px;
-      font-size: 15px;
-      transition: transform 0.2s;
+      content: "›";
+      position: absolute;
+      left: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--red);
+      font-size: 25px;
+      font-weight: 700;
+      transition: transform .2s ease;
     }
-
-    .org-accordion[open] summary::before {
-      transform: rotate(90deg);
-    }
-
+    .org-accordion[open] summary::before { transform: translateY(-50%) rotate(90deg); }
     .org-accordion summary::after {
       content: "+";
-      position: absolute;
-      right: 5px;
-      top: 0;
-      font-size: 22px;
-      color: #990000;
-      font-weight: normal;
+      color: var(--red);
+      font-size: 21px;
+      font-weight: 700;
     }
-
-    .org-accordion[open] summary::after {
-      content: "−";
+    .org-accordion[open] summary::after { content: "−"; }
+    .org-summary-title {
+      color: var(--red);
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
     }
-
     .org-count {
-      color: #777777;
+      margin-left: auto;
+      color: #7b8490;
       font-size: 12px;
-      font-weight: normal;
+      font-weight: 400;
       white-space: nowrap;
     }
-
+    .org-content {
+      padding: 0 16px 17px;
+      border-top: 1px solid var(--line);
+      animation: reveal .22s ease;
+    }
+    @keyframes reveal {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
     .org-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 12px;
       padding-top: 15px;
     }
-
     .org-card {
-      min-height: 115px;
-      border: 1px solid #e1e5e9;
-      border-radius: 5px;
-      padding: 15px 10px;
-      text-align: center;
-      background: #ffffff;
-      transition: all 0.2s ease;
-    }
-
-    .org-card:hover {
-      border-color: #ad0000;
-      background: #fffafa;
-      transform: translateY(-3px);
-      box-shadow: 0 4px 12px rgba(150,0,0,0.08);
-    }
-
-    .org-code {
-      display: inline-flex;
+      display: flex;
+      min-height: 112px;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      background: #fff0ed;
-      color: #a90000;
-      font-size: 12px;
-      font-weight: bold;
-      margin-bottom: 8px;
+      padding: 14px 10px;
+      border: 1px solid #e1e5e9;
+      border-radius: 5px;
+      color: var(--ink);
+      background: #fff;
+      text-align: center;
+      text-decoration: none;
+      transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease;
     }
-
-    .org-card h3 {
-      color: #990000;
-      font-size: 12px;
-      margin-bottom: 5px;
+    .org-card:hover {
+      transform: translateY(-2px);
+      border-color: #c98a8a;
+      box-shadow: 0 5px 14px #8d000012;
     }
-
-    .org-card p {
-      color: #737b85;
-      font-size: 10px;
-      line-height: 1.5;
-    }
-
-    /* ==============================
-       9. THẺ NỘI DUNG CHUNG
-    ============================== */
-
-    .card {
-      background: #ffffff;
-      border: 1px solid #e2e6eb;
-      border-radius: 7px;
-      padding: 17px;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.035);
-    }
-
-    .wide-card p {
-      color: #69727d;
-      font-size: 12px;
-      line-height: 1.8;
-    }
-
-    /* ==============================
-       10. THƯ VIỆN HÌNH ẢNH
-    ============================== */
-
-    .cards {
+    .org-code {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 13px;
+      place-items: center;
+      width: 31px;
+      height: 31px;
+      margin-bottom: 7px;
+      border-radius: 50%;
+      color: #fff;
+      background: var(--red);
+      font-size: 10px;
+      font-weight: 800;
     }
+    .org-card h3 { margin: 0 0 4px; color: var(--red); font-size: 13px; }
+    .org-card p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.45; }
 
-    .media-card {
-      min-height: 110px;
-      transition: 0.2s;
-    }
-
-    .media-card:hover {
-      border-color: #b00000;
-    }
-
-    .media-label {
-      color: #990000;
-      font-size: 13px;
-      font-weight: bold;
-      margin-bottom: 8px;
-    }
-
-    .media-card p {
-      color: #6d7580;
-      font-size: 11px;
-      line-height: 1.6;
-    }
-
-    /* ==============================
-       11. THÔNG TIN LIÊN HỆ
-    ============================== */
-
-    .contact-card h3 {
-      color: #990000;
-      font-size: 12px;
-      margin-bottom: 6px;
-    }
-
-    .contact-card p {
-      color: #69727d;
-      font-size: 11px;
-      line-height: 1.7;
-    }
-
-    /* ==============================
-       12. FOOTER
-    ============================== */
+    .wide-card { padding: 17px 18px; }
+    .media-card { min-height: 88px; }
+    .media-card h3 { font-size: 13px; }
+    .contact-card h3 { font-size: 13px; }
+    .contact-card { min-height: 82px; }
 
     .site-footer {
-      background: #202d3b;
-      color: #ffffff;
-      margin-top: 38px;
-      padding: 28px 0 13px;
+      margin-top: 36px;
+      padding: 28px 0 14px;
+      color: #e7edf4;
+      background: var(--footer);
     }
-
     .footer-grid {
       display: grid;
-      grid-template-columns: 1.5fr 1fr 1fr;
-      gap: 35px;
-      padding-bottom: 23px;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 36px;
+      padding-bottom: 22px;
     }
-
-    .footer-column h3 {
-      color: #f1d99b;
+    .site-footer h3 {
+      margin: 0 0 8px;
+      color: #f3d88b;
+      font-family: Georgia, "Times New Roman", serif;
       font-size: 12px;
-      margin-bottom: 10px;
     }
-
-    .footer-column p,
-    .footer-column a {
-      color: #d4dce5;
+    .site-footer p, .site-footer a {
+      color: #d2dbe5;
       font-size: 11px;
-      line-height: 1.9;
+      text-decoration: none;
     }
-
-    .footer-column a {
-      display: block;
-    }
-
-    .footer-column a:hover {
-      color: #ffffff;
-      text-decoration: underline;
-    }
-
+    .footer-links { display: grid; gap: 3px; }
     .copyright {
-      border-top: 1px solid rgba(255,255,255,0.16);
       padding-top: 12px;
+      border-top: 1px solid #ffffff25;
+      color: #c6d0dc;
       text-align: center;
-      color: #c7d0da;
       font-size: 10px;
     }
 
-    /* ==============================
-       13. HIỆU ỨNG VÀ RESPONSIVE
-    ============================== */
-
-    .org-accordion[open] .org-grid {
-      animation: orgShow 0.25s ease;
+    @media (max-width: 760px) {
+      .nav-inner { gap: 17px; }
+      .cards { grid-template-columns: 1fr; }
+      .org-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .hero { padding: 30px 24px; min-height: 190px; }
+      .footer-grid { grid-template-columns: 1fr 1fr; gap: 22px; }
+      .footer-grid > div:first-child { grid-column: 1 / -1; }
     }
-
-    @keyframes orgShow {
-      from {
-        opacity: 0;
-        transform: translateY(-5px);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    @media (max-width: 850px) {
-      .feature-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-
-      .feature-card.primary {
-        grid-column: 1 / -1;
-      }
-
-      .org-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
-
-    @media (max-width: 600px) {
-      body {
-        font-size: 13px;
-      }
-
-      .top-bar {
-        font-size: 9px;
-      }
-
-      .header-inner {
-        min-height: 76px;
-        gap: 10px;
-      }
-
-      .logo {
-        width: 45px;
-        height: 45px;
-        font-size: 17px;
-      }
-
-      .brand h1 {
-        font-size: 15px;
-      }
-
-      .brand p {
-        font-size: 10px;
-      }
-
-      .nav-inner {
-        justify-content: center;
-        gap: 0;
-      }
-
-      .main-nav a {
-        padding: 10px 8px;
-        font-size: 10px;
-      }
-
-      .hero {
-        min-height: 210px;
-        padding: 27px 20px;
-        margin-top: 17px;
-      }
-
-      .hero h2 {
-        font-size: 22px;
-      }
-
-      .hero p {
-        font-size: 11px;
-      }
-
-      .section-heading h2 {
-        font-size: 14px;
-      }
-
-      .feature-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .feature-card.primary {
-        grid-column: auto;
-      }
-
-      .org-accordion {
-        padding: 13px 12px;
-      }
-
-      .org-accordion summary {
-        font-size: 11px;
-      }
-
-      .org-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
-      }
-
-      .org-card {
-        min-height: 110px;
-        padding: 12px 7px;
-      }
-
-      .org-card h3 {
-        font-size: 11px;
-      }
-
-      .cards {
-        grid-template-columns: 1fr;
-      }
-
-      .footer-grid {
-        grid-template-columns: 1fr;
-        gap: 18px;
-      }
-
-      .copyright {
-        line-height: 1.7;
-      }
+    @media (max-width: 460px) {
+      .header-inner { min-height: 74px; gap: 10px; }
+      .logo { width: 42px; height: 42px; flex-basis: 42px; font-size: 15px; }
+      .brand h1 { font-size: 15px; }
+      .brand p { font-size: 10px; }
+      .nav-inner { gap: 14px; }
+      .nav-inner a { font-size: 10px; padding: 10px 0; }
+      .hero { margin-top: 18px; padding: 25px 18px; }
+      .hero p { font-size: 12px; }
+      .section-heading h2 { font-size: 15px; }
+      .org-accordion summary { padding-left: 36px; }
+      .org-accordion summary::before { left: 13px; }
+      .org-summary-title { font-size: 11px; }
+      .org-count { font-size: 10px; }
+      .org-grid { gap: 8px; padding-top: 10px; }
+      .org-card { min-height: 105px; padding: 10px 6px; }
+      .org-card h3 { font-size: 11px; }
+      .footer-grid { grid-template-columns: 1fr; }
+      .footer-grid > div:first-child { grid-column: auto; }
     }
   </style>
 </head>
-
 <body>
+  <div class="topline">ĐẢNG CỘNG SẢN VIỆT NAM - ĐOÀN KẾT, DÂN CHỦ, ĐỔI MỚI</div>
 
-  <!-- THANH THÔNG TIN -->
-  <div class="top-bar">
-    ĐẢNG CỘNG SẢN VIỆT NAM - ĐOÀN KẾT, DÂN CHỦ, ĐỔI MỚI
-  </div>
-
-  <!-- HEADER -->
   <header class="site-header">
-    <div class="container header-inner">
-
-      <div class="logo">MĐ</div>
-
+    <div class="header-inner">
+      <div class="logo" aria-label="Logo Mỹ Đức">MĐ</div>
       <div class="brand">
         <h1>MẶT TRẬN TỔ QUỐC VIỆT NAM XÃ MỸ ĐỨC</h1>
         <p>Cổng thông tin hoạt động Mặt trận và các tổ chức thành viên</p>
       </div>
-
     </div>
   </header>
 
-  <!-- MENU -->
-  <nav class="main-nav">
-    <div class="container nav-inner">
+  <nav class="main-nav" aria-label="Điều hướng chính">
+    <div class="nav-inner">
       <a href="#trang-chu">TRANG CHỦ</a>
       <a href="#mat-tran">HOẠT ĐỘNG MẶT TRẬN</a>
       <a href="#to-chuc">CÁC TỔ CHỨC</a>
@@ -718,341 +430,201 @@
   </nav>
 
   <main class="container" id="trang-chu">
-
-    <!-- BANNER -->
     <section class="hero">
       <div class="hero-content">
-
-        <span class="hero-label">
-          MẶT TRẬN TỔ QUỐC VIỆT NAM XÃ MỸ ĐỨC
-        </span>
-
+        <span class="hero-label">MẶT TRẬN TỔ QUỐC VIỆT NAM XÃ MỸ ĐỨC</span>
         <h2>ĐẠI ĐOÀN KẾT TOÀN DÂN TỘC</h2>
-
-        <p>
-          Phát huy sức mạnh khối đại đoàn kết toàn dân,
-          xây dựng Đảng, chính quyền và hệ thống chính trị vững mạnh,
-          chăm lo đời sống Nhân dân, chung sức xây dựng quê hương
-          Mỹ Đức ngày càng phát triển.
-        </p>
-
-        <a href="#mat-tran" class="hero-button">
-          KHÁM PHÁ HOẠT ĐỘNG
-        </a>
-
+        <p>Phát huy sức mạnh khối đại đoàn kết toàn dân, xây dựng Đảng, chính quyền và hệ thống chính trị vững mạnh, chăm lo đời sống Nhân dân, chung sức xây dựng quê hương Mỹ Đức ngày càng phát triển.</p>
+        <a class="hero-button" href="#mat-tran">KHÁM PHÁ HOẠT ĐỘNG</a>
       </div>
     </section>
 
-    <!-- HOẠT ĐỘNG MẶT TRẬN -->
     <section class="section" id="mat-tran">
-
       <div class="section-heading">
         <h2>HOẠT ĐỘNG MẶT TRẬN</h2>
         <a class="more" href="#van-ban">Xem tất cả ›</a>
       </div>
-
-      <div class="feature-grid">
-
-        <article class="feature-card primary">
-
-          <span class="feature-label">TIN NỔI BẬT</span>
-
-          <h3>
-            Chung sức xây dựng khối đại đoàn kết toàn dân tộc
-          </h3>
-
-          <p>
-            Phát huy sức mạnh cộng đồng, nâng cao đời sống vật chất
-            và tinh thần của Nhân dân.
-          </p>
-
-          <a href="#to-chuc" class="feature-link">
-            Tìm hiểu hoạt động ›
-          </a>
-
+      <div class="cards">
+        <article class="card feature-card">
+          <span class="tag">TIN NỔI BẬT</span>
+          <h3>Chung sức xây dựng khối đại đoàn kết toàn dân tộc</h3>
+          <p>Phát huy sức mạnh cộng đồng, nâng cao đời sống vật chất và tinh thần của Nhân dân.</p>
+          <a class="card-link" href="#to-chuc">Tìm hiểu hoạt động ›</a>
         </article>
-
-        <article class="feature-card">
-
-          <span class="feature-label">AN SINH XÃ HỘI</span>
-
+        <article class="card">
+          <span class="tag">AN SINH XÃ HỘI</span>
           <h3>Chăm lo hộ nghèo và gia đình khó khăn</h3>
-
-          <p>
-            Thông tin hoạt động vận động, hỗ trợ và chăm lo
-            đời sống Nhân dân.
-          </p>
-
-          <a href="#van-ban" class="feature-link">
-            Xem chi tiết ›
-          </a>
-
+          <p>Thông tin hoạt động vận động, hỗ trợ và chăm lo đời sống Nhân dân.</p>
+          <a class="card-link" href="#su-kien">Xem chi tiết ›</a>
         </article>
-
-        <article class="feature-card">
-
-          <span class="feature-label">GIÁM SÁT - PHẢN BIỆN</span>
-
+        <article class="card">
+          <span class="tag">GIÁM SÁT - PHẢN BIỆN</span>
           <h3>Phát huy vai trò giám sát và phản biện xã hội</h3>
-
-          <p>
-            Tham gia xây dựng Đảng, chính quyền và phát huy
-            quyền làm chủ của Nhân dân.
-          </p>
-
-          <a href="#van-ban" class="feature-link">
-            Xem chi tiết ›
-          </a>
-
+          <p>Tham gia xây dựng Đảng, chính quyền và phát huy quyền làm chủ của Nhân dân.</p>
+          <a class="card-link" href="#van-ban">Xem chi tiết ›</a>
         </article>
-
       </div>
     </section>
 
-    <!-- HOẠT ĐỘNG CÁC TỔ CHỨC -->
     <section class="section" id="to-chuc">
-
       <div class="section-heading">
         <h2>HOẠT ĐỘNG CÁC TỔ CHỨC</h2>
       </div>
 
-      <!-- NHÓM 1 -->
       <details class="org-accordion">
-
         <summary>
-          <span>CÁC TỔ CHỨC CHÍNH TRỊ - XÃ HỘI</span>
+          <span class="org-summary-title">CÁC TỔ CHỨC CHÍNH TRỊ - XÃ HỘI</span>
           <span class="org-count">04 TỔ CHỨC</span>
         </summary>
-
-        <div class="org-grid">
-
-          <a class="org-card" href="#lien-he">
-            <span class="org-code">ND</span>
-            <h3>Hội Nông dân</h3>
-            <p>Phong trào nông dân, sản xuất kinh doanh giỏi.</p>
-          </a>
-
-          <a class="org-card" href="#lien-he">
-            <span class="org-code">PN</span>
-            <h3>Hội Liên hiệp Phụ nữ</h3>
-            <p>Phong trào phụ nữ, gia đình và xã hội.</p>
-          </a>
-
-          <a class="org-card" href="#lien-he">
-            <span class="org-code">TN</span>
-            <h3>Đoàn Thanh niên</h3>
-            <p>Tuổi trẻ, tình nguyện và chuyển đổi số.</p>
-          </a>
-
-          <a class="org-card" href="#lien-he">
-            <span class="org-code">CCB</span>
-            <h3>Hội Cựu chiến binh</h3>
-            <p>Gương mẫu, nghĩa tình đồng đội.</p>
-          </a>
-
+        <div class="org-content">
+          <div class="org-grid">
+            <a class="org-card" href="#hoi-nong-dan">
+              <span class="org-code">ND</span>
+              <h3>Hội Nông dân</h3>
+              <p>Phong trào nông dân, sản xuất kinh doanh giỏi.</p>
+            </a>
+            <a class="org-card" href="#hoi-phu-nu">
+              <span class="org-code">PN</span>
+              <h3>Hội Liên hiệp Phụ nữ</h3>
+              <p>Phong trào phụ nữ, gia đình và xã hội.</p>
+            </a>
+            <a class="org-card" href="#doan-thanh-nien">
+              <span class="org-code">TN</span>
+              <h3>Đoàn Thanh niên</h3>
+              <p>Tuổi trẻ, tình nguyện và chuyển đổi số.</p>
+            </a>
+            <a class="org-card" href="#hoi-cuu-chien-binh">
+              <span class="org-code">CCB</span>
+              <h3>Hội Cựu chiến binh</h3>
+              <p>Gương mẫu, nghĩa tình đồng đội.</p>
+            </a>
+          </div>
         </div>
       </details>
 
-      <!-- NHÓM 2 -->
       <details class="org-accordion">
-
         <summary>
-          <span>CÁC HỘI ĐƯỢC ĐẢNG, NHÀ NƯỚC GIAO NHIỆM VỤ</span>
+          <span class="org-summary-title">CÁC HỘI ĐƯỢC ĐẢNG, NHÀ NƯỚC GIAO NHIỆM VỤ</span>
           <span class="org-count">05 HỘI</span>
         </summary>
-
-        <div class="org-grid">
-
-          <a class="org-card" href="#lien-he">
-            <span class="org-code">CTĐ</span>
-            <h3>Hội Chữ thập đỏ</h3>
-            <p>Nhân đạo, từ thiện và trợ giúp cộng đồng.</p>
-          </a>
-
-          <a class="org-card" href="#lien-he">
-            <span class="org-code">NCT</span>
-            <h3>Hội Người cao tuổi</h3>
-            <p>Chăm sóc và phát huy vai trò người cao tuổi.</p>
-          </a>
-
-          <a class="org-card" href="#lien-he">
-            <span class="org-code">KH</span>
-            <h3>Hội Khuyến học</h3>
-            <p>Khuyến học, khuyến tài, học tập suốt đời.</p>
-          </a>
-
-          <a class="org-card" href="#lien-he">
-            <span class="org-code">CA</span>
-            <h3>Hội Cựu Công an</h3>
-            <p>Truyền thống và nghĩa tình đồng đội.</p>
-          </a>
-
-          <a class="org-card" href="#lien-he">
-            <span class="org-code">ĐY</span>
-            <h3>Hội Đông y</h3>
-            <p>Y học cổ truyền, chăm sóc sức khỏe cộng đồng.</p>
-          </a>
-
+        <div class="org-content">
+          <div class="org-grid">
+            <a class="org-card" href="#hoi-chu-thap-do">
+              <span class="org-code">CTĐ</span>
+              <h3>Hội Chữ thập đỏ</h3>
+              <p>Nhân đạo, từ thiện và trợ giúp cộng đồng.</p>
+            </a>
+            <a class="org-card" href="#hoi-nguoi-cao-tuoi">
+              <span class="org-code">NCT</span>
+              <h3>Hội Người cao tuổi</h3>
+              <p>Chăm sóc và phát huy vai trò người cao tuổi.</p>
+            </a>
+            <a class="org-card" href="#hoi-khuyen-hoc">
+              <span class="org-code">KH</span>
+              <h3>Hội Khuyến học</h3>
+              <p>Khuyến học, khuyến tài, học tập suốt đời.</p>
+            </a>
+            <a class="org-card" href="#hoi-cuu-cong-an">
+              <span class="org-code">CA</span>
+              <h3>Hội Cựu Công an</h3>
+              <p>Truyền thống và nghĩa tình đồng đội.</p>
+            </a>
+            <a class="org-card" href="#hoi-dong-y">
+              <span class="org-code">ĐY</span>
+              <h3>Hội Đông y</h3>
+              <p>Y học cổ truyền, chăm sóc sức khỏe cộng đồng.</p>
+            </a>
+          </div>
         </div>
       </details>
-
     </section>
 
-    <!-- VĂN BẢN -->
     <section class="section" id="van-ban">
-
       <div class="section-heading">
         <h2>VĂN BẢN - TÀI LIỆU</h2>
         <a class="more" href="#van-ban">Xem tất cả ›</a>
       </div>
-
       <div class="card wide-card">
-        <p>
-          Văn bản, kế hoạch, thông báo và tài liệu của Mặt trận
-          và các tổ chức sẽ được cập nhật tại đây.
-        </p>
+        <p>Văn bản, kế hoạch, thông báo và tài liệu của Mặt trận và các tổ chức sẽ được cập nhật tại đây.</p>
       </div>
-
     </section>
 
-    <!-- SỰ KIỆN -->
     <section class="section" id="su-kien">
-
       <div class="section-heading">
         <h2>LỊCH HOẠT ĐỘNG - SỰ KIỆN</h2>
         <a class="more" href="#su-kien">Xem tất cả ›</a>
       </div>
-
       <div class="card wide-card">
-        <p>
-          Thông tin ngày, giờ, địa điểm và hoạt động phong trào,
-          hội nghị, sự kiện của Mặt trận và các tổ chức sẽ được
-          cập nhật tại đây.
-        </p>
+        <p>Thông tin ngày, giờ, địa điểm và hoạt động phong trào, hội nghị, sự kiện của các tổ chức được cập nhật tại đây.</p>
       </div>
-
     </section>
 
-    <!-- THƯ VIỆN -->
     <section class="section" id="thu-vien">
-
       <div class="section-heading">
         <h2>THƯ VIỆN HÌNH ẢNH - VIDEO</h2>
       </div>
-
       <div class="cards">
-
         <article class="card media-card">
-          <div class="media-label">Hoạt động Mặt trận</div>
-          <p>
-            Hình ảnh hội nghị, phong trào và hoạt động
-            tại địa phương.
-          </p>
+          <h3>Hoạt động Mặt trận</h3>
+          <p>Hình ảnh hội nghị, phong trào và hoạt động tại địa phương.</p>
         </article>
-
         <article class="card media-card">
-          <div class="media-label">Hoạt động an sinh xã hội</div>
-          <p>
-            Hình ảnh chăm lo, hỗ trợ gia đình và hoàn cảnh
-            khó khăn.
-          </p>
+          <h3>Hoạt động an sinh xã hội</h3>
+          <p>Hình ảnh chăm lo, hỗ trợ gia đình và hoàn cảnh khó khăn.</p>
         </article>
-
         <article class="card media-card">
-          <div class="media-label">Hoạt động các tổ chức</div>
-          <p>
-            Hình ảnh phong trào và hoạt động của các tổ chức
-            thành viên.
-          </p>
+          <h3>Hoạt động các tổ chức</h3>
+          <p>Hình ảnh phong trào và hoạt động của các tổ chức thành viên.</p>
         </article>
-
       </div>
     </section>
 
-    <!-- LIÊN HỆ -->
     <section class="section" id="lien-he">
-
       <div class="section-heading">
         <h2>THÔNG TIN LIÊN HỆ</h2>
       </div>
-
       <div class="cards">
-
         <article class="card contact-card">
           <h3>Đơn vị</h3>
-          <p>
-            Ủy ban Mặt trận Tổ quốc Việt Nam xã Mỹ Đức
-          </p>
+          <p>Ủy ban Mặt trận Tổ quốc Việt Nam xã Mỹ Đức</p>
         </article>
-
         <article class="card contact-card">
           <h3>Địa chỉ</h3>
-          <p>
-            Trụ sở cơ quan xã Mỹ Đức
-          </p>
+          <p>Trụ sở cơ quan xã Mỹ Đức</p>
         </article>
-
         <article class="card contact-card">
           <h3>Thông tin điện tử</h3>
-          <p>
-            Thông tin liên hệ và đầu mối tiếp nhận ý kiến
-            sẽ được cập nhật.
-          </p>
+          <p>Thông tin liên hệ và đầu mối tiếp nhận ý kiến sẽ được cập nhật.</p>
         </article>
-
       </div>
     </section>
-
   </main>
 
-  <!-- CHÂN TRANG -->
   <footer class="site-footer">
-
     <div class="container">
-
       <div class="footer-grid">
-
-        <div class="footer-column">
+        <div>
           <h3>ỦY BAN MẶT TRẬN TỔ QUỐC VIỆT NAM XÃ MỸ ĐỨC</h3>
-          <p>
-            Cổng thông tin hoạt động Mặt trận và các tổ chức
-            thành viên. Thông tin được cập nhật phục vụ Nhân dân
-            và cán bộ địa phương.
-          </p>
+          <p>Cổng thông tin hoạt động Mặt trận và các tổ chức thành viên. Thông tin được cập nhật phục vụ Nhân dân và cán bộ địa phương.</p>
         </div>
-
-        <div class="footer-column">
+        <div>
           <h3>CHUYÊN MỤC</h3>
-          <a href="#mat-tran">Hoạt động Mặt trận</a>
-          <a href="#to-chuc">Các tổ chức</a>
-          <a href="#van-ban">Văn bản</a>
-          <a href="#su-kien">Sự kiện</a>
-          <a href="#thu-vien">Thư viện</a>
+          <div class="footer-links">
+            <a href="#mat-tran">Hoạt động Mặt trận</a>
+            <a href="#to-chuc">Các tổ chức</a>
+            <a href="#van-ban">Văn bản</a>
+            <a href="#su-kien">Sự kiện</a>
+            <a href="#thu-vien">Thư viện</a>
+          </div>
         </div>
-
-        <div class="footer-column">
+        <div>
           <h3>KẾT NỐI</h3>
           <p>Thông tin hoạt động và tin tức địa phương.</p>
           <p>Tiếp nhận thông tin, góp ý và phản ánh.</p>
         </div>
-
       </div>
-
-      <div class="copyright">
-        © <span id="current-year">2026</span> -
-        Cổng thông tin hoạt động Mặt trận và các tổ chức
-        thành viên xã Mỹ Đức
-      </div>
-
+      <div class="copyright">© 2026 - Cổng thông tin hoạt động Mặt trận và các tổ chức thành viên xã Mỹ Đức</div>
     </div>
-
   </footer>
-
-  <script>
-    // Tự động cập nhật năm ở chân trang
-    document.getElementById("current-year").textContent =
-      new Date().getFullYear();
-  </script>
-
 </body>
 </html>
