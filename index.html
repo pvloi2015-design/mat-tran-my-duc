@@ -5,7 +5,149 @@
 <meta name="description" content="Cổng thông tin hoạt động Mặt trận và các tổ chức thành viên xã Mỹ Đức">
 <meta name="theme-color" content="#a90000">
 <title>Ủy ban Mặt trận Tổ quốc Việt Nam xã Mỹ Đức</title>
-<style>
+
+/* GIAO DIỆN DANH MỤC TỔ CHỨC SỔ XUỐNG */
+.org-accordion {
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+
+.org-accordion > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  list-style: none;
+  position: relative;
+  padding-right: 28px;
+}
+
+.org-accordion > summary::-webkit-details-marker {
+  display: none;
+}
+
+.org-accordion > summary::after {
+  content: "⌄";
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #a90000;
+  font-size: 23px;
+  transition: transform 0.2s;
+}
+
+.org-accordion[open] > summary::after {
+  transform: translateY(-50%) rotate(180deg);
+}
+
+.org-count {
+  margin-left: auto;
+  color: #888;
+  font-size: 12px;
+  font-weight: normal;
+  white-space: nowrap;
+}
+
+.org-accordion .org-grid {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #eeeeee;
+  animation: orgShow 0.25s ease;
+}
+
+@keyframes orgShow {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+  <style>
+  
+/* NHÓM TỔ CHỨC DẠNG SỔ XUỐNG */
+.org-group {
+  background: #fff;
+  border: 1px solid #e2e5e9;
+  border-radius: 10px;
+  margin-bottom: 14px;
+  padding: 15px;
+  box-shadow: 0 2px 8px #00000008;
+}
+
+.org-group summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #a90000;
+  font-weight: bold;
+  font-size: 15px;
+  padding: 5px;
+}
+
+.org-group summary::-webkit-details-marker {
+  display: none;
+}
+
+.org-group summary::after {
+  content: "+";
+  font-size: 23px;
+  font-weight: normal;
+  color: #a90000;
+}
+
+.org-group[open] summary::after {
+  content: "−";
+}
+
+.org-count {
+  color: #777;
+  font-size: 12px;
+  font-weight: normal;
+  margin-left: auto;
+}
+
+.org-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 15px;
+  padding-top: 14px;
+  border-top: 1px solid #eee;
+}
+
+.org-grid .item {
+  text-align: center;
+  padding: 18px 12px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.org-grid .item:hover {
+  border-color: #a90000;
+  transform: translateY(-2px);
+}
+
+@media (max-width: 900px) {
+  .org-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 500px) {
+  .org-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 :root{--red:#a90000;--dark:#850000;--ink:#263445;--muted:#687383;--line:#e4e8ee;--page:#f4f6f9;--shadow:0 3px 12px rgba(22,34,48,.055)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--page);color:var(--ink);font:14px Arial,Helvetica,sans-serif}a{color:inherit;text-decoration:none}
 .topline{height:22px;background:var(--dark);color:#fff;text-align:center;font-size:9px;letter-spacing:.25px;padding:6px 12px}
@@ -51,32 +193,87 @@ footer h3{font-size:9px;color:#f5d58b;margin:0 0 8px}footer p,footer a{font-size
 <article class="card news-card"><span class="tag">AN SINH XÃ HỘI</span><h3>Chăm lo hộ nghèo và gia đình khó khăn</h3><p>Thông tin hoạt động vận động, hỗ trợ và chăm lo đời sống Nhân dân.</p><a class="small-link" href="#mat-tran">Xem chi tiết ›</a></article>
 <article class="card news-card"><span class="tag">GIÁM SÁT - PHẢN BIỆN</span><h3>Phát huy vai trò giám sát và phản biện xã hội</h3><p>Tham gia xây dựng Đảng, chính quyền và phát huy quyền làm chủ của Nhân dân.</p><a class="small-link" href="#van-ban">Xem chi tiết ›</a></article>
 </div></section>
-<section class="section" id="to-chuc"><div class="section-heading"><h2>HOẠT ĐỘNG CÁC TỔ CHỨC</h2></div>
-<div class="org-panel"><h3 class="org-panel-title">CÁC TỔ CHỨC CHÍNH TRỊ - XÃ HỘI</h3><div class="org-grid">
-<a class="org-card" href="#hoi-nong-dan"><span class="org-code">ND</span><h3>Hội Nông dân</h3><p>Phong trào nông dân, sản xuất kinh doanh giỏi.</p></a>
-<a class="org-card" href="#hoi-phu-nu"><span class="org-code">PN</span><h3>Hội Liên hiệp Phụ nữ</h3><p>Phong trào phụ nữ, gia đình và xã hội.</p></a>
-<a class="org-card" href="#doan-thanh-nien"><span class="org-code">TN</span><h3>Đoàn Thanh niên</h3><p>Tuổi trẻ, tình nguyện và chuyển đổi số.</p></a>
-<a class="org-card" href="#hoi-cuu-chien-binh"><span class="org-code">CCB</span><h3>Hội Cựu chiến binh</h3><p>Gương mẫu, nghĩa tình đồng đội.</p></a>
-</div></div>
-<div class="org-panel"><h3 class="org-panel-title">CÁC HỘI ĐƯỢC ĐẢNG, NHÀ NƯỚC GIAO NHIỆM VỤ</h3><div class="org-grid">
-<a class="org-card" href="#hoi-chu-thap-do"><span class="org-code">CTĐ</span><h3>Hội Chữ thập đỏ</h3><p>Nhân đạo, từ thiện và trợ giúp cộng đồng.</p></a>
-<a class="org-card" href="#hoi-nguoi-cao-tuoi"><span class="org-code">NCT</span><h3>Hội Người cao tuổi</h3><p>Chăm sóc và phát huy vai trò người cao tuổi.</p></a>
-<a class="org-card" href="#hoi-khuyen-hoc"><span class="org-code">KH</span><h3>Hội Khuyến học</h3><p>Khuyến học, khuyến tài, học tập suốt đời.</p></a>
-<a class="org-card" href="#hoi-cuu-cong-an"><span class="org-code">CA</span><h3>Hội Cựu Công an</h3><p>Truyền thống và nghĩa tình đồng đội.</p></a>
-<a class="org-card" href="#hoi-dong-y"><span class="org-code">ĐY</span><h3>Hội Đông y</h3><p>Y học cổ truyền, chăm sóc sức khỏe cộng đồng.</p></a>
-</div></div></section>
-<section class="section" id="van-ban"><div class="section-heading"><h2>VĂN BẢN - TÀI LIỆU</h2><a class="more" href="#van-ban">Xem tất cả ›</a></div><div class="card wide-card"><p>Văn bản, kế hoạch, thông báo và tài liệu của Mặt trận và các tổ chức sẽ được cập nhật tại đây.</p></div></section>
-<section class="section" id="su-kien"><div class="section-heading"><h2>LỊCH HOẠT ĐỘNG - SỰ KIỆN</h2><a class="more" href="#su-kien">Xem tất cả ›</a></div><div class="card wide-card"><p>Thông tin ngày, giờ, địa điểm và hoạt động phong trào, hội nghị, sự kiện của các tổ chức được cập nhật tại đây.</p></div></section>
-<section class="section" id="thu-vien"><div class="section-heading"><h2>THƯ VIỆN HÌNH ẢNH - VIDEO</h2></div><div class="cards media-grid">
-<article class="card media-card"><div class="media-label">Hoạt động Mặt trận</div><p>Hình ảnh hội nghị, phong trào và hoạt động tại địa phương.</p></article>
-<article class="card media-card"><div class="media-label">Hoạt động an sinh xã hội</div><p>Hình ảnh chăm lo, hỗ trợ gia đình và hoàn cảnh khó khăn.</p></article>
-<article class="card media-card"><div class="media-label">Hoạt động các tổ chức</div><p>Hình ảnh phong trào và hoạt động của các tổ chức thành viên.</p></article>
-</div></section>
-<section class="section" id="lien-he"><div class="section-heading"><h2>THÔNG TIN LIÊN HỆ</h2></div><div class="cards contact-grid">
-<article class="card contact-card"><h3>Đơn vị</h3><p>Ủy ban Mặt trận Tổ quốc Việt Nam xã Mỹ Đức</p></article>
-<article class="card contact-card"><h3>Địa chỉ</h3><p>Trụ sở cơ quan xã Mỹ Đức</p></article>
-<article class="card contact-card"><h3>Thông tin điện tử</h3><p>Thông tin liên hệ và đầu mối tiếp nhận ý kiến sẽ được cập nhật.</p></article>
-</div></section>
+
+<section class="section" id="to-chuc">
+  <div class="section-heading">
+    <h2>HOẠT ĐỘNG CÁC TỔ CHỨC</h2>
+  </div>
+
+  <!-- NHÓM CÁC TỔ CHỨC CHÍNH TRỊ - XÃ HỘI -->
+  <details class="org-panel org-accordion">
+    <summary class="org-panel-title">
+      <span>CÁC TỔ CHỨC CHÍNH TRỊ - XÃ HỘI</span>
+      <span class="org-count">04 tổ chức</span>
+    </summary>
+
+    <div class="org-grid">
+      <a class="org-card" href="#hoi-nong-dan">
+        <span class="org-code">ND</span>
+        <h3>Hội Nông dân</h3>
+        <p>Phong trào nông dân, sản xuất kinh doanh giỏi.</p>
+      </a>
+
+      <a class="org-card" href="#hoi-phu-nu">
+        <span class="org-code">PN</span>
+        <h3>Hội Liên hiệp Phụ nữ</h3>
+        <p>Phong trào phụ nữ, gia đình và xã hội.</p>
+      </a>
+
+      <a class="org-card" href="#doan-thanh-nien">
+        <span class="org-code">TN</span>
+        <h3>Đoàn Thanh niên</h3>
+        <p>Tuổi trẻ, tình nguyện và chuyển đổi số.</p>
+      </a>
+
+      <a class="org-card" href="#hoi-cuu-chien-binh">
+        <span class="org-code">CCB</span>
+        <h3>Hội Cựu chiến binh</h3>
+        <p>Gương mẫu, nghĩa tình đồng đội.</p>
+      </a>
+    </div>
+  </details>
+
+  <!-- NHÓM CÁC HỘI QUẦN CHÚNG -->
+  <details class="org-panel org-accordion">
+    <summary class="org-panel-title">
+      <span>CÁC HỘI ĐƯỢC ĐẢNG, NHÀ NƯỚC GIAO NHIỆM VỤ</span>
+      <span class="org-count">05 hội</span>
+    </summary>
+
+    <div class="org-grid">
+      <a class="org-card" href="#hoi-chu-thap-do">
+        <span class="org-code">CTĐ</span>
+        <h3>Hội Chữ thập đỏ</h3>
+        <p>Nhân đạo, từ thiện và trợ giúp cộng đồng.</p>
+      </a>
+
+      <a class="org-card" href="#hoi-nguoi-cao-tuoi">
+        <span class="org-code">NCT</span>
+        <h3>Hội Người cao tuổi</h3>
+        <p>Chăm sóc và phát huy vai trò người cao tuổi.</p>
+      </a>
+
+      <a class="org-card" href="#hoi-khuyen-hoc">
+        <span class="org-code">KH</span>
+        <h3>Hội Khuyến học</h3>
+        <p>Khuyến học, khuyến tài, học tập suốt đời.</p>
+      </a>
+
+      <a class="org-card" href="#hoi-cuu-cong-an">
+        <span class="org-code">CA</span>
+        <h3>Hội Cựu Công an</h3>
+        <p>Truyền thống và nghĩa tình đồng đội.</p>
+      </a>
+
+      <a class="org-card" href="#hoi-dong-y">
+        <span class="org-code">ĐY</span>
+        <h3>Hội Đông y</h3>
+        <p>Y học cổ truyền, chăm sóc sức khỏe cộng đồng.</p>
+      </a>
+    </div>
+  </details>
+</section>
+
 </main>
 <footer><div class="container"><div class="footer-grid">
 <div><h3>ỦY BAN MẶT TRẬN TỔ QUỐC VIỆT NAM XÃ MỸ ĐỨC</h3><p>Cổng thông tin hoạt động Mặt trận và các tổ chức thành viên. Thông tin được cập nhật phục vụ Nhân dân và cán bộ địa phương.</p></div>
