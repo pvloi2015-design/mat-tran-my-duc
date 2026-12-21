@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Thông tin hoạt động Hội Cựu chiến binh xã Mỹ Đức">
+  <meta name="theme-color" content="#a60000">
+  <title>Hội Cựu chiến binh xã Mỹ Đức</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <style>
+    :root{--red:#a60000;--red-dark:#850000;--red-light:#d9472f;--ink:#263445;--muted:#687383;--line:#e2e6eb;--paper:#fff;--page:#f3f5f8;--footer:#1e2b3a;--container:1200px}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);background:var(--page);font:15px/1.65 Arial,Helvetica,sans-serif}a{color:inherit}
+    .topline{padding:5px 16px;background:var(--red-dark);color:#fff;text-align:center;font-size:11px;font-weight:700;letter-spacing:.2px}
+    .site-header{background:#fff;border-bottom:1px solid #eee}.header-inner,.nav-inner,.container{width:min(var(--container),92%);margin:auto}
+    .header-inner{min-height:82px;display:flex;align-items:center;gap:16px}.logo{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:50%;background:var(--red);border:2px solid #f2d7d7;color:#fff;font-size:17px;font-weight:800}
+    .brand h1{margin:0;color:var(--red);font:700 clamp(17px,2vw,24px)/1.25 Georgia,'Times New Roman',serif}.brand p{margin:4px 0 0;color:var(--muted);font-size:12px}
+    .main-nav{background:var(--red);box-shadow:0 2px 5px #00000012}.nav-inner{min-height:42px;display:flex;align-items:center;gap:28px;flex-wrap:wrap}.nav-inner a{padding:12px 0;color:#fff;text-decoration:none;font-size:12px;font-weight:700}
+    .breadcrumb{margin:20px 0 12px;color:var(--muted);font-size:12px}.breadcrumb a{color:var(--red);text-decoration:none}
+    .page-hero{position:relative;overflow:hidden;margin:14px 0 24px;padding:34px 36px;border-radius:11px;color:#fff;background:linear-gradient(112deg,#970000,#b91e12 58%,#d94b32);box-shadow:0 8px 22px #8b00001c}.page-hero:after{content:"";position:absolute;width:260px;height:260px;right:5%;bottom:-200px;border:22px solid #ffffff14;border-radius:50%;box-shadow:0 0 0 24px #ffffff08,0 0 0 52px #ffffff06}.hero-inner{position:relative;z-index:1;max-width:800px}.eyebrow{display:inline-block;margin-bottom:8px;padding:3px 10px;border:1px solid #ffffff70;border-radius:20px;font-size:10px;font-weight:700}.page-hero h2{margin:0 0 8px;font:700 clamp(24px,3vw,34px)/1.2 Georgia,'Times New Roman',serif}.page-hero p{margin:0;max-width:760px;font-size:14px}
+    .section{margin:24px 0;scroll-margin-top:15px}.section-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.section-heading h2{margin:0;padding-left:10px;border-left:4px solid var(--red);color:var(--red);font-size:18px;line-height:1.3}.section-heading .sub{color:var(--muted);font-size:11px}
+    .panel,.post-card,.empty,.notice,.quick-card{background:#fff;border:1px solid var(--line);border-radius:7px;box-shadow:0 3px 12px #1c2b3a08}.intro-panel{padding:20px}.intro-panel p{margin:0 0 10px;color:#536071}.intro-panel p:last-child{margin-bottom:0}
+    .quick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.quick-card{padding:16px}.quick-card h3{margin:0 0 5px;color:var(--red);font-size:14px}.quick-card p{margin:0;color:var(--muted);font-size:12px}
+    .post-list{display:grid;gap:14px}.post-card{padding:18px;display:grid;grid-template-columns:190px minmax(0,1fr);gap:18px}.post-cover{min-height:125px;border-radius:5px;background:linear-gradient(135deg,#f4e6e3,#e9edf2);display:grid;place-items:center;color:var(--red);font-weight:800;font-size:13px;text-align:center;padding:12px;overflow:hidden}.post-cover img{width:100%;height:100%;min-height:125px;object-fit:cover}.post-meta{margin-bottom:5px;color:#8a929d;font-size:11px}.post-card h3{margin:0 0 7px;color:var(--red);font-size:17px;line-height:1.4}.post-card p{margin:0;color:#5f6b79;font-size:13px}.read-more{display:inline-block;margin-top:10px;padding:0;border:0;background:none;color:var(--red);font:700 12px Arial;cursor:pointer}.post-body{display:none;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);color:#3d4856;white-space:pre-wrap;font-size:13px}.post-card.expanded .post-body{display:block}
+    .empty,.notice{padding:18px;color:var(--muted);font-size:13px}.notice{margin:14px 0;border-left:4px solid #d7a53b;background:#fffdf7}.status{font-size:11px;color:var(--muted)}
+    .doc-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.doc-placeholder{padding:15px;background:#fff;border:1px solid var(--line);border-radius:7px;color:var(--muted);font-size:12px}
+    .site-footer{margin-top:36px;padding:28px 0 14px;background:var(--footer);color:#e7edf4}.footer-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:36px;padding-bottom:22px}.site-footer h3{margin:0 0 8px;color:#f3d88b;font:700 12px Georgia,'Times New Roman',serif}.site-footer p,.site-footer a{color:#d2dbe5;font-size:11px;text-decoration:none}.footer-links{display:grid;gap:3px}.copyright{padding-top:12px;border-top:1px solid #ffffff25;color:#c6d0dc;text-align:center;font-size:10px}
+    @media(max-width:760px){.quick-grid{grid-template-columns:1fr}.post-card{grid-template-columns:1fr}.post-cover{min-height:100px}.doc-list{grid-template-columns:1fr}.footer-grid{grid-template-columns:1fr 1fr;gap:22px}.footer-grid>div:first-child{grid-column:1/-1}.nav-inner{gap:17px}}
+    @media(max-width:460px){.header-inner{min-height:72px;gap:10px}.logo{width:42px;height:42px;flex-basis:42px}.brand h1{font-size:15px}.brand p{font-size:10px}.nav-inner{gap:13px}.nav-inner a{font-size:10px}.page-hero{padding:25px 19px}.page-hero p{font-size:12px}.section-heading h2{font-size:15px}.footer-grid{grid-template-columns:1fr}.footer-grid>div:first-child{grid-column:auto}}
+  </style>
+</head>
+<body>
+  <div class="topline">ĐẢNG CỘNG SẢN VIỆT NAM - ĐOÀN KẾT, DÂN CHỦ, ĐỔI MỚI</div>
+  <header class="site-header"><div class="header-inner"><div class="logo">MĐ</div><div class="brand"><h1>MẶT TRẬN TỔ QUỐC VIỆT NAM XÃ MỸ ĐỨC</h1><p>Cổng thông tin hoạt động Mặt trận và các tổ chức thành viên</p></div></div></header>
+  <nav class="main-nav"><div class="nav-inner"><a href="index.html">TRANG CHỦ</a><a href="index.html#mat-tran">HOẠT ĐỘNG MẶT TRẬN</a><a href="index.html#to-chuc">CÁC TỔ CHỨC</a><a href="#van-ban">VĂN BẢN</a><a href="#su-kien">SỰ KIỆN</a><a href="index.html#lien-he">LIÊN HỆ</a></div></nav>
+  <main class="container">
+    <div class="breadcrumb"><a href="index.html">Trang chủ</a> › <a href="index.html#to-chuc">Các tổ chức</a> › Hội Cựu chiến binh</div>
+    <section class="page-hero"><div class="hero-inner"><span class="eyebrow">HOẠT ĐỘNG TỔ CHỨC CHÍNH TRỊ - XÃ HỘI</span><h2>HỘI CỰU CHIẾN BINH XÃ MỸ ĐỨC</h2><p>Phát huy phẩm chất Bộ đội Cụ Hồ, xây dựng tổ chức Hội vững mạnh; tích cực tham gia xây dựng Đảng, chính quyền, giáo dục truyền thống cách mạng và chăm lo đời sống hội viên.</p></div></section>
+    <section class="section"><div class="section-heading"><h2>GIỚI THIỆU</h2></div><div class="panel intro-panel"><p>Hội Cựu chiến binh xã Mỹ Đức là nơi tập hợp, đoàn kết các thế hệ cựu chiến binh; phát huy truyền thống “Bộ đội Cụ Hồ”, tinh thần gương mẫu, trách nhiệm và nghĩa tình đồng đội.</p><p>Trang thông tin cập nhật các hoạt động, phong trào, công tác xây dựng Hội và những đóng góp của cán bộ, hội viên trong xây dựng quê hương Mỹ Đức.</p></div></section>
+    <section class="section"><div class="section-heading"><h2>HOẠT ĐỘNG TRỌNG TÂM</h2></div><div class="quick-grid"><article class="quick-card"><h3>Xây dựng Hội vững mạnh</h3><p>Củng cố tổ chức, nâng cao chất lượng sinh hoạt và phát triển hội viên.</p></article><article class="quick-card"><h3>Tham gia xây dựng địa phương</h3><p>Gương mẫu thực hiện chủ trương, chính sách; tham gia các phong trào tại địa phương.</p></article><article class="quick-card"><h3>Nghĩa tình đồng đội</h3><p>Thăm hỏi, động viên, hỗ trợ hội viên và gia đình có hoàn cảnh khó khăn.</p></article></div></section>
+    <section class="section" id="tin-tuc"><div class="section-heading"><h2>TIN TỨC - HOẠT ĐỘNG MỚI NHẤT</h2><span class="sub" id="post-count">Đang tải dữ liệu…</span></div><div id="config-notice" class="notice" hidden>Trang đã sẵn sàng về giao diện. Để tải tin đã xuất bản từ Supabase, cần điền đúng Supabase Project URL và anon/publishable key vào phần cấu hình trong mã trang. Không sử dụng service_role key.</div><div id="post-list" class="post-list"><div class="empty">Đang tải tin tức…</div></div></section>
+    <section class="section" id="van-ban"><div class="section-heading"><h2>VĂN BẢN - TÀI LIỆU</h2></div><div class="doc-list"><div class="doc-placeholder">Văn bản, kế hoạch và hướng dẫn của Hội sẽ được cập nhật tại đây khi hoàn tất kết nối dữ liệu.</div><div class="doc-placeholder">Chỉ đăng tải tài liệu đã được kiểm tra và cho phép công khai.</div></div></section>
+    <section class="section" id="su-kien"><div class="section-heading"><h2>LỊCH HOẠT ĐỘNG - SỰ KIỆN</h2></div><div class="panel intro-panel"><p>Lịch sinh hoạt, hội nghị, hoạt động phong trào và các sự kiện của Hội sẽ được cập nhật tại chuyên mục này.</p></div></section>
+    <section class="section" id="thu-vien"><div class="section-heading"><h2>THƯ VIỆN HÌNH ẢNH - VIDEO</h2></div><div class="panel intro-panel"><p>Hình ảnh, video hoạt động của Hội sẽ được bổ sung sau khi kết nối kho lưu trữ media.</p></div></section>
+    <section class="section"><div class="section-heading"><h2>QUAY LẠI CÁC TỔ CHỨC</h2></div><div class="panel intro-panel"><p><a href="index.html#to-chuc" style="color:#a60000;font-weight:700;text-decoration:none">← Trở về danh mục các tổ chức trên trang chủ</a></p></div></section>
+  </main>
+  <footer class="site-footer"><div class="container"><div class="footer-grid"><div><h3>HỘI CỰU CHIẾN BINH XÃ MỸ ĐỨC</h3><p>Trang thông tin hoạt động Hội Cựu chiến binh xã Mỹ Đức thuộc Cổng thông tin hoạt động Mặt trận và các tổ chức thành viên.</p></div><div><h3>CHUYÊN MỤC</h3><div class="footer-links"><a href="#tin-tuc">Tin tức - hoạt động</a><a href="#van-ban">Văn bản - tài liệu</a><a href="#su-kien">Lịch hoạt động</a><a href="#thu-vien">Thư viện</a></div></div><div><h3>KẾT NỐI</h3><p>Thông tin hoạt động và tin tức của Hội Cựu chiến binh xã Mỹ Đức.</p></div></div><div class="copyright">© 2026 - Cổng thông tin hoạt động Mặt trận và các tổ chức thành viên xã Mỹ Đức</div></div></footer>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // CHI CAN THAY 2 GIA TRI DUOI DAY BANG SUPABASE PROJECT URL VA ANON/PUBLISHABLE KEY.
+    // Tuyet doi khong dan service_role key vao website cong khai.
+    const SUPABASE_URL = 'DAN_SUPABASE_PROJECT_URL_VAO_DAY';
+    const SUPABASE_ANON_KEY = 'DAN_SUPABASE_ANON_KEY_VAO_DAY';
+    const ORGANIZATION_ID = 'ffe07761-bd18-4167-8f19-66f7ae4f17f8';
+
+    const listEl = document.getElementById('post-list');
+    const countEl = document.getElementById('post-count');
+    const configNotice = document.getElementById('config-notice');
+    const isConfigured = SUPABASE_URL.startsWith('https://') && SUPABASE_ANON_KEY.length > 30 && !SUPABASE_URL.includes('_VAO_DAY') && !SUPABASE_ANON_KEY.includes('_VAO_DAY');
+
+    function showMessage(message) {
+      listEl.replaceChildren();
+      const box = document.createElement('div');
+      box.className = 'empty';
+      box.textContent = message;
+      listEl.appendChild(box);
+    }
+    function formatDate(value) {
+      if (!value) return 'Ngày đăng đang cập nhật';
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return 'Ngày đăng đang cập nhật';
+      return new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(date);
+    }
+    function renderPost(post) {
+      const article = document.createElement('article');
+      article.className = 'post-card';
+      const cover = document.createElement('div');
+      cover.className = 'post-cover';
+      if (post.cover_image) {
+        const img = document.createElement('img');
+        img.src = post.cover_image;
+        img.alt = post.title || 'Hình ảnh bài viết Hội Cựu chiến binh';
+        img.loading = 'lazy';
+        img.onerror = () => { cover.replaceChildren(document.createTextNode('HỘI CỰU CHIẾN BINH')); };
+        cover.appendChild(img);
+      } else {
+        cover.textContent = 'HỘI CỰU CHIẾN BINH';
+      }
+      const content = document.createElement('div');
+      const meta = document.createElement('div');
+      meta.className = 'post-meta';
+      meta.textContent = 'HỘI CỰU CHIẾN BINH  ·  ' + formatDate(post.published_at || post.created_at);
+      const title = document.createElement('h3');
+      title.textContent = post.title || 'Bài viết chưa có tiêu đề';
+      const summary = document.createElement('p');
+      summary.textContent = post.summary || 'Thông tin hoạt động của Hội Cựu chiến binh xã Mỹ Đức.';
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'read-more';
+      button.textContent = 'Đọc nội dung bài viết +';
+      const body = document.createElement('div');
+      body.className = 'post-body';
+      body.textContent = post.content || 'Nội dung chi tiết đang được cập nhật.';
+      button.addEventListener('click', () => {
+        const expanded = article.classList.toggle('expanded');
+        button.textContent = expanded ? 'Thu gọn nội dung −' : 'Đọc nội dung bài viết +';
+      });
+      content.append(meta, title, summary, button, body);
+      article.append(cover, content);
+      return article;
+    }
+    async function loadPosts() {
+      if (!isConfigured || !window.supabase) {
+        countEl.textContent = 'Chưa kết nối dữ liệu';
+        configNotice.hidden = false;
+        showMessage('Giao diện trang Hội đã sẵn sàng. Sau khi cấu hình Supabase, các bài viết có trạng thái “published” của Hội sẽ tự động hiển thị tại đây.');
+        return;
+      }
+      try {
+        const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const { data, error } = await client
+          .from('posts')
+          .select('id, title, slug, summary, content, cover_image, published_at, created_at')
+          .eq('organization_id', ORGANIZATION_ID)
+          .eq('status', 'published')
+          .order('published_at', { ascending: false });
+        if (error) throw error;
+        countEl.textContent = `${data.length} bài viết`;
+        if (!data.length) {
+          showMessage('Hiện chưa có bài viết nào được Mặt trận phê duyệt và xuất bản cho Hội Cựu chiến binh.');
+          return;
+        }
+        listEl.replaceChildren(...data.map(renderPost));
+      } catch (error) {
+        console.error('Lỗi tải bài viết:', error);
+        countEl.textContent = 'Không tải được dữ liệu';
+        showMessage('Chưa tải được tin tức từ Supabase. Vui lòng kiểm tra Project URL, anon key, quyền SELECT và chính sách RLS cho bài viết đã xuất bản.');
+      }
+    }
+    loadPosts();
+  </script>
+</body>
+</html>
