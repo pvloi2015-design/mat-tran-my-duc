@@ -82,10 +82,18 @@ async function init(){
    document.getElementById('accountsPanel').hidden=false;
    await loadAccounts();
   }else if(profile.role==='contributor'){
+   // Remove Admin navigation entirely for contributor accounts.
+   document.getElementById('adminNav')?.remove();
+   document.getElementById('accountsPanel')?.remove();
+   document.getElementById('overviewPanel')?.remove();
    document.getElementById('contributorPanel').hidden=false;
    setupContributor();
    await loadMyPosts();
   }else if(profile.role==='editor'){
+   // Editors must not receive Admin account-management navigation.
+   document.getElementById('adminNav')?.remove();
+   document.getElementById('accountsPanel')?.remove();
+   document.getElementById('overviewPanel')?.remove();
    document.getElementById('contributorPanel').hidden=false;
    document.getElementById('contributorPanel').innerHTML='<h2>Khu vực biên tập viên</h2><p class=\"muted\">Giao diện kiểm duyệt bài viết sẽ được triển khai ở bước tiếp theo.</p>';
   }else{
