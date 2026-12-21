@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trang quản trị | Mặt trận xã Mỹ Đức</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f9;color:#263445;font-family:Arial,sans-serif}.top{background:#a90000;color:#fff;padding:18px 5%;display:flex;align-items:center;justify-content:space-between;gap:15px}.brand strong{display:block;font-size:18px}.brand span{font-size:12px;opacity:.9}.logout{background:#fff;color:#a00000;border:0;border-radius:7px;padding:10px 14px;font-weight:bold;cursor:pointer}.wrap{width:min(1100px,92%);margin:28px auto}.welcome{background:#fff;padding:24px;border-radius:12px;box-shadow:0 2px 10px #0000000a;border-left:5px solid #a90000}.welcome h1{margin:0 0 8px;color:#a00000;font-size:24px}.muted{color:#697586;line-height:1.6}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:20px}.card{background:#fff;padding:22px;border-radius:11px;border:1px solid #e6e9ef}.card h2{font-size:17px;color:#a00000;margin:0 0 10px}.card p{font-size:14px;color:#667085;line-height:1.55;margin:0}.status{margin-top:20px;padding:14px;background:#fff8e8;border:1px solid #f0dfb4;border-radius:8px;color:#73520b;font-size:14px;line-height:1.6}.back{display:inline-block;margin-top:22px;color:#a00000;text-decoration:none;font-weight:bold}@media(max-width:600px){.top{align-items:flex-start}.brand strong{font-size:15px}.welcome h1{font-size:20px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand"><strong>HỆ THỐNG QUẢN TRỊ MẶT TRẬN XÃ MỸ ĐỨC</strong><span>Cổng thông tin hoạt động Mặt trận và các tổ chức</span></div><button class="logout" id="logoutBtn">Đăng xuất</button></header>
+<main class="wrap">
+<section class="welcome"><h1 id="welcomeTitle">Đang kiểm tra tài khoản...</h1><div class="muted" id="profileInfo">Vui lòng chờ trong giây lát.</div></section>
+<section class="cards" id="dashboardCards"></section>
+<div class="status" id="statusBox">Đang tải thông tin tài khoản...</div>
+<a class="back" href="./index.html">← Xem trang chủ công khai</a>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL='https://qijfoxuumauvnpdgoxjl.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_w5gO3Y-E6DC2tgZG5Jj6eQ_pjzNIIkJ';
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const titleEl=document.getElementById('welcomeTitle');
+const infoEl=document.getElementById('profileInfo');
+const cardsEl=document.getElementById('dashboardCards');
+const statusEl=document.getElementById('statusBox');
+function card(title,description){const el=document.createElement('article');el.className='card';const h=document.createElement('h2');h.textContent=title;const p=document.createElement('p');p.textContent=description;el.append(h,p);return el;}
+async function init(){
+ try{
+  const {data:{user},error:authError}=await client.auth.getUser();
+  if(authError||!user){window.location.replace('./dang-nhap.html');return;}
+  const {data:profile,error}=await client.from('profiles').select('id,organization_id,role,is_active').eq('id',user.id).maybeSingle();
+  if(error)throw error;
+  if(!profile||!profile.is_active){await client.auth.signOut();window.location.replace('./dang-nhap.html');return;}
+  let orgName='Đơn vị chưa xác định';
+  if(profile.organization_id){const {data:org, error:orgError}=await client.from('organizations').select('name').eq('id',profile.organization_id).maybeSingle();if(!orgError&&org)orgName=org.name;}
+  const isAdmin=profile.role==='admin'||profile.role==='staff';
+  titleEl.textContent=isAdmin?'Xin chào, Quản trị viên Mặt trận':'Xin chào, Cộng tác viên';
+  infoEl.textContent=`Đơn vị: ${orgName} | Vai trò: ${profile.role}`;
+  if(isAdmin){
+   cardsEl.append(card('Quản lý bài viết','Theo dõi bài viết của các tổ chức, kiểm tra và phê duyệt trước khi xuất bản.'),card('Quản lý tổ chức','Theo dõi danh sách tổ chức và trạng thái hoạt động.'),card('Quản lý tài khoản','Quản lý quyền truy cập của quản trị viên và cộng tác viên.'));
+   statusEl.textContent='Đăng nhập thành công. Đây là khung trang quản trị ban đầu; các chức năng duyệt bài và quản lý tài khoản sẽ được bổ sung sau khi kiểm tra quyền dữ liệu.';
+  }else{
+   cardsEl.append(card('Bài viết của đơn vị','Tạo và quản lý nội dung thuộc đơn vị của bạn.'),card('Gửi bài chờ duyệt','Bài viết chỉ được công khai sau khi Mặt trận kiểm tra và phê duyệt.'));
+   statusEl.textContent='Đăng nhập thành công. Khu vực cộng tác viên đã nhận diện đúng tài khoản. Chức năng soạn và gửi bài sẽ được bật ở bước tiếp theo sau khi kiểm tra chính sách RLS và trạng thái bài viết.';
+  }
+ }catch(e){console.error('Lỗi tải trang quản trị:',e);titleEl.textContent='Không thể tải trang quản trị';infoEl.textContent='';statusEl.textContent=e.message||'Đã xảy ra lỗi. Vui lòng kiểm tra Console.';}
+}
+document.getElementById('logoutBtn').addEventListener('click',async()=>{await client.auth.signOut();window.location.replace('./dang-nhap.html');});
+init();
+</script>
+</body></html>
