@@ -17,9 +17,9 @@
 </nav>
 <section class="panel" id="accountsPanel" hidden>
 <h2>Quản lý tài khoản người dùng</h2>
-<p class="muted">Quản trị viên có thể thay đổi vai trò, đơn vị công tác và trạng thái hoạt động của tài khoản.</p>
-<div class="hint">Tạm thời chức năng này quản lý các tài khoản đã có trong Supabase Auth. Tạo tài khoản mới, xóa hẳn tài khoản hoặc đặt lại mật khẩu sẽ được triển khai qua Edge Function bảo mật, không dùng khóa bí mật trong trình duyệt.</div>
-<div class="table-wrap"><table><thead><tr><th>Mã tài khoản</th><th>Đơn vị</th><th>Vai trò</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody id="accountsBody"><tr><td colspan="5">Đang tải...</td></tr></tbody></table></div>
+<p class="muted">Quản trị viên có thể xem email, thay đổi vai trò, đơn vị công tác, trạng thái hoạt động và hỗ trợ khôi phục mật khẩu.</p>
+<div class="hint">Mật khẩu cũ không thể xem lại. Admin có thể gửi liên kết khôi phục qua email hoặc cấp mật khẩu tạm. Mật khẩu tạm chỉ hiển thị một lần; người dùng bắt buộc đổi mật khẩu khi đăng nhập.</div>
+<div class="table-wrap"><table><thead><tr><th>Email / Mã tài khoản</th><th>Đơn vị</th><th>Vai trò</th><th>Trạng thái</th><th>Hỗ trợ mật khẩu</th><th>Thao tác</th></tr></thead><tbody id="accountsBody"><tr><td colspan="6">Đang tải...</td></tr></tbody></table></div>
 <div class="status" id="accountStatus" role="status"></div>
 </section>
 <section class="panel" id="overviewPanel" hidden>
@@ -65,31 +65,64 @@ async function init(){
   }
  }catch(e){console.error(e);titleEl.textContent='Không thể tải trang quản trị';infoEl.textContent='';accountStatus.textContent=e.message||'Đã xảy ra lỗi. Vui lòng kiểm tra Console.';}
 }
+async function callAdminFunction(body){
+  const {data:{session}} = await client.auth.getSession();
+  if(!session?.access_token) throw new Error('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
+  const response = await fetch(`${SUPABASE_URL}/functions/v1/admin-user-tools`, {
+    method:'POST',
+    headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${session.access_token}`},
+    body:JSON.stringify(body)
+  });
+  const result = await response.json().catch(()=>({error:'Phản hồi máy chủ không hợp lệ.'}));
+  if(!response.ok) throw new Error(result.error || `Lỗi máy chủ (${response.status})`);
+  return result;
+}
 async function loadAccounts(){
- const body=document.getElementById('accountsBody');body.innerHTML='<tr><td colspan="5">Đang tải danh sách...</td></tr>';
- const {data:rows,error}=await client.from('profiles').select('id,organization_id,role,is_active').order('id');
- if(error){body.innerHTML='<tr><td colspan="5">Không tải được danh sách tài khoản.</td></tr>';throw error;}
- body.innerHTML='';
- if(!rows?.length){body.innerHTML='<tr><td colspan="5">Chưa có tài khoản.</td></tr>';return;}
- const adminCount=rows.filter(r=>r.role==='admin'&&r.is_active).length;
- rows.forEach(r=>{
-  const tr=document.createElement('tr');
-  const orgOptions=organizations.map(o=>`<option value="${o.id}" ${o.id===r.organization_id?'selected':''}>${safeText(o.name)}</option>`).join('');
-  const roleOptions=Object.entries(roleNames).map(([v,n])=>`<option value="${v}" ${v===r.role?'selected':''}>${n}</option>`).join('');
-  const isSelf=r.id===currentUser.id;
-  tr.innerHTML=`<td><code>${safeText(r.id)}</code>${isSelf?'<br><small>Tài khoản hiện tại</small>':''}</td>
-   <td><select class="orgSelect" aria-label="Đơn vị">${orgOptions}</select></td>
-   <td><select class="roleSelect" aria-label="Vai trò">${roleOptions}</select></td>
-   <td><span class="tag ${r.is_active?'':'off'}">${r.is_active?'Đang hoạt động':'Đã khóa'}</span></td>
-   <td><div class="actions"><button class="btn saveBtn">Lưu thay đổi</button><button class="btn secondary toggleBtn">${r.is_active?'Khóa':'Mở khóa'}</button></div></td>`;
-  const roleSelect=tr.querySelector('.roleSelect'),orgSelect=tr.querySelector('.orgSelect');
-  const saveBtn=tr.querySelector('.saveBtn'),toggleBtn=tr.querySelector('.toggleBtn');
-  saveBtn.addEventListener('click',()=>saveProfile(r,roleSelect.value,orgSelect.value,rows,saveBtn));
-  toggleBtn.addEventListener('click',()=>toggleProfile(r,rows,toggleBtn));
-  if(isSelf){toggleBtn.disabled=true;roleSelect.disabled=true;orgSelect.disabled=true;}
-  if(r.role==='admin'&&r.is_active&&adminCount<=1){toggleBtn.disabled=true;}
-  body.appendChild(tr);
- });
+  const body=document.getElementById('accountsBody');body.innerHTML='<tr><td colspan="6">Đang tải danh sách...</td></tr>';
+  const result=await callAdminFunction({action:'list_users'});
+  const rows=(result.users||[]).filter(u=>u.profile);
+  body.innerHTML='';
+  if(!rows.length){body.innerHTML='<tr><td colspan="6">Chưa có tài khoản.</td></tr>';return;}
+  const adminCount=rows.filter(u=>u.profile.role==='admin'&&u.profile.is_active).length;
+  rows.forEach(u=>{
+   const r=u.profile,tr=document.createElement('tr');
+   const orgOptions=organizations.map(o=>`<option value="${o.id}" ${o.id===r.organization_id?'selected':''}>${safeText(o.name)}</option>`).join('');
+   const roleOptions=Object.entries(roleNames).map(([v,n])=>`<option value="${v}" ${v===r.role?'selected':''}>${n}</option>`).join('');
+   const isSelf=u.id===currentUser.id;
+   tr.innerHTML=`<td><strong>${safeText(u.email||'Chưa có email')}</strong><br><small><code>${safeText(u.id)}</code></small>${isSelf?'<br><small>Tài khoản hiện tại</small>':''}${r.must_change_password?'<br><small style="color:#9a5b00">Đang chờ đổi mật khẩu</small>':''}</td>
+    <td><select class="orgSelect" aria-label="Đơn vị">${orgOptions}</select></td>
+    <td><select class="roleSelect" aria-label="Vai trò">${roleOptions}</select></td>
+    <td><span class="tag ${r.is_active?'':'off'}">${r.is_active?'Đang hoạt động':'Đã khóa'}</span></td>
+    <td><div class="actions"><button class="btn secondary resetBtn">Gửi email khôi phục</button><button class="btn tempBtn">Cấp mật khẩu tạm</button></div></td>
+    <td><div class="actions"><button class="btn saveBtn">Lưu thay đổi</button><button class="btn secondary toggleBtn">${r.is_active?'Khóa':'Mở khóa'}</button></div></td>`;
+   const roleSelect=tr.querySelector('.roleSelect'),orgSelect=tr.querySelector('.orgSelect');
+   const saveBtn=tr.querySelector('.saveBtn'),toggleBtn=tr.querySelector('.toggleBtn');
+   const resetBtn=tr.querySelector('.resetBtn'),tempBtn=tr.querySelector('.tempBtn');
+   const rowData={id:u.id,...r},allRows=rows.map(x=>({id:x.id,...x.profile}));
+   saveBtn.addEventListener('click',()=>saveProfile(rowData,roleSelect.value,orgSelect.value,allRows,saveBtn));
+   toggleBtn.addEventListener('click',()=>toggleProfile(rowData,allRows,toggleBtn));
+   resetBtn.addEventListener('click',async()=>{
+     if(!confirm(`Gửi liên kết khôi phục mật khẩu đến ${u.email||'tài khoản này'}?`))return;
+     resetBtn.disabled=true;
+     try{const out=await callAdminFunction({action:'send_reset_link',user_id:u.id});accountStatus.textContent=`Đã yêu cầu gửi email khôi phục đến ${out.email||u.email}.`;}
+     catch(e){accountStatus.textContent='Không gửi được email: '+e.message;}
+     finally{resetBtn.disabled=false;}
+   });
+   tempBtn.addEventListener('click',async()=>{
+     if(!confirm(`Cấp mật khẩu tạm mới cho ${u.email||'tài khoản này'}? Mật khẩu hiện tại sẽ bị thay thế.`))return;
+     tempBtn.disabled=true;
+     try{
+       const out=await callAdminFunction({action:'set_temporary_password',user_id:u.id});
+       const box=document.createElement('div');box.className='hint';
+       box.innerHTML=`<strong>Mật khẩu tạm (chỉ hiển thị lần này):</strong><br><code>${safeText(out.temporary_password)}</code><br><small>Hãy chuyển riêng cho người dùng qua kênh an toàn.</small>`;
+       accountStatus.replaceChildren(box);await loadAccounts();
+     }catch(e){accountStatus.textContent='Không cấp được mật khẩu tạm: '+e.message;}
+     finally{tempBtn.disabled=false;}
+   });
+   if(isSelf){toggleBtn.disabled=true;roleSelect.disabled=true;orgSelect.disabled=true;resetBtn.disabled=true;tempBtn.disabled=true;}
+   if(r.role==='admin'&&r.is_active&&adminCount<=1)toggleBtn.disabled=true;
+   body.appendChild(tr);
+  });
 }
 async function saveProfile(oldRow,newRole,newOrg,rows,button){
  if(!['admin','editor','contributor'].includes(newRole)){alert('Vai trò không hợp lệ.');return;}
