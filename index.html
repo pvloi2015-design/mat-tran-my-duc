@@ -1,0 +1,188 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Cổng thông tin hoạt động Mặt trận và các tổ chức thành viên xã Mỹ Đức">
+  <title>Mặt trận xã Mỹ Đức</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      color: #263445;
+      background: #f5f7fa;
+    }
+    .top {
+      background: #a90000;
+      color: white;
+      text-align: center;
+      padding: 12px;
+      font-size: 14px;
+    }
+    header {
+      background: white;
+      padding: 25px 5%;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      border-bottom: 3px solid #b00000;
+    }
+    .logo {
+      width: 65px;
+      height: 65px;
+      border-radius: 50%;
+      background: #a90000;
+      color: white;
+      display: grid;
+      place-items: center;
+      font-weight: bold;
+      font-size: 22px;
+    }
+    header h1 {
+      color: #a90000;
+      margin: 0 0 7px;
+      font-size: 25px;
+    }
+    header p { margin: 0; color: #555; }
+    nav {
+      background: #a90000;
+      padding: 14px 5%;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 22px;
+    }
+    nav a {
+      color: white;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    .hero {
+      margin: 25px auto;
+      width: 90%;
+      padding: 55px 25px;
+      border-radius: 10px;
+      text-align: center;
+      color: white;
+      background: linear-gradient(120deg, #8e0000, #d34b32);
+    }
+    .hero h2 { font-size: 30px; margin: 0 0 15px; }
+    .hero p { font-size: 17px; line-height: 1.6; }
+    main { width: 90%; margin: 30px auto; }
+    .section-title {
+      color: #a90000;
+      border-left: 5px solid #a90000;
+      padding-left: 12px;
+      margin: 30px 0 18px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+    }
+    .item {
+      background: white;
+      padding: 22px;
+      border-radius: 9px;
+      box-shadow: 0 2px 9px #0000000d;
+      border: 1px solid #e8e8e8;
+    }
+    .item h3 { color: #a90000; margin-top: 0; }
+    .item p { color: #666; line-height: 1.5; }
+    footer {
+      background: #303a46;
+      color: white;
+      padding: 30px 5%;
+      text-align: center;
+      line-height: 1.8;
+      margin-top: 45px;
+    }
+    @media(max-width:600px) {
+      header h1 { font-size: 19px; }
+      .hero h2 { font-size: 23px; }
+      nav { gap: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top">
+    ĐẢNG CỘNG SẢN VIỆT NAM - ĐOÀN KẾT, DÂN CHỦ, ĐỔI MỚI
+  </div>
+
+  <header>
+    <div class="logo">MĐ</div>
+    <div>
+      <h1>MẶT TRẬN TỔ QUỐC VIỆT NAM XÃ MỸ ĐỨC</h1>
+      <p>Cổng thông tin hoạt động Mặt trận và các tổ chức thành viên</p>
+    </div>
+  </header>
+
+  <nav>
+    <a href="#">Trang chủ</a>
+    <a href="#mat-tran">Hoạt động Mặt trận</a>
+    <a href="#to-chuc">Các tổ chức</a>
+    <a href="#van-ban">Văn bản</a>
+    <a href="#su-kien">Sự kiện</a>
+    <a href="#lien-he">Liên hệ</a>
+  </nav>
+
+  <section class="hero">
+    <h2>ĐẠI ĐOÀN KẾT TOÀN DÂN TỘC</h2>
+    <p>
+      Phát huy sức mạnh khối đại đoàn kết toàn dân,
+      xây dựng quê hương Mỹ Đức ngày càng phát triển.
+    </p>
+  </section>
+
+  <main>
+    <h2 class="section-title" id="mat-tran">HOẠT ĐỘNG MẶT TRẬN</h2>
+    <div class="grid">
+      <div class="item">
+        <h3>Tin tức Mặt trận</h3>
+        <p>Cập nhật các hoạt động và phong trào tại địa phương.</p>
+      </div>
+      <div class="item">
+        <h3>An sinh xã hội</h3>
+        <p>Các hoạt động chăm lo hộ nghèo và gia đình khó khăn.</p>
+      </div>
+      <div class="item">
+        <h3>Giám sát và phản biện</h3>
+        <p>Hoạt động giám sát, phản biện xã hội và góp ý xây dựng chính quyền.</p>
+      </div>
+    </div>
+
+    <h2 class="section-title" id="to-chuc">HOẠT ĐỘNG CÁC TỔ CHỨC</h2>
+    <div class="grid">
+      <div class="item"><h3>Hội Nông dân</h3><p>Hoạt động và phong trào nông dân.</p></div>
+      <div class="item"><h3>Hội Liên hiệp Phụ nữ</h3><p>Phong trào phụ nữ và gia đình.</p></div>
+      <div class="item"><h3>Đoàn Thanh niên</h3><p>Hoạt động tuổi trẻ và tình nguyện.</p></div>
+      <div class="item"><h3>Hội Cựu chiến binh</h3><p>Phong trào cựu chiến binh gương mẫu.</p></div>
+      <div class="item"><h3>Hội Chữ thập đỏ</h3><p>Nhân đạo và từ thiện.</p></div>
+      <div class="item"><h3>Hội Người cao tuổi</h3><p>Chăm sóc và phát huy vai trò người cao tuổi.</p></div>
+      <div class="item"><h3>Hội Khuyến học</h3><p>Khuyến học, khuyến tài.</p></div>
+      <div class="item"><h3>Hội Cựu Công an</h3><p>Hoạt động nghĩa tình đồng đội.</p></div>
+      <div class="item"><h3>Hội Đông y</h3><p>Chăm sóc sức khỏe cộng đồng.</p></div>
+    </div>
+
+    <h2 class="section-title" id="van-ban">VĂN BẢN - TÀI LIỆU</h2>
+    <div class="item">
+      <p>Thông tin văn bản, kế hoạch và thông báo sẽ được cập nhật tại đây.</p>
+    </div>
+
+    <h2 class="section-title" id="su-kien">LỊCH HOẠT ĐỘNG</h2>
+    <div class="item">
+      <p>Thông tin sự kiện và lịch hoạt động của Mặt trận, các tổ chức.</p>
+    </div>
+  </main>
+
+  <footer id="lien-he">
+    <strong>ỦY BAN MẶT TRẬN TỔ QUỐC VIỆT NAM XÃ MỸ ĐỨC</strong>
+    <br>
+    Cổng thông tin hoạt động Mặt trận và các tổ chức thành viên
+    <br>
+    © 2026 - Bản thử nghiệm website
+  </footer>
+</body>
+</html>
