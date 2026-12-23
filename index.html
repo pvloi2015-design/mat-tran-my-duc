@@ -1059,17 +1059,7 @@
         host.dataset.count = String(posts.length);
         host.replaceChildren();
         const bannerImageUrls = [];
-        const ticker = document.getElementById('newsTicker');
-        if (ticker) {
-          ticker.replaceChildren();
-          for (const post of posts.slice(0,6)) {
-            const item = document.createElement('span');
-            item.textContent = '◆ ' + (post.title || 'Tin hoạt động Mặt trận');
-            ticker.append(item);
-          }
-          const repeat = ticker.innerHTML;
-          ticker.insertAdjacentHTML('beforeend',repeat);
-        }
+        // Hàng chữ chạy được nạp riêng từ cấu hình quản trị Supabase.
         for (const post of posts) {
           const card = document.createElement('article');
           card.className = 'card';
@@ -1198,43 +1188,7 @@
 
           host.append(card);
         }
-        const banner = document.getElementById('siteBannerImages');
-        const slidesHost = document.getElementById('bannerSlides');
-        const dotsHost = document.getElementById('bannerDots');
-        if (banner && slidesHost && bannerImageUrls.length) {
-          slidesHost.replaceChildren(); dotsHost.replaceChildren();
-          let activeSlide = 0, slideTimer = null;
-          const slideImages = [];
-          bannerImageUrls.forEach((url,index) => {
-            const img = document.createElement('img');
-            img.src = url; img.alt = 'Ảnh hoạt động Mặt trận xã Mỹ Đức ' + (index + 1);
-            img.loading = index < 2 ? 'eager' : 'lazy';
-            if (index === 0) img.classList.add('active');
-            slidesHost.append(img); slideImages.push(img);
-            const dot = document.createElement('button');
-            dot.type = 'button'; dot.className = 'banner-dot' + (index === 0 ? ' active' : '');
-            dot.setAttribute('aria-label','Xem ảnh banner ' + (index + 1));
-            dot.addEventListener('click',() => { showSlide(index); restartTimer(); });
-            dotsHost.append(dot);
-          });
-          const dots = Array.from(dotsHost.children);
-          function showSlide(index) {
-            activeSlide = (index + slideImages.length) % slideImages.length;
-            slideImages.forEach((img,i) => img.classList.toggle('active',i === activeSlide));
-            dots.forEach((dot,i) => dot.classList.toggle('active',i === activeSlide));
-          }
-          function restartTimer() {
-            if (slideTimer) clearInterval(slideTimer);
-            slideTimer = setInterval(() => showSlide(activeSlide + 1),4500);
-          }
-          document.getElementById('bannerPrev')?.addEventListener('click',() => { showSlide(activeSlide - 1); restartTimer(); });
-          document.getElementById('bannerNext')?.addEventListener('click',() => { showSlide(activeSlide + 1); restartTimer(); });
-          banner.addEventListener('mouseenter',() => { if (slideTimer) clearInterval(slideTimer); });
-          banner.addEventListener('mouseleave',restartTimer);
-          restartTimer();
-        } else if (slidesHost) {
-          slidesHost.innerHTML = '<div class="banner-placeholder">HÌNH ẢNH HOẠT ĐỘNG MẶT TRẬN XÃ MỸ ĐỨC SẼ ĐƯỢC CẬP NHẬT TẠI ĐÂY</div>';
-        }
+        // Banner được nạp riêng từ cấu hình quản trị Supabase.
       } catch (error) {
         console.error('Không tải được tin bài công khai:',error);
         const box = document.createElement('article');
@@ -1244,5 +1198,137 @@
       }
     })();
   </script>
+
+  <script>
+    // Nạp cấu hình giao diện công khai do Admin quản lý trong Supabase.
+    (async function loadAdminManagedAppearance(){
+      const SUPABASE_URL = 'https://qijfoxuumauvnpdgoxjl.supabase.co';
+      const SUPABASE_ANON_KEY = 'sb_publishable_w5gO3Y-E6DC2tgZG5Jj6eQ_pjzNIIkJ';
+      if (!window.supabase) return;
+      const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      const byId = id => document.getElementById(id);
+      try {
+        const [{data: settings, error: settingsError},
+               {data: slides, error: slidesError},
+               {data: messages, error: messagesError}] = await Promise.all([
+          db.from('site_settings').select('*').eq('id',1).maybeSingle(),
+          db.from('site_banner_slides').select('id,storage_path,alt_text,sort_order,is_active')
+            .eq('is_active',true).order('sort_order',{ascending:true}),
+          db.from('site_ticker_messages').select('id,message,sort_order,is_active')
+            .eq('is_active',true).order('sort_order',{ascending:true})
+        ]);
+        if (settingsError) throw settingsError;
+        if (slidesError) throw slidesError;
+        if (messagesError) throw messagesError;
+
+        if (settings) {
+          const kicker = document.querySelector('.brand-kicker');
+          const title = document.querySelector('.brand h1');
+          const slogan = document.querySelector('.brand p');
+          const caption = document.querySelector('.banner-caption');
+          if (kicker) kicker.textContent = settings.banner_heading || '';
+          if (title) title.textContent = settings.organization_name || '';
+          if (slogan) slogan.textContent = settings.banner_slogan || '';
+          if (caption) caption.textContent = settings.banner_caption || '';
+          const header = document.querySelector('.site-header .header-inner');
+          if (header) {
+            const desktop = Math.max(140,Math.min(500,Number(settings.banner_height_desktop)||240));
+            const mobile = Math.max(120,Math.min(350,Number(settings.banner_height_mobile)||190));
+            header.style.height = desktop + 'px';
+            header.style.minHeight = desktop + 'px';
+            header.style.setProperty('--admin-banner-mobile-height',mobile + 'px');
+          }
+        }
+
+        const banner = byId('siteBannerImages');
+        const slidesHost = byId('bannerSlides');
+        const dotsHost = byId('bannerDots');
+        if (banner && slidesHost && dotsHost) {
+          slidesHost.replaceChildren();
+          dotsHost.replaceChildren();
+          const activeSlides = slides || [];
+          if (!activeSlides.length) {
+            const placeholder = document.createElement('div');
+            placeholder.className = 'banner-placeholder';
+            placeholder.textContent = 'HÌNH ẢNH HOẠT ĐỘNG MẶT TRẬN XÃ MỸ ĐỨC SẼ ĐƯỢC CẬP NHẬT';
+            slidesHost.append(placeholder);
+          } else {
+            const images = [];
+            activeSlides.forEach((slide,index) => {
+              const {data} = db.storage.from('site-banners').getPublicUrl(slide.storage_path);
+              const img = document.createElement('img');
+              img.src = data.publicUrl;
+              img.alt = slide.alt_text || ('Ảnh hoạt động Mặt trận ' + (index+1));
+              img.loading = index < 2 ? 'eager' : 'lazy';
+              if (index === 0) img.classList.add('active');
+              slidesHost.append(img);
+              images.push(img);
+
+              const dot = document.createElement('button');
+              dot.type = 'button';
+              dot.className = 'banner-dot' + (index === 0 ? ' active' : '');
+              dot.setAttribute('aria-label','Xem ảnh banner ' + (index+1));
+              dotsHost.append(dot);
+            });
+            const dots = Array.from(dotsHost.children);
+            let current = 0;
+            const interval = Math.max(2,Math.min(30,Number(settings?.slide_interval_seconds)||5))*1000;
+            let timer;
+            const show = index => {
+              current = (index + images.length) % images.length;
+              images.forEach((img,i)=>img.classList.toggle('active',i===current));
+              dots.forEach((dot,i)=>dot.classList.toggle('active',i===current));
+            };
+            const restart = () => {
+              if (timer) clearInterval(timer);
+              if (images.length > 1) timer = setInterval(()=>show(current+1),interval);
+            };
+            dots.forEach((dot,i)=>dot.addEventListener('click',()=>{show(i);restart();}));
+            byId('bannerPrev')?.addEventListener('click',()=>{show(current-1);restart();});
+            byId('bannerNext')?.addEventListener('click',()=>{show(current+1);restart();});
+            banner.addEventListener('mouseenter',()=>{if(timer)clearInterval(timer);});
+            banner.addEventListener('mouseleave',restart);
+            restart();
+          }
+        }
+
+        const ticker = byId('newsTicker');
+        if (ticker) {
+          ticker.replaceChildren();
+          const activeMessages = messages || [];
+          if (!activeMessages.length) {
+            const fallback = document.createElement('span');
+            fallback.textContent = 'ĐẠI ĐOÀN KẾT TOÀN DÂN TỘC – CHUNG SỨC XÂY DỰNG XÃ MỸ ĐỨC NGÀY CÀNG PHÁT TRIỂN';
+            ticker.append(fallback);
+          } else {
+            activeMessages.forEach(item=>{
+              const span = document.createElement('span');
+              span.textContent = item.message;
+              ticker.append(span);
+            });
+            if (activeMessages.length === 1) {
+              const duplicate = document.createElement('span');
+              duplicate.textContent = activeMessages[0].message;
+              ticker.append(duplicate);
+            }
+          }
+          const trackWidth = ticker.scrollWidth;
+          const speedSeconds = Math.max(18,Math.min(90,trackWidth/55));
+          ticker.style.animationDuration = speedSeconds + 's';
+        }
+      } catch (error) {
+        console.error('Không tải được cấu hình giao diện từ Supabase:',error);
+      }
+    })();
+  </script>
+  <style>
+    @media(max-width:760px){
+      .site-header .header-inner{
+        height:var(--admin-banner-mobile-height,190px)!important;
+        min-height:var(--admin-banner-mobile-height,190px)!important;
+      }
+    }
+  </style>
+
 </body>
 </html>
