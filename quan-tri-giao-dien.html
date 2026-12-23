@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quản trị giao diện | Mặt trận xã Mỹ Đức</title>
+<style>
+:root{--red:#a20d18;--red2:#85000a;--gold:#a47b2e;--ink:#263445;--muted:#667085;--line:#e7e9ee;--bg:#f4f6f9}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,Arial,sans-serif}
+header{background:linear-gradient(110deg,#85000a,#b51620);color:#fff;padding:18px max(3%,calc((100% - 1200px)/2));display:flex;justify-content:space-between;align-items:center;gap:15px}
+header strong{display:block;font-size:19px}header small{opacity:.9}
+button,a.btn{border:0;border-radius:7px;padding:10px 14px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+.logout{background:#fff;color:var(--red)}.primary{background:var(--red);color:#fff}.secondary{background:#eef1f5;color:#344054}.danger{background:#fff0f0;color:#a20d18}.small{padding:7px 10px;font-size:12px}
+main{width:min(1150px,94%);margin:24px auto}.welcome,.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:17px;box-shadow:0 3px 12px #172b4d08}
+.welcome{border-left:5px solid var(--red)}h1{font-size:23px;color:var(--red);margin:0 0 7px}h2{font-size:19px;color:var(--red);margin:0 0 8px}p{line-height:1.55}.muted{color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{margin:12px 0}label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}input,textarea,select{width:100%;padding:10px 11px;border:1px solid #ccd2dc;border-radius:7px;font:inherit;color:var(--ink)}textarea{min-height:78px;resize:vertical}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.status{margin-top:10px;font-size:13px;line-height:1.5;color:#475467}.error{color:#b42318}.success{color:#16803c}
+.preview{border:1px solid #ead8d8;border-radius:9px;overflow:hidden;background:#fff7f5;margin:12px 0}.preview-banner{min-height:150px;display:flex;align-items:center;gap:18px;padding:20px;background:linear-gradient(90deg,#fff,#f7e9e6)}.preview-logo{width:64px;height:64px;object-fit:contain}.preview-kicker{color:var(--gold);font-size:13px;font-weight:900}.preview-title{color:var(--red);font-size:clamp(17px,2.5vw,25px);font-weight:900;margin:5px 0}.preview-slogan{font-size:11px;color:#665}
+.item{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}.item:last-child{border-bottom:0}.thumb{width:115px;height:68px;object-fit:cover;border-radius:6px;background:#eee}.item-main{flex:1;min-width:0}.item-main strong{display:block;overflow-wrap:anywhere}.item-actions{display:flex;gap:5px;flex-wrap:wrap}
+.ticker-preview{overflow:hidden;white-space:nowrap;background:#fff4e5;color:var(--red);padding:10px;border-radius:7px;font-weight:800}.ticker-preview span{display:inline-block;animation:marquee 18s linear infinite}@keyframes marquee{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
+.note{background:#fff8e8;border:1px solid #f0dfb4;color:#73520b;padding:11px;border-radius:8px;font-size:13px;line-height:1.5}
+[hidden]{display:none!important}
+@media(max-width:700px){header{align-items:flex-start}header strong{font-size:15px}.grid{grid-template-columns:1fr}.item{align-items:flex-start}.thumb{width:88px;height:60px}.item-actions{width:100%}}
+</style>
+</head>
+<body>
+<header>
+ <div><strong>QUẢN TRỊ GIAO DIỆN WEBSITE MẶT TRẬN XÃ MỸ ĐỨC</strong><small>Quản lý banner, hình ảnh trình chiếu và thông báo chạy</small></div>
+ <button class="logout" id="logoutBtn">Đăng xuất</button>
+</header>
+<main>
+ <section class="welcome">
+  <h1 id="pageTitle">Đang kiểm tra tài khoản...</h1>
+  <div class="muted" id="profileInfo">Vui lòng chờ trong giây lát.</div>
+ </section>
+ <div id="accessDenied" class="panel" hidden><h2>Không có quyền truy cập</h2><p>Tính năng này chỉ dành cho tài khoản Admin Mặt trận đang hoạt động.</p><a class="btn secondary" href="./quan-tri.html">Về trang quản trị</a></div>
+ <div id="workspace" hidden>
+  <section class="panel">
+   <h2>1. Cấu hình banner và tiêu đề</h2>
+   <p class="muted">Thay đổi nội dung hiển thị trong banner đầu trang. Các thay đổi chỉ có hiệu lực trên website sau khi lưu.</p>
+   <div class="grid">
+    <div class="field"><label for="heading">Dòng chữ phía trên</label><input id="heading" maxlength="120"></div>
+    <div class="field"><label for="orgName">Tên cơ quan</label><input id="orgName" maxlength="180"></div>
+    <div class="field"><label for="slogan">Khẩu hiệu</label><input id="slogan" maxlength="220"></div>
+    <div class="field"><label for="caption">Chú thích ảnh</label><input id="caption" maxlength="180"></div>
+    <div class="field"><label for="heightDesktop">Chiều cao banner máy tính (px)</label><input id="heightDesktop" type="number" min="140" max="500"></div>
+    <div class="field"><label for="heightMobile">Chiều cao banner điện thoại (px)</label><input id="heightMobile" type="number" min="120" max="350"></div>
+    <div class="field"><label for="interval">Thời gian chuyển ảnh (giây)</label><input id="interval" type="number" min="2" max="30"></div>
+   </div>
+   <div class="preview"><div class="preview-banner"><div><div class="preview-kicker" id="pvHeading"></div><div class="preview-title" id="pvOrg"></div><div class="preview-slogan" id="pvSlogan"></div></div></div></div>
+   <button class="primary" id="saveSettings">Lưu cấu hình banner</button>
+   <div class="status" id="settingsStatus" role="status"></div>
+  </section>
+  <section class="panel">
+   <h2>2. Quản lý ảnh trình chiếu</h2>
+   <p class="muted">Chỉ nhận ảnh JPG, PNG hoặc WEBP, tối đa 5 MB mỗi ảnh. Nên dùng ảnh ngang, rõ nét.</p>
+   <div class="field"><label for="bannerFiles">Chọn ảnh mới</label><input id="bannerFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple></div>
+   <button class="primary" id="uploadSlides">Tải ảnh lên</button>
+   <div class="status" id="uploadStatus" role="status"></div>
+   <div id="slidesList"></div>
+  </section>
+  <section class="panel">
+   <h2>3. Quản lý hàng chữ chạy</h2>
+   <p class="muted">Có thể tạo nhiều thông báo, bật/tắt hoặc sắp xếp thứ tự hiển thị.</p>
+   <div class="field"><label for="tickerText">Nội dung thông báo</label><textarea id="tickerText" maxlength="500" placeholder="Ví dụ: Nhiệt liệt chào mừng các ngày lễ lớn của đất nước..."></textarea></div>
+   <button class="primary" id="addTicker">Thêm thông báo</button>
+   <div class="status" id="tickerStatus" role="status"></div>
+   <div class="ticker-preview"><span id="tickerPreview">Nội dung chữ chạy sẽ hiển thị tại đây</span></div>
+   <div id="tickerList"></div>
+  </section>
+  <div class="note">Lưu ý: trang quản trị này chỉ thao tác với cấu hình giao diện. Việc thay đổi giao diện công khai cần trang chủ được kết nối đọc ba bảng site_settings, site_banner_slides và site_ticker_messages.</div>
+ </div>
+ <p><a class="btn secondary" href="./quan-tri.html">← Quay lại trang quản trị chính</a>　<a class="btn secondary" href="./index.html" target="_blank" rel="noopener">Xem website công khai</a></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL='https://qijfoxuumauvnpdgoxjl.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_w5gO3Y-E6DC2tgZG5Jj6eQ_pjzNIIkJ';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $=id=>document.getElementById(id);
+let slides=[],tickers=[];
+function say(id,msg,kind=''){const el=$(id);el.textContent=msg;el.className='status '+kind;}
+function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function preview(){ $('pvHeading').textContent=$('heading').value;$('pvOrg').textContent=$('orgName').value;$('pvSlogan').textContent=$('slogan').value;$('tickerPreview').textContent=$('tickerText').value||tickers.filter(x=>x.is_active).map(x=>x.message).join('　 ★　 ')||'Nội dung chữ chạy sẽ hiển thị tại đây';}
+['heading','orgName','slogan','tickerText'].forEach(id=>$(id).addEventListener('input',preview));
+async function init(){
+ try{
+  const {data:{user},error:authError}=await db.auth.getUser();
+  if(authError||!user){location.replace('./dang-nhap.html');return;}
+  const {data:profile,error}=await db.from('profiles').select('id,role,is_active').eq('id',user.id).maybeSingle();
+  if(error)throw error;
+  if(!profile||!profile.is_active){await db.auth.signOut();location.replace('./dang-nhap.html');return;}
+  if(profile.role!=='admin'){
+   $('pageTitle').textContent='Tài khoản không được cấp quyền quản trị giao diện';
+   $('profileInfo').textContent='Chỉ Admin Mặt trận đang hoạt động mới được sử dụng chức năng này.';
+   $('accessDenied').hidden=false;return;
+  }
+  $('pageTitle').textContent='Xin chào, Quản trị viên Mặt trận';
+  $('profileInfo').textContent='Bạn có quyền quản lý banner, chữ tiêu đề và thông báo chạy.';
+  $('workspace').hidden=false;
+  await Promise.all([loadSettings(),loadSlides(),loadTickers()]);
+ }catch(e){console.error(e);$('pageTitle').textContent='Không thể tải trang quản trị';$('profileInfo').textContent=e.message||'Vui lòng kiểm tra kết nối Supabase.';}
+}
+async function loadSettings(){
+ const {data,error}=await db.from('site_settings').select('*').eq('id',1).single();if(error)throw error;
+ $('heading').value=data.banner_heading;$('orgName').value=data.organization_name;$('slogan').value=data.banner_slogan;$('caption').value=data.banner_caption;
+ $('heightDesktop').value=data.banner_height_desktop;$('heightMobile').value=data.banner_height_mobile;$('interval').value=data.slide_interval_seconds;preview();
+}
+$('saveSettings').addEventListener('click',async()=>{
+ const btn=$('saveSettings');btn.disabled=true;say('settingsStatus','Đang lưu...');
+ try{
+  const {data:{user}}=await db.auth.getUser();
+  const payload={id:1,banner_heading:$('heading').value.trim(),organization_name:$('orgName').value.trim(),banner_slogan:$('slogan').value.trim(),banner_caption:$('caption').value.trim(),banner_height_desktop:Number($('heightDesktop').value),banner_height_mobile:Number($('heightMobile').value),slide_interval_seconds:Number($('interval').value),updated_by:user.id,updated_at:new Date().toISOString()};
+  if(!payload.banner_heading||!payload.organization_name)throw new Error('Vui lòng nhập dòng tiêu đề và tên cơ quan.');
+  if(payload.banner_height_desktop<140||payload.banner_height_desktop>500||payload.banner_height_mobile<120||payload.banner_height_mobile>350||payload.slide_interval_seconds<2||payload.slide_interval_seconds>30)throw new Error('Chiều cao hoặc thời gian chuyển ảnh nằm ngoài giới hạn cho phép.');
+  const {error}=await db.from('site_settings').upsert(payload,{onConflict:'id'});if(error)throw error;
+  say('settingsStatus','Đã lưu cấu hình thành công.','success');
+ }catch(e){say('settingsStatus',e.message,'error');}finally{btn.disabled=false;}
+});
+async function loadSlides(){
+ const {data,error}=await db.from('site_banner_slides').select('*').order('sort_order').order('created_at');if(error)throw error;slides=data||[];renderSlides();
+}
+async function renderSlides(){
+ const root=$('slidesList');root.innerHTML='';
+ if(!slides.length){root.innerHTML='<p class="muted">Chưa có ảnh banner. Hãy tải ảnh lên ở phía trên.</p>';return;}
+ for(const s of slides){
+  const {data}=db.storage.from('site-banners').getPublicUrl(s.storage_path);
+  const row=document.createElement('div');row.className='item';
+  row.innerHTML=`<img class="thumb" src="${escapeHtml(data.publicUrl)}" alt=""><div class="item-main"><strong>${escapeHtml(s.alt_text||'Ảnh banner')}</strong><small class="muted">Thứ tự: ${s.sort_order} · ${s.is_active?'Đang hiển thị':'Đang ẩn'}</small></div><div class="item-actions"><button class="secondary small" data-act="up">↑</button><button class="secondary small" data-act="down">↓</button><button class="secondary small" data-act="toggle">${s.is_active?'Ẩn':'Hiện'}</button><button class="danger small" data-act="delete">Xóa</button></div>`;
+  row.querySelector('[data-act="up"]').onclick=()=>moveSlide(s,-1);
+  row.querySelector('[data-act="down"]').onclick=()=>moveSlide(s,1);
+  row.querySelector('[data-act="toggle"]').onclick=()=>toggleSlide(s);
+  row.querySelector('[data-act="delete"]').onclick=()=>deleteSlide(s);
+  root.appendChild(row);
+ }
+}
+async function uploadFiles(){
+ const files=[...$('bannerFiles').files];if(!files.length)throw new Error('Bạn chưa chọn ảnh.');
+ for(const f of files){
+  if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>5*1024*1024)throw new Error(`Ảnh ${f.name} không đúng định dạng hoặc vượt quá 5 MB.`);
+ }
+ const {data:{user}}=await db.auth.getUser();
+ for(const f of files){
+  const safeName=f.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9._-]/g,'-');
+  const path=`${user.id}/${Date.now()}-${crypto.randomUUID()}-${safeName}`;
+  const {error:upError}=await db.storage.from('site-banners').upload(path,f,{contentType:f.type,upsert:false});if(upError)throw upError;
+  const {error:dbError}=await db.from('site_banner_slides').insert({storage_path:path,alt_text:f.name,sort_order:slides.length,is_active:true,created_by:user.id});
+  if(dbError){await db.storage.from('site-banners').remove([path]);throw dbError;}
+  slides.length++;
+ }
+ $('bannerFiles').value='';await loadSlides();
+}
+$('uploadSlides').addEventListener('click',async()=>{const b=$('uploadSlides');b.disabled=true;say('uploadStatus','Đang tải ảnh...');try{await uploadFiles();say('uploadStatus','Đã tải ảnh lên thành công.','success');}catch(e){say('uploadStatus',e.message,'error');}finally{b.disabled=false;}});
+async function moveSlide(s,delta){
+ const i=slides.findIndex(x=>x.id===s.id),j=i+delta;if(j<0||j>=slides.length)return;
+ const a=slides[i],b=slides[j];
+ const {error:e1}=await db.from('site_banner_slides').update({sort_order:b.sort_order}).eq('id',a.id);if(e1){say('uploadStatus',e1.message,'error');return;}
+ const {error:e2}=await db.from('site_banner_slides').update({sort_order:a.sort_order}).eq('id',b.id);if(e2){say('uploadStatus',e2.message,'error');return;}await loadSlides();
+}
+async function toggleSlide(s){const {error}=await db.from('site_banner_slides').update({is_active:!s.is_active}).eq('id',s.id);if(error){say('uploadStatus',error.message,'error');return;}await loadSlides();}
+async function deleteSlide(s){
+ if(!confirm('Bạn chắc chắn muốn xóa ảnh banner này?'))return;
+ const {error:dbError}=await db.from('site_banner_slides').delete().eq('id',s.id);if(dbError){say('uploadStatus',dbError.message,'error');return;}
+ const {error:storageError}=await db.storage.from('site-banners').remove([s.storage_path]);
+ if(storageError)say('uploadStatus','Đã xóa bản ghi nhưng chưa xóa được tệp ảnh: '+storageError.message,'error');else say('uploadStatus','Đã xóa ảnh banner.','success');
+ await loadSlides();
+}
+async function loadTickers(){const {data,error}=await db.from('site_ticker_messages').select('*').order('sort_order').order('created_at');if(error)throw error;tickers=data||[];renderTickers();}
+function renderTickers(){
+ const root=$('tickerList');root.innerHTML='';
+ if(!tickers.length){root.innerHTML='<p class="muted">Chưa có thông báo chạy.</p>';preview();return;}
+ tickers.forEach((t,i)=>{
+  const row=document.createElement('div');row.className='item';
+  row.innerHTML=`<div class="item-main"><strong>${escapeHtml(t.message)}</strong><small class="muted">${t.is_active?'Đang hiển thị':'Đang ẩn'} · Thứ tự ${t.sort_order}</small></div><div class="item-actions"><button class="secondary small" data-a="up">↑</button><button class="secondary small" data-a="down">↓</button><button class="secondary small" data-a="edit">Sửa</button><button class="secondary small" data-a="toggle">${t.is_active?'Ẩn':'Hiện'}</button><button class="danger small" data-a="delete">Xóa</button></div>`;
+  row.querySelector('[data-a="up"]').onclick=()=>moveTicker(t,-1);row.querySelector('[data-a="down"]').onclick=()=>moveTicker(t,1);row.querySelector('[data-a="toggle"]').onclick=()=>updateTicker(t,{is_active:!t.is_active});row.querySelector('[data-a="delete"]').onclick=()=>deleteTicker(t);
+  row.querySelector('[data-a="edit"]').onclick=async()=>{const value=prompt('Chỉnh sửa nội dung thông báo:',t.message);if(value===null)return;if(!value.trim())return alert('Nội dung không được để trống.');await updateTicker(t,{message:value.trim()});};
+  root.appendChild(row);
+ });preview();
+}
+$('addTicker').addEventListener('click',async()=>{
+ const message=$('tickerText').value.trim();if(!message){say('tickerStatus','Vui lòng nhập nội dung thông báo.','error');return;}
+ const {data:{user}}=await db.auth.getUser();
+ const {error}=await db.from('site_ticker_messages').insert({message,sort_order:tickers.length,is_active:true,created_by:user.id});
+ if(error){say('tickerStatus',error.message,'error');return;}
+ $('tickerText').value='';await loadTickers();say('tickerStatus','Đã thêm thông báo.','success');
+});
+async function updateTicker(t,patch){const {error}=await db.from('site_ticker_messages').update(patch).eq('id',t.id);if(error){say('tickerStatus',error.message,'error');return;}await loadTickers();}
+async function moveTicker(t,delta){
+ const i=tickers.findIndex(x=>x.id===t.id),j=i+delta;if(j<0||j>=tickers.length)return;
+ const a=tickers[i],b=tickers[j];
+ let {error}=await db.from('site_ticker_messages').update({sort_order:b.sort_order}).eq('id',a.id);if(error){say('tickerStatus',error.message,'error');return;}
+ ({error}=await db.from('site_ticker_messages').update({sort_order:a.sort_order}).eq('id',b.id));if(error){say('tickerStatus',error.message,'error');return;}await loadTickers();
+}
+async function deleteTicker(t){if(!confirm('Xóa thông báo này?'))return;const {error}=await db.from('site_ticker_messages').delete().eq('id',t.id);if(error){say('tickerStatus',error.message,'error');return;}await loadTickers();say('tickerStatus','Đã xóa thông báo.','success');}
+$('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();location.replace('./dang-nhap.html');});
+init();
+</script>
+</body>
+</html>
