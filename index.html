@@ -540,61 +540,226 @@
       .footer-grid > div:first-child { grid-column: auto; }
     }
 
-    /* Masthead cân đối: một logo, một tên cơ quan, một slideshow */
-    .site-header { background:#fff; border-bottom:1px solid #e9dede; }
+    /* Banner toàn chiều ngang: ảnh nền động, logo và tên cơ quan nằm bên trong */
+    .site-header {
+      width:100%;
+      min-height:220px;
+      background:#fff;
+      border-top:5px solid #8f0000;
+      border-bottom:3px solid #a20d18;
+      overflow:hidden;
+    }
     .site-header .header-inner {
-      width:min(1360px,94%); min-height:136px; margin:0 auto; padding:12px 0;
-      display:grid; grid-template-columns:100px minmax(360px,1fr) minmax(300px,40%);
-      align-items:center; gap:22px;
-    }
-    .site-header .masthead-emblem {
-      width:100px; height:100px; padding:0 14px 0 0; margin:0;
-      border-right:1px solid #eadada; display:flex; align-items:center; justify-content:center;
-    }
-    .site-header .masthead-logo { width:88px; height:88px; object-fit:contain; display:block; }
-    .site-header .brand { min-width:0; width:auto; padding:0; margin:0; flex:none; }
-    .site-header .brand-kicker {
-      color:#a47b2e; font-size:15px; line-height:1.2; font-weight:800;
-      letter-spacing:1.1px; margin:0 0 7px;
-    }
-    .site-header .brand h1 {
-      margin:0; color:#a20d18; font-size:clamp(21px,2vw,28px);
-      line-height:1.22; font-weight:900; letter-spacing:.1px;
-      font-family:"Segoe UI",Tahoma,Arial,sans-serif; text-transform:uppercase;
-      overflow-wrap:normal; word-break:normal;
-    }
-    .site-header .brand p {
-      margin:8px 0 0; color:#77716c; font-size:11px; letter-spacing:.65px;
-      font-weight:600;
+      position:relative;
+      isolation:isolate;
+      width:100%;
+      max-width:none;
+      height:220px;
+      min-height:220px;
+      margin:0;
+      padding:22px max(4.5%, calc((100% - 1360px)/2));
+      display:grid;
+      grid-template-columns:112px minmax(0,760px);
+      align-items:center;
+      gap:22px;
+      box-sizing:border-box;
     }
     .site-header .banner-showcase {
-      width:100%; min-width:0; height:104px; flex:none; border:1px solid #e8caca;
-      border-radius:5px; overflow:hidden; position:relative; background:#fff7f5;
-      box-shadow:0 2px 8px rgba(100,0,0,.08);
+      position:absolute;
+      z-index:-2;
+      inset:0;
+      width:100%;
+      height:100%;
+      min-width:0;
+      border:0;
+      border-radius:0;
+      box-shadow:none;
+      background:#f8eeee;
+      overflow:hidden;
     }
     .site-header .banner-slides,
-    .site-header .banner-slides img { position:absolute; inset:0; width:100%; height:100%; }
-    .site-header .banner-slides img { object-fit:cover; opacity:0; transition:opacity .7s ease; }
-    .site-header .banner-slides img.active { opacity:1; }
-    .site-header .banner-caption { font-size:9px; padding:5px 34px 5px 9px; }
-    .site-header .banner-controls { top:6px; right:7px; }
-    @media(max-width:1050px) {
-      .site-header .header-inner {
-        grid-template-columns:82px minmax(0,1fr); gap:12px 18px; padding:12px 0;
-      }
-      .site-header .masthead-emblem { width:82px; height:82px; }
-      .site-header .masthead-logo { width:74px; height:74px; }
-      .site-header .brand h1 { font-size:clamp(20px,2.7vw,25px); }
-      .site-header .banner-showcase { grid-column:1 / -1; height:120px; }
+    .site-header .banner-slides img {
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
     }
-    @media(max-width:560px) {
-      .site-header .header-inner { width:94%; grid-template-columns:60px minmax(0,1fr); gap:10px; }
-      .site-header .masthead-emblem { width:60px; height:66px; padding-right:8px; }
+    .site-header .banner-slides img {
+      display:block;
+      object-fit:cover;
+      object-position:center 42%;
+      opacity:0;
+      transition:opacity 900ms ease, transform 6s ease;
+      transform:scale(1.015);
+    }
+    .site-header .banner-slides img.active {
+      opacity:1;
+      transform:scale(1.07);
+    }
+    .site-header .banner-placeholder {
+      width:100%;
+      height:100%;
+      display:grid;
+      place-items:center;
+      color:#8f1720;
+      font-size:18px;
+      font-weight:800;
+      background:
+        repeating-linear-gradient(135deg,rgba(174,24,35,.045) 0 9px,transparent 9px 20px),
+        linear-gradient(90deg,#fff8f5,#f5e6e3);
+    }
+    .site-header .header-inner::before {
+      content:"";
+      position:absolute;
+      z-index:-1;
+      inset:0;
+      background:linear-gradient(90deg,
+        rgba(255,255,255,.97) 0%,
+        rgba(255,255,255,.94) 35%,
+        rgba(255,255,255,.77) 55%,
+        rgba(255,255,255,.12) 82%,
+        rgba(255,255,255,.02) 100%);
+      pointer-events:none;
+    }
+    .site-header .masthead-emblem {
+      grid-column:1;
+      width:108px;
+      height:108px;
+      margin:0;
+      padding:0 14px 0 0;
+      border-right:1px solid rgba(150,0,0,.22);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:transparent;
+      z-index:2;
+    }
+    .site-header .masthead-logo {
+      display:block;
+      width:96px;
+      height:96px;
+      object-fit:contain;
+      filter:drop-shadow(0 2px 3px rgba(0,0,0,.12));
+    }
+    .site-header .brand {
+      grid-column:2;
+      min-width:0;
+      width:auto;
+      margin:0;
+      padding:0;
+      position:relative;
+      z-index:2;
+      flex:none;
+      max-width:760px;
+    }
+    .site-header .brand-kicker {
+      margin:0 0 8px;
+      color:#9c762c;
+      font-size:clamp(15px,1.5vw,20px);
+      line-height:1.2;
+      font-weight:900;
+      letter-spacing:1.2px;
+      text-shadow:0 1px 0 #fff;
+    }
+    .site-header .brand h1 {
+      margin:0;
+      color:#a20d18;
+      font-family:"Segoe UI",Tahoma,Arial,sans-serif;
+      font-size:clamp(25px,2.7vw,38px);
+      line-height:1.18;
+      font-weight:900;
+      letter-spacing:.15px;
+      text-transform:uppercase;
+      overflow-wrap:normal;
+      word-break:normal;
+      text-shadow:0 1px 0 rgba(255,255,255,.8);
+    }
+    .site-header .brand p {
+      margin:10px 0 0;
+      color:#615a55;
+      font-size:12px;
+      line-height:1.4;
+      font-weight:700;
+      letter-spacing:.75px;
+    }
+    .site-header .banner-caption {
+      position:absolute;
+      left:0;
+      right:0;
+      bottom:0;
+      z-index:3;
+      padding:8px max(4.5%, calc((100% - 1360px)/2));
+      color:#fff;
+      background:linear-gradient(90deg,rgba(120,0,10,.88),rgba(120,0,10,.48),rgba(120,0,10,.08));
+      font-size:11px;
+      font-weight:900;
+      letter-spacing:.7px;
+      text-shadow:0 1px 2px #500;
+      pointer-events:none;
+    }
+    .site-header .banner-controls {
+      top:12px;
+      right: max(4.5%, calc((100% - 1360px)/2));
+      z-index:4;
+      display:flex;
+      align-items:center;
+      gap:6px;
+    }
+    .site-header .banner-arrow {
+      width:30px;
+      height:30px;
+      border:1px solid rgba(255,255,255,.8);
+      border-radius:50%;
+      color:#980d18;
+      background:rgba(255,255,255,.92);
+      font-size:21px;
+      line-height:24px;
+      cursor:pointer;
+      box-shadow:0 1px 4px rgba(0,0,0,.15);
+    }
+    .site-header .banner-dots { display:flex; gap:5px; }
+    .site-header .banner-dot {
+      width:8px;
+      height:8px;
+      padding:0;
+      border:1px solid #fff;
+      border-radius:50%;
+      background:rgba(255,255,255,.7);
+      cursor:pointer;
+    }
+    .site-header .banner-dot.active { background:#a60000; outline:1px solid #fff; }
+    @media(max-width:760px) {
+      .site-header { min-height:200px; }
+      .site-header .header-inner {
+        height:200px;
+        min-height:200px;
+        padding:18px 4%;
+        grid-template-columns:76px minmax(0,1fr);
+        gap:14px;
+      }
+      .site-header .masthead-emblem { width:76px; height:82px; padding-right:9px; }
+      .site-header .masthead-logo { width:70px; height:70px; }
+      .site-header .brand-kicker { font-size:13px; margin-bottom:6px; }
+      .site-header .brand h1 { font-size:clamp(19px,4vw,27px); line-height:1.16; }
+      .site-header .brand p { font-size:10px; margin-top:7px; }
+      .site-header .banner-caption { font-size:9px; padding-top:6px; padding-bottom:6px; }
+    }
+    @media(max-width:460px) {
+      .site-header .header-inner {
+        height:190px;
+        min-height:190px;
+        grid-template-columns:58px minmax(0,1fr);
+        gap:10px;
+        padding:16px 3%;
+      }
+      .site-header .masthead-emblem { width:58px; height:68px; padding-right:6px; }
       .site-header .masthead-logo { width:54px; height:54px; }
-      .site-header .brand-kicker { font-size:11px; letter-spacing:.6px; margin-bottom:4px; }
-      .site-header .brand h1 { font-size:17px; line-height:1.18; }
-      .site-header .brand p { font-size:9px; margin-top:5px; }
-      .site-header .banner-showcase { height:100px; }
+      .site-header .brand-kicker { font-size:10px; letter-spacing:.6px; }
+      .site-header .brand h1 { font-size:17px; line-height:1.14; }
+      .site-header .brand p { font-size:8px; letter-spacing:.25px; }
+      .site-header .banner-controls { top:7px; right:3%; gap:4px; }
+      .site-header .banner-arrow { width:24px; height:24px; font-size:17px; line-height:20px; }
+      .site-header .banner-dot { width:6px; height:6px; }
     }
   </style>
 </head>
