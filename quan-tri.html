@@ -14,6 +14,7 @@
 <section class="welcome"><h1 id="welcomeTitle">Đang kiểm tra tài khoản...</h1><div class="muted" id="profileInfo">Vui lòng chờ trong giây lát.</div></section>
 <nav class="nav" id="adminNav" hidden>
 <button class="active" data-panel="accounts">Quản lý tài khoản</button>
+<button data-panel="adminPosts">Quản lý bài viết</button>
 <button data-panel="overview">Tổng quan</button>
 </nav>
 <section class="panel" id="accountsPanel" hidden>
@@ -22,6 +23,13 @@
 <div class="hint">Mật khẩu cũ không thể xem lại. Admin có thể gửi liên kết khôi phục qua email hoặc cấp mật khẩu tạm. Mật khẩu tạm chỉ hiển thị một lần; người dùng bắt buộc đổi mật khẩu khi đăng nhập.</div>
 <div class="table-wrap"><table><thead><tr><th>Email / Mã tài khoản</th><th>Đơn vị</th><th>Vai trò</th><th>Trạng thái</th><th>Hỗ trợ mật khẩu</th><th>Thao tác</th></tr></thead><tbody id="accountsBody"><tr><td colspan="6">Đang tải...</td></tr></tbody></table></div>
 <div class="status" id="accountStatus" role="status"></div>
+</section>
+<section class="panel" id="adminPostsPanel" hidden>
+<h2>Quản lý bài viết</h2>
+<p class="muted">Quản trị viên có thể xem và xóa bài viết ở mọi đơn vị, mọi trạng thái. Khi xóa, hệ thống sẽ xóa tệp đính kèm trong Storage trước, sau đó mới xóa bài viết.</p>
+<div class="actions"><button class="btn secondary" id="refreshAdminPostsBtn" type="button">Tải lại danh sách bài viết</button></div>
+<div class="status" id="adminPostsStatus" role="status"></div>
+<div id="adminPostsList" class="status">Nhấn “Tải lại danh sách bài viết” để xem dữ liệu.</div>
 </section>
 <section class="panel" id="overviewPanel" hidden>
 <h2>Tổng quan quản trị</h2><p class="muted">Khu vực quản lý bài viết, tổ chức và quy trình duyệt sẽ được bổ sung ở các bước tiếp theo.</p>
@@ -80,6 +88,7 @@ async function init(){
   document.getElementById('adminNav').hidden=true;
   document.getElementById('accountsPanel').hidden=true;
   document.getElementById('overviewPanel').hidden=true;
+  document.getElementById('adminPostsPanel').hidden=true;
   document.getElementById('contributorPanel').hidden=true;
   document.getElementById('editorPanel').hidden=true;
  try{
@@ -99,12 +108,14 @@ async function init(){
   if(profile.role==='admin'){
    document.getElementById('adminNav').hidden=false;
    document.getElementById('accountsPanel').hidden=false;
+   document.getElementById('refreshAdminPostsBtn').addEventListener('click',loadAdminPosts);
    await loadAccounts();
   }else if(profile.role==='contributor'){
    // Remove Admin navigation entirely for contributor accounts.
    document.getElementById('adminNav')?.remove();
    document.getElementById('accountsPanel')?.remove();
    document.getElementById('overviewPanel')?.remove();
+   document.getElementById('adminPostsPanel')?.remove();
    document.getElementById('contributorPanel').hidden=false;
    setupContributor();
    await loadMyPosts();
@@ -112,6 +123,7 @@ async function init(){
    document.getElementById('adminNav')?.remove();
    document.getElementById('accountsPanel')?.remove();
    document.getElementById('overviewPanel')?.remove();
+   document.getElementById('adminPostsPanel')?.remove();
    document.getElementById('contributorPanel')?.remove();
    document.getElementById('editorPanel').hidden=false;
    setupEditor();
@@ -201,6 +213,10 @@ async function loadMyPosts(){
   if(['draft','revision_required'].includes(post.status)){
    const edit=document.createElement('button');edit.className='btn secondary';edit.type='button';edit.textContent='Chỉnh sửa';edit.style.marginTop='10px';edit.addEventListener('click',()=>editPost(post.id));card.appendChild(edit);
   }
+  if(post.status==='draft'){
+   const del=document.createElement('button');del.className='btn danger';del.type='button';del.textContent='Xóa bản nháp';del.style.margin='10px 0 0 8px';
+   del.addEventListener('click',()=>deletePost(post.id,post.title,false));card.appendChild(del);
+  }
   host.appendChild(card);
  }
 }
@@ -213,6 +229,50 @@ async function editPost(id){
  document.getElementById('postContent').value=post.content||'';
  document.getElementById('postFormStatus').textContent=`Đang chỉnh sửa bài viết (${statusLabel(post.status)}). Tệp cũ vẫn được giữ nguyên.`;
  window.scrollTo({top:document.getElementById('postForm').getBoundingClientRect().top+window.scrollY-20,behavior:'smooth'});
+}
+
+async function loadAdminPosts(){
+ const host=document.getElementById('adminPostsList');
+ const status=document.getElementById('adminPostsStatus');
+ host.textContent='Đang tải danh sách bài viết...';status.textContent='';
+ const {data:posts,error}=await client.from('posts').select('id,organization_id,title,summary,status,created_at,updated_at').order('created_at',{ascending:false});
+ if(error){host.textContent='Không tải được danh sách bài viết: '+error.message;return;}
+ if(!posts?.length){host.textContent='Hệ thống chưa có bài viết nào.';return;}
+ const orgMap=new Map(organizations.map(o=>[o.id,o.name]));host.innerHTML='';
+ for(const post of posts){
+  const card=document.createElement('article');card.className='post-card';
+  const h=document.createElement('h3');h.textContent=post.title||'(Chưa có tiêu đề)';
+  const meta=document.createElement('div');meta.className='post-meta';
+  meta.textContent=`Đơn vị: ${orgMap.get(post.organization_id)||'Đơn vị chưa xác định'} · Trạng thái: ${statusLabel(post.status)} · Ngày tạo: ${new Date(post.created_at).toLocaleString('vi-VN')}`;
+  const summary=document.createElement('p');summary.textContent=post.summary||'';
+  const del=document.createElement('button');del.type='button';del.className='btn danger';del.textContent='Xóa bài viết';del.style.marginTop='10px';
+  del.addEventListener('click',()=>deletePost(post.id,post.title,true));
+  card.append(h,meta,summary,del);host.append(card);
+ }
+}
+async function deletePost(postId,postTitle,isAdmin){
+ const label=postTitle||'bài viết này';
+ const warning=isAdmin
+  ? `XÓA VĨNH VIỄN “${label}” và toàn bộ tệp đính kèm? Thao tác này không thể hoàn tác.`
+  : `Xóa bản nháp “${label}” và toàn bộ tệp đính kèm? Thao tác này không thể hoàn tác.`;
+ if(!confirm(warning))return;
+ const statusEl=document.getElementById(isAdmin?'adminPostsStatus':'postFormStatus');
+ statusEl.textContent='Đang kiểm tra và xóa tệp đính kèm...';
+ try{
+  const {data:files,error:fileError}=await client.from('post_attachments').select('file_path').eq('post_id',postId);
+  if(fileError)throw new Error('Không lấy được danh sách tệp đính kèm: '+fileError.message);
+  const paths=(files||[]).map(f=>f.file_path).filter(Boolean);
+  if(paths.length){
+   const {error:storageError}=await client.storage.from('post-attachments').remove(paths);
+   if(storageError)throw new Error('Không xóa được tệp trong Storage; bài viết vẫn được giữ nguyên. Chi tiết: '+storageError.message);
+  }
+  let query=client.from('posts').delete().eq('id',postId);
+  if(!isAdmin)query=query.eq('status','draft').eq('created_by',currentUser.id).eq('organization_id',currentProfile.organization_id);
+  const {error:deleteError}=await query;
+  if(deleteError)throw new Error('Đã xử lý tệp nhưng không xóa được bài viết: '+deleteError.message);
+  statusEl.textContent='Đã xóa bài viết và các tệp đính kèm.';
+  if(isAdmin)await loadAdminPosts();else await loadMyPosts();
+ }catch(e){console.error(e);statusEl.textContent='Không thể xóa: '+e.message;}
 }
 
 function setupEditor(){
@@ -372,7 +432,9 @@ async function toggleProfile(row,rows,button){
 document.querySelectorAll('.nav button').forEach(btn=>btn.addEventListener('click',()=>{
  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b===btn));
  document.getElementById('accountsPanel').hidden=btn.dataset.panel!=='accounts';
+ document.getElementById('adminPostsPanel').hidden=btn.dataset.panel!=='adminPosts';
  document.getElementById('overviewPanel').hidden=btn.dataset.panel!=='overview';
+ if(btn.dataset.panel==='adminPosts')loadAdminPosts();
 }));
 document.getElementById('logoutBtn').addEventListener('click',async()=>{await client.auth.signOut();window.location.replace('./dang-nhap.html');});
 init();
