@@ -187,6 +187,18 @@
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 16px;
+      align-items: stretch;
+    }
+    /* Tin tức tự lấp đầy chiều ngang khi số lượng bài còn ít */
+    #publishedNewsList[data-count="1"] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    #publishedNewsList[data-count="2"] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    #publishedNewsList .card {
+      width: 100%;
+      min-height: 100%;
     }
     .card {
       min-width: 0;
@@ -403,13 +415,19 @@
 
     @media (max-width: 760px) {
       .nav-inner { gap: 17px; }
-      .cards { grid-template-columns: 1fr; }
+      .cards,
+      #publishedNewsList[data-count="1"],
+      #publishedNewsList[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #publishedNewsList[data-count="1"] { grid-template-columns: minmax(0, 1fr); }
       .org-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .hero { padding: 30px 24px; min-height: 190px; }
       .footer-grid { grid-template-columns: 1fr 1fr; gap: 22px; }
       .footer-grid > div:first-child { grid-column: 1 / -1; }
     }
     @media (max-width: 460px) {
+      .cards,
+      #publishedNewsList[data-count="1"],
+      #publishedNewsList[data-count="2"] { grid-template-columns: 1fr; }
       .header-inner { min-height: 74px; gap: 10px; }
       .logo { width: 42px; height: 42px; flex-basis: 42px; font-size: 15px; }
       .brand h1 { font-size: 15px; }
@@ -689,6 +707,7 @@
         if (orgError) throw orgError;
 
         if (!posts || !posts.length) {
+          host.dataset.count = '1';
           const empty = document.createElement('article');
           empty.className = 'card';
           empty.append(makeText('p','','Chưa có tin bài được xuất bản.'));
@@ -709,6 +728,7 @@
           filesByPost.get(file.post_id).push(file);
         }
 
+        host.dataset.count = String(posts.length);
         host.replaceChildren();
         for (const post of posts) {
           const card = document.createElement('article');
