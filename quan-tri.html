@@ -33,13 +33,15 @@
 <div class="actions" style="margin:12px 0">
  <button class="btn secondary" type="button" id="refreshReviewBtn">Tải lại danh sách</button>
  <select id="reviewStatusFilter" aria-label="Lọc trạng thái">
+  <option value="all">Tất cả bài viết</option>
   <option value="pending">Chờ duyệt</option>
   <option value="revision_required">Đã yêu cầu chỉnh sửa</option>
-  <option value="all">Tất cả bài viết</option>
+  <option value="approved">Đã duyệt</option>
+  <option value="rejected">Đã từ chối</option>
  </select>
 </div>
 <div id="reviewQueue" class="status">Đang tải bài viết...</div>
-<div class="hint">Biên tập viên có thể duyệt, yêu cầu chỉnh sửa hoặc từ chối bài viết. Bài được duyệt sẽ chuyển sang trạng thái “Đã duyệt”, chưa tự động xuất bản công khai.</div>
+<div class="hint">Biên tập viên có thể duyệt, yêu cầu chỉnh sửa hoặc từ chối bài viết. Bộ lọc gồm: tất cả bài viết, chờ duyệt, đã yêu cầu chỉnh sửa, đã duyệt và đã từ chối. Bài được duyệt chuyển sang trạng thái “Đã duyệt”, chưa tự động xuất bản công khai.</div>
 </section>
 
 <section class="panel" id="contributorPanel" hidden>
