@@ -899,30 +899,50 @@
     .portal-sidebox a { display:inline-block; padding:4px 12px 12px; }
     .portal-sidebox:first-of-type { grid-row:2; }
     .portal-sidebox:last-of-type { grid-row:3; }
+    .quick-access-section { margin:20px 0 28px; }
+    .quick-access-section .section-heading { margin-bottom:12px; }
     .quick-access {
       display:grid;
       grid-template-columns:repeat(3,minmax(0,1fr));
-      gap:14px;
-      margin:18px 0 26px;
+      gap:16px;
+      align-items:stretch;
     }
     .quick-access a {
       display:flex;
       align-items:center;
-      gap:14px;
-      min-height:86px;
-      padding:14px 16px;
+      justify-content:flex-start;
+      gap:16px;
+      min-width:0;
+      min-height:104px;
+      height:100%;
+      padding:18px 22px;
       color:#fff;
-      background:#8b287c;
+      background:#842b78;
+      border-radius:7px;
       text-decoration:none;
       font-weight:800;
       font-size:15px;
       line-height:1.35;
-      transition:filter .2s ease,transform .2s ease;
+      box-shadow:0 4px 12px #1c2b3a12;
+      transition:filter .2s ease,transform .2s ease,box-shadow .2s ease;
     }
-    .quick-access a:nth-child(2) { background:#6f8878; }
-    .quick-access a:nth-child(3) { background:#169da5; }
-    .quick-access a:hover { filter:brightness(1.08); transform:translateY(-2px); }
-    .quick-access .quick-icon { font-size:29px; flex:0 0 38px; text-align:center; }
+    .quick-access a:nth-child(2) { background:#718a7d; }
+    .quick-access a:nth-child(3) { background:#159da5; }
+    .quick-access a:hover { filter:brightness(1.07); transform:translateY(-2px); box-shadow:0 7px 16px #1c2b3a20; }
+    .quick-access .quick-icon {
+      display:grid; place-items:center; flex:0 0 48px; width:48px; height:48px;
+      border:1px solid #ffffff70; border-radius:50%; background:#ffffff18;
+      font-size:25px; text-align:center;
+    }
+    .quick-access .quick-copy { display:flex; flex-direction:column; gap:4px; }
+    .quick-access .quick-copy strong { display:block; font-size:14px; letter-spacing:.2px; }
+    .quick-access .quick-copy small { display:block; color:#ffffffdf; font-size:11px; font-weight:500; }
+    @media (max-width: 900px) {
+      .quick-access { gap:10px; }
+      .quick-access a { padding:14px; gap:10px; }
+      .quick-access .quick-icon { flex-basis:42px; width:42px; height:42px; }
+      .quick-access .quick-copy strong { font-size:12px; }
+    }
     .section-heading h2 { text-transform:uppercase; }
     @media(max-width:1000px) {
       .portal-section { grid-template-columns:minmax(0,1.3fr) minmax(220px,1fr); }
@@ -953,7 +973,9 @@
       .portal-sidebar { display:grid; grid-template-columns:1fr; margin-top:14px; }
       .portal-sidebox { grid-column:auto!important; grid-row:auto!important; margin-bottom:10px; }
       .quick-access { grid-template-columns:1fr; gap:9px; }
-      .quick-access a { min-height:65px; }
+      .quick-access a { min-height:72px; padding:12px 14px; }
+      .quick-access .quick-copy strong { font-size:13px; }
+      .quick-access .quick-copy small { font-size:10px; }
     }
 
   </style>
@@ -1017,10 +1039,25 @@
     </section>
 
 
-    <section class="quick-access" aria-label="Truy cập nhanh">
-      <a href="#su-kien"><span class="quick-icon">▦</span><span>LỊCH HOẠT ĐỘNG<br>VÀ SỰ KIỆN</span></a>
-      <a href="#lien-he"><span class="quick-icon">✉</span><span>THÔNG TIN<br>LIÊN HỆ</span></a>
-      <a href="#lien-he"><span class="quick-icon">☏</span><span>LIÊN HỆ<br>GÓP Ý</span></a>
+    <section class="quick-access-section" aria-label="Truy cập nhanh">
+      <div class="section-heading">
+        <h2>TRUY CẬP NHANH</h2>
+        <span class="more">Các tiện ích dành cho người dân</span>
+      </div>
+      <div class="quick-access">
+        <a href="#su-kien">
+          <span class="quick-icon" aria-hidden="true">▦</span>
+          <span class="quick-copy"><strong>LỊCH HOẠT ĐỘNG VÀ SỰ KIỆN</strong><small>Theo dõi lịch công tác, hội nghị và phong trào</small></span>
+        </a>
+        <a href="#lien-he">
+          <span class="quick-icon" aria-hidden="true">✉</span>
+          <span class="quick-copy"><strong>THÔNG TIN CƠ QUAN</strong><small>Địa chỉ và thông tin liên hệ Mặt trận xã</small></span>
+        </a>
+        <a href="#lien-he">
+          <span class="quick-icon" aria-hidden="true">☏</span>
+          <span class="quick-copy"><strong>GỬI GÓP Ý</strong><small>Thông tin đầu mối tiếp nhận ý kiến</small></span>
+        </a>
+      </div>
     </section>
 
     <section class="section" id="mat-tran">
@@ -1203,8 +1240,7 @@
         </div>
         <div>
           <h3>KẾT NỐI</h3>
-          <p>Thông tin hoạt động và tin tức địa phương.</p>
-          <p>Tiếp nhận thông tin, góp ý và phản ánh.</p>
+          <p>Cập nhật thông tin hoạt động, tin tức và các nội dung chính thức của địa phương.</p>
         </div>
       </div>
       <div class="copyright">© 2026 - Cổng thông tin hoạt động Mặt trận và các tổ chức thành viên xã Mỹ Đức</div>
