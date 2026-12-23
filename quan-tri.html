@@ -26,6 +26,22 @@
 <section class="panel" id="overviewPanel" hidden>
 <h2>Tổng quan quản trị</h2><p class="muted">Khu vực quản lý bài viết, tổ chức và quy trình duyệt sẽ được bổ sung ở các bước tiếp theo.</p>
 </section>
+
+<section class="panel" id="editorPanel" hidden>
+<h2>Khu vực biên tập viên</h2>
+<p class="muted">Xem và kiểm duyệt bài viết do các tổ chức gửi về Ban Thường trực Mặt trận xã.</p>
+<div class="actions" style="margin:12px 0">
+ <button class="btn secondary" type="button" id="refreshReviewBtn">Tải lại danh sách</button>
+ <select id="reviewStatusFilter" aria-label="Lọc trạng thái">
+  <option value="pending">Chờ duyệt</option>
+  <option value="revision_required">Đã yêu cầu chỉnh sửa</option>
+  <option value="all">Tất cả bài viết</option>
+ </select>
+</div>
+<div id="reviewQueue" class="status">Đang tải bài viết...</div>
+<div class="hint">Biên tập viên có thể duyệt, yêu cầu chỉnh sửa hoặc từ chối bài viết. Bài được duyệt sẽ chuyển sang trạng thái “Đã duyệt”, chưa tự động xuất bản công khai.</div>
+</section>
+
 <section class="panel" id="contributorPanel" hidden>
 <h2>Khu vực cộng tác viên</h2>
 <p class="muted">Soạn tin hoạt động của đơn vị, đính kèm văn bản Word, PDF và hình ảnh; lưu nháp hoặc gửi Ban Thường trực Mặt trận xã xem xét.</p>
@@ -63,6 +79,7 @@ async function init(){
   document.getElementById('accountsPanel').hidden=true;
   document.getElementById('overviewPanel').hidden=true;
   document.getElementById('contributorPanel').hidden=true;
+  document.getElementById('editorPanel').hidden=true;
  try{
   const {data:{user},error:authError}=await client.auth.getUser();
   if(authError||!user){window.location.replace('./dang-nhap.html');return;}
@@ -90,12 +107,13 @@ async function init(){
    setupContributor();
    await loadMyPosts();
   }else if(profile.role==='editor'){
-   // Editors must not receive Admin account-management navigation.
    document.getElementById('adminNav')?.remove();
    document.getElementById('accountsPanel')?.remove();
    document.getElementById('overviewPanel')?.remove();
-   document.getElementById('contributorPanel').hidden=false;
-   document.getElementById('contributorPanel').innerHTML='<h2>Khu vực biên tập viên</h2><p class=\"muted\">Giao diện kiểm duyệt bài viết sẽ được triển khai ở bước tiếp theo.</p>';
+   document.getElementById('contributorPanel')?.remove();
+   document.getElementById('editorPanel').hidden=false;
+   setupEditor();
+   await loadReviewQueue();
   }else{
    await client.auth.signOut();window.location.replace('./dang-nhap.html');return;
   }
@@ -194,6 +212,80 @@ async function editPost(id){
  document.getElementById('postFormStatus').textContent=`Đang chỉnh sửa bài viết (${statusLabel(post.status)}). Tệp cũ vẫn được giữ nguyên.`;
  window.scrollTo({top:document.getElementById('postForm').getBoundingClientRect().top+window.scrollY-20,behavior:'smooth'});
 }
+
+function setupEditor(){
+ document.getElementById('refreshReviewBtn').addEventListener('click',loadReviewQueue);
+ document.getElementById('reviewStatusFilter').addEventListener('change',loadReviewQueue);
+ document.getElementById('reviewQueue').addEventListener('click',async event=>{
+  const button=event.target.closest('button[data-review-action]');
+  if(!button)return;
+  const postId=button.dataset.postId;
+  const action=button.dataset.reviewAction;
+  const promptText=action==='approved'?'Ghi chú kiểm duyệt (có thể để trống):':action==='revision_required'?'Nêu rõ nội dung cần chỉnh sửa:':'Nêu lý do từ chối bài viết:';
+  const comment=prompt(promptText);
+  if(comment===null)return;
+  if(action!=='approved'&&!comment.trim()){alert('Vui lòng nhập ý kiến kiểm duyệt.');return;}
+  button.disabled=true;
+  try{await reviewPost(postId,action,comment.trim());}
+  catch(error){alert('Không thực hiện được thao tác: '+(error.message||error));button.disabled=false;}
+ });
+}
+async function loadReviewQueue(){
+ const host=document.getElementById('reviewQueue');
+ host.textContent='Đang tải bài viết...';
+ const filter=document.getElementById('reviewStatusFilter').value;
+ let query=client.from('posts').select('id,organization_id,title,summary,content,status,created_by,created_at,updated_at').order('created_at',{ascending:false});
+ if(filter!=='all')query=query.eq('status',filter);
+ const {data:posts,error}=await query;
+ if(error){host.textContent='Không tải được danh sách bài viết: '+error.message;return;}
+ if(!posts?.length){host.textContent='Không có bài viết phù hợp với trạng thái đã chọn.';return;}
+ const orgMap=new Map(organizations.map(o=>[o.id,o.name]));
+ host.innerHTML='';
+ for(const post of posts){
+  const card=document.createElement('article');card.className='post-card';
+  const heading=document.createElement('h3');heading.textContent=post.title||'(Chưa có tiêu đề)';
+  const meta=document.createElement('div');meta.className='post-meta';
+  meta.textContent=`Đơn vị: ${orgMap.get(post.organization_id)||'Đơn vị chưa xác định'} · Trạng thái: ${statusLabel(post.status)} · Gửi: ${new Date(post.created_at).toLocaleString('vi-VN')}`;
+  const summary=document.createElement('p');summary.textContent=post.summary||'';
+  const content=document.createElement('p');content.style.whiteSpace='pre-wrap';content.textContent=post.content||'';
+  card.append(heading,meta,summary,content);
+  const filesHost=document.createElement('div');filesHost.className='file-list';filesHost.textContent='Đang tải tệp đính kèm...';card.append(filesHost);
+  const {data:attachments,error:attachmentError}=await client.from('post_attachments').select('file_name,file_path,file_size').eq('post_id',post.id);
+  filesHost.textContent='';
+  if(attachmentError){filesHost.textContent='Không tải được thông tin tệp: '+attachmentError.message;}
+  else if(attachments?.length){
+   for(const file of attachments){
+    const {data:urlData,error:urlError}=await client.storage.from('post-attachments').createSignedUrl(file.file_path,300);
+    const link=document.createElement(urlError?'span':'a');link.className='file-chip';
+    link.textContent=`${file.file_name} (${(Number(file.file_size||0)/1024/1024).toFixed(2)} MB)`;
+    if(!urlError){link.href=urlData.signedUrl;link.target='_blank';link.rel='noopener';}
+    else link.title='Không tạo được liên kết tải: '+urlError.message;
+    filesHost.append(link);
+   }
+  }else{filesHost.textContent='Bài viết chưa có tệp đính kèm.';}
+  if(['pending','revision_required'].includes(post.status)){
+   const actions=document.createElement('div');actions.className='actions';actions.style.marginTop='12px';
+   for(const [value,label,cls] of [['approved','Duyệt bài','btn'],['revision_required','Yêu cầu chỉnh sửa','btn secondary'],['rejected','Từ chối','btn danger']]){
+    const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=label;
+    b.dataset.reviewAction=value;b.dataset.postId=post.id;actions.append(b);
+   }
+   card.append(actions);
+  }
+  host.append(card);
+ }
+}
+async function reviewPost(postId,action,comment){
+ if(!['approved','revision_required','rejected'].includes(action))throw new Error('Trạng thái kiểm duyệt không hợp lệ.');
+ const {data:updated,error:updateError}=await client.from('posts')
+  .update({status:action,reviewed_by:currentUser.id,reviewed_at:new Date().toISOString(),updated_at:new Date().toISOString()})
+  .eq('id',postId).in('status',['pending','revision_required']).select('id,status').maybeSingle();
+ if(updateError)throw updateError;
+ if(!updated)throw new Error('Bài viết không còn ở trạng thái có thể kiểm duyệt hoặc anh không có quyền cập nhật.');
+ const {error:logError}=await client.from('post_reviews').insert({post_id:postId,reviewer_id:currentUser.id,action,comment:comment||null});
+ if(logError)throw new Error('Bài viết đã đổi trạng thái nhưng chưa ghi được lịch sử kiểm duyệt: '+logError.message);
+ await loadReviewQueue();
+}
+
 async function callAdminFunction(body){
   const {data:{session}} = await client.auth.getSession();
   if(!session?.access_token) throw new Error('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
