@@ -235,6 +235,30 @@
     .feature-card h3 { color: #fff; }
     .card p { margin: 0; color: var(--muted); font-size: 12px; }
     .feature-card p { color: #fff; }
+    .news-card-layout {
+      display: grid;
+      grid-template-columns: minmax(110px, 38%) minmax(0, 1fr);
+      gap: 12px;
+      align-items: start;
+    }
+    .news-thumb-link {
+      display: block;
+      overflow: hidden;
+      border-radius: 7px;
+      background: #f0f2f5;
+      aspect-ratio: 4 / 3;
+    }
+    .news-thumb {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .news-card-text { min-width: 0; }
+    .news-card-text h3 { overflow-wrap: anywhere; }
+    .news-detail { margin-top: 10px; }
+    .news-detail[hidden] { display: none !important; }
+    .news-detail .news-attachments { margin-top: 12px; }
     .news-full {
       margin-top: 10px !important;
       white-space: pre-wrap;
@@ -424,7 +448,12 @@
       .footer-grid { grid-template-columns: 1fr 1fr; gap: 22px; }
       .footer-grid > div:first-child { grid-column: 1 / -1; }
     }
+    @media (max-width: 900px) {
+      .news-card-layout { grid-template-columns: minmax(100px, 34%) minmax(0, 1fr); }
+    }
     @media (max-width: 460px) {
+      .news-card-layout { grid-template-columns: 1fr; }
+      .news-thumb-link { max-height: 190px; }
       .cards,
       #publishedNewsList[data-count="1"],
       #publishedNewsList[data-count="2"] { grid-template-columns: 1fr; }
@@ -742,74 +771,116 @@
           card.append(date);
 
           const body = String(post.content || post.summary || '').trim();
-          const summary = String(post.summary || post.content || '').replace(/\s+/g,' ').trim();
-          card.append(makeText('p','',summary.length > 220 ? summary.slice(0,220) + '…' : summary));
+          const summary = String(post.summary || post.content || '').replace(/\\s+/g,' ').trim();
+          const files = filesByPost.get(post.id) || [];
+          const images = files.filter(f => String(f.mime_type || '').startsWith('image/'));
+          const docs = files.filter(f => !String(f.mime_type || '').startsWith('image/'));
 
+          // Tạo URL tạm cho ảnh/tài liệu thuộc bài viết đã xuất bản.
+          const signedImages = [];
+          for (const file of images) {
+            const {data:signed,error} = await db.storage.from(BUCKET).createSignedUrl(file.file_path,3600);
+            if (!error && signed?.signedUrl) signedImages.push({file,url:signed.signedUrl});
+            else console.warn('Không tạo được URL ảnh:',file.file_name,error);
+          }
+
+          const layout = document.createElement('div');
+          layout.className = 'news-card-layout';
+          if (signedImages.length) {
+            const thumbLink = document.createElement('a');
+            thumbLink.className = 'news-thumb-link';
+            thumbLink.href = signedImages[0].url;
+            thumbLink.target = '_blank';
+            thumbLink.rel = 'noopener noreferrer';
+            const thumb = document.createElement('img');
+            thumb.className = 'news-thumb';
+            thumb.src = signedImages[0].url;
+            thumb.alt = signedImages[0].file.file_name || 'Ảnh minh họa bài viết';
+            thumb.loading = 'lazy';
+            thumbLink.append(thumb);
+            layout.append(thumbLink);
+          }
+
+          const textBox = document.createElement('div');
+          textBox.className = 'news-card-text';
+          textBox.append(
+            makeText('span','tag',orgMap.get(post.organization_id) || 'Hoạt động'),
+            makeText('h3','',post.title || 'Tin hoạt động')
+          );
+          const excerpt = makeText('p','',summary.length > 220 ? summary.slice(0,220) + '…' : summary);
+          textBox.append(excerpt);
+          const dateText = date.textContent;
+          const dateInText = makeText('p','',dateText);
+          dateInText.style.cssText = 'color:var(--muted);font-size:12px;margin-top:6px';
+          textBox.insertBefore(dateInText, excerpt);
+          layout.append(textBox);
+          card.replaceChildren(layout);
+
+          const detail = document.createElement('div');
+          detail.className = 'news-detail';
+          detail.hidden = true;
           if (body.length > 220) {
-            const full = makeText('p','news-full',body);
-            full.hidden = true;
-            const toggle = makeText('button','news-more-btn','Xem thêm');
+            detail.append(makeText('p','news-full',body));
+          }
+
+          const attachmentBox = document.createElement('div');
+          attachmentBox.className = 'news-attachments';
+          if (signedImages.length) {
+            const grid = document.createElement('div');
+            grid.className = 'news-image-grid';
+            for (const item of signedImages) {
+              const link = document.createElement('a');
+              link.className = 'news-image-link';
+              link.href = item.url;
+              link.target = '_blank';
+              link.rel = 'noopener noreferrer';
+              const img = document.createElement('img');
+              img.className = 'news-image';
+              img.src = item.url;
+              img.alt = item.file.file_name || 'Ảnh hoạt động minh họa';
+              img.loading = 'lazy';
+              link.append(img);
+              grid.append(link);
+            }
+            attachmentBox.append(grid);
+          }
+
+          for (const file of docs) {
+            const link = document.createElement('a');
+            link.className = 'news-file';
+            link.textContent = 'Tài liệu đính kèm: ' + (file.file_name || 'Mở tệp');
+            const {data:signed,error} = await db.storage.from(BUCKET).createSignedUrl(file.file_path,3600);
+            if (!error && signed?.signedUrl) {
+              link.href = signed.signedUrl;
+              link.target = '_blank';
+              link.rel = 'noopener noreferrer';
+            } else {
+              link.href = '#';
+              link.addEventListener('click',event => event.preventDefault());
+              link.title = 'Không tạo được liên kết tệp đính kèm.';
+            }
+            attachmentBox.append(link);
+          }
+          if (attachmentBox.children.length) detail.append(attachmentBox);
+
+          const hasMore = body.length > 220 || attachmentBox.children.length > 0;
+          if (hasMore) {
+            const toggle = makeText('button','news-more-btn','Xem chi tiết');
             toggle.type = 'button';
             toggle.setAttribute('aria-expanded','false');
             toggle.addEventListener('click',() => {
-              const open = full.hidden;
-              full.hidden = !open;
-              toggle.textContent = open ? 'Thu gọn' : 'Xem thêm';
+              const open = detail.hidden;
+              detail.hidden = !open;
+              toggle.textContent = open ? 'Thu gọn' : 'Xem chi tiết';
               toggle.setAttribute('aria-expanded',String(open));
             });
-            card.append(full,toggle);
+            textBox.append(toggle);
+            card.append(detail);
+          } else if (body.length > 0) {
+            detail.hidden = false;
+            card.append(detail);
           }
 
-          const files = filesByPost.get(post.id) || [];
-          if (files.length) {
-            const attachmentBox = document.createElement('div');
-            attachmentBox.className = 'news-attachments';
-            const images = files.filter(f => String(f.mime_type || '').startsWith('image/'));
-            const docs = files.filter(f => !String(f.mime_type || '').startsWith('image/'));
-
-            if (images.length) {
-              const grid = document.createElement('div');
-              grid.className = 'news-image-grid';
-              for (const file of images) {
-                const {data:signed,error} = await db.storage.from(BUCKET).createSignedUrl(file.file_path,3600);
-                if (error || !signed?.signedUrl) {
-                  console.warn('Không tạo được URL ảnh:',file.file_name,error);
-                  continue;
-                }
-                const link = document.createElement('a');
-                link.className = 'news-image-link';
-                link.href = signed.signedUrl;
-                link.target = '_blank';
-                link.rel = 'noopener noreferrer';
-                const img = document.createElement('img');
-                img.className = 'news-image';
-                img.src = signed.signedUrl;
-                img.alt = file.file_name || 'Ảnh đính kèm';
-                img.loading = 'lazy';
-                link.append(img);
-                grid.append(link);
-              }
-              if (grid.children.length) attachmentBox.append(grid);
-            }
-
-            for (const file of docs) {
-              const link = document.createElement('a');
-              link.className = 'news-file';
-              link.textContent = 'Tài liệu đính kèm: ' + (file.file_name || 'Mở tệp');
-              const {data:signed,error} = await db.storage.from(BUCKET).createSignedUrl(file.file_path,3600);
-              if (!error && signed?.signedUrl) {
-                link.href = signed.signedUrl;
-                link.target = '_blank';
-                link.rel = 'noopener noreferrer';
-              } else {
-                link.href = '#';
-                link.addEventListener('click',event => event.preventDefault());
-                link.title = 'Không tạo được liên kết tệp đính kèm.';
-              }
-              attachmentBox.append(link);
-            }
-            if (attachmentBox.children.length) card.append(attachmentBox);
-          }
           host.append(card);
         }
       } catch (error) {
