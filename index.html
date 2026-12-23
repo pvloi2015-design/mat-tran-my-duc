@@ -26,7 +26,7 @@
       margin: 0;
       color: var(--ink);
       background: var(--page);
-      font-family: Arial, Helvetica, sans-serif;
+      font-family: "Segoe UI", Tahoma, Arial, Helvetica, sans-serif;
       font-size: 15px;
       line-height: 1.6;
     }
@@ -69,7 +69,7 @@
     .brand h1 {
       margin: 0;
       color: var(--red);
-      font-family: Georgia, "Times New Roman", serif;
+      font-family: "Segoe UI", Tahoma, Arial, Helvetica, sans-serif;
       font-size: clamp(17px, 2vw, 24px);
       line-height: 1.25;
     }
@@ -144,7 +144,7 @@
     }
     .hero h2 {
       margin: 0 0 8px;
-      font-family: Georgia, "Times New Roman", serif;
+      font-family: "Segoe UI", Tahoma, Arial, Helvetica, sans-serif;
       font-size: clamp(23px, 3vw, 34px);
       line-height: 1.2;
     }
@@ -228,6 +228,13 @@
       white-space: pre-wrap;
       overflow-wrap: anywhere;
     }
+    .news-attachments { margin-top: 13px; display: grid; gap: 9px; }
+    .news-image-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .news-image-link { display: block; overflow: hidden; border-radius: 6px; background: #f0f2f5; }
+    .news-image { display: block; width: 100%; max-height: 220px; aspect-ratio: 16 / 10; object-fit: cover; }
+    .news-file { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 5px; color: var(--red); text-decoration: none; font-size: 12px; font-weight: 700; overflow-wrap: anywhere; }
+    .news-file:hover { background: #fff5f3; }
+    .news-attachment-note { color: var(--muted); font-size: 11px; }
     .news-more-btn {
       display: inline-block;
       margin-top: 10px;
@@ -377,7 +384,7 @@
     .site-footer h3 {
       margin: 0 0 8px;
       color: #f3d88b;
-      font-family: Georgia, "Times New Roman", serif;
+      font-family: "Segoe UI", Tahoma, Arial, Helvetica, sans-serif;
       font-size: 12px;
     }
     .site-footer p, .site-footer a {
@@ -659,58 +666,138 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     (async function loadPublishedNews(){
-      const host=document.getElementById('publishedNewsList');
-      if(!host||!window.supabase)return;
-      const SUPABASE_URL='https://qijfoxuumauvnpdgoxjl.supabase.co';
-      const SUPABASE_ANON_KEY='sb_publishable_w5gO3Y-E6DC2tgZG5Jj6eQ_pjzNIIkJ';
-      const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-      try{
-        const [{data:posts,error:postError},{data:orgs,error:orgError}]=await Promise.all([
-          db.from('posts').select('id,organization_id,title,summary,content,published_at,created_at').eq('status','published').order('published_at',{ascending:false}).limit(9),
+      const host = document.getElementById('publishedNewsList');
+      if (!host || !window.supabase) return;
+      const SUPABASE_URL = 'https://qijfoxuumauvnpdgoxjl.supabase.co';
+      const SUPABASE_ANON_KEY = 'sb_publishable_w5gO3Y-E6DC2tgZG5Jj6eQ_pjzNIIkJ';
+      const BUCKET = 'post-attachments';
+      const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      const makeText = (tag, cls, value) => {
+        const el = document.createElement(tag);
+        if (cls) el.className = cls;
+        el.textContent = value || '';
+        return el;
+      };
+
+      try {
+        const [{data: posts, error: postError}, {data: orgs, error: orgError}] = await Promise.all([
+          db.from('posts').select('id,organization_id,title,summary,content,published_at,created_at')
+            .eq('status','published').order('published_at',{ascending:false}).limit(9),
           db.from('organizations').select('id,name').eq('is_active',true)
         ]);
-        if(postError)throw postError;
-        if(orgError)throw orgError;
-        if(!posts||!posts.length){host.innerHTML='<article class="card"><p>Chưa có tin bài được xuất bản.</p></article>';return;}
-        const orgMap=new Map((orgs||[]).map(o=>[o.id,o.name]));
-        host.innerHTML='';
-        for(const post of posts){
-          const card=document.createElement('article');card.className='card';
-          const tag=document.createElement('span');tag.className='tag';tag.textContent=orgMap.get(post.organization_id)||'Hoạt động';
-          const heading=document.createElement('h3');heading.textContent=post.title||'Tin hoạt động';
-          const date=document.createElement('p');date.style.color='var(--muted)';date.style.fontSize='12px';
-          date.textContent=post.published_at?new Date(post.published_at).toLocaleDateString('vi-VN'):'';
-          const excerpt=document.createElement('p');
-          const raw=String(post.content||post.summary||'').trim();
-          const summary=String(post.summary||post.content||'').replace(/\s+/g,' ').trim();
-          excerpt.textContent=summary.length>220?summary.slice(0,220)+'…':summary;
-          card.append(tag,heading,date,excerpt);
+        if (postError) throw postError;
+        if (orgError) throw orgError;
 
-          if(raw.length>220){
-            const full=document.createElement('p');
-            full.className='news-full';
-            full.hidden=true;
-            full.textContent=raw;
+        if (!posts || !posts.length) {
+          const empty = document.createElement('article');
+          empty.className = 'card';
+          empty.append(makeText('p','','Chưa có tin bài được xuất bản.'));
+          host.replaceChildren(empty);
+          return;
+        }
 
-            const moreBtn=document.createElement('button');
-            moreBtn.type='button';
-            moreBtn.className='news-more-btn';
-            moreBtn.textContent='Xem thêm';
-            moreBtn.setAttribute('aria-expanded','false');
-            moreBtn.addEventListener('click',()=>{
-              const willOpen=full.hidden;
-              full.hidden=!willOpen;
-              moreBtn.textContent=willOpen?'Thu gọn':'Xem thêm';
-              moreBtn.setAttribute('aria-expanded',String(willOpen));
+        const orgMap = new Map((orgs || []).map(org => [org.id,org.name]));
+        const ids = posts.map(post => post.id);
+        const {data: attachments, error: attachmentError} = await db.from('post_attachments')
+          .select('id,post_id,file_name,file_path,mime_type,file_size,created_at')
+          .in('post_id',ids).order('created_at',{ascending:true});
+        if (attachmentError) console.warn('Không tải được metadata tệp:',attachmentError);
+
+        const filesByPost = new Map();
+        for (const file of (attachments || [])) {
+          if (!filesByPost.has(file.post_id)) filesByPost.set(file.post_id,[]);
+          filesByPost.get(file.post_id).push(file);
+        }
+
+        host.replaceChildren();
+        for (const post of posts) {
+          const card = document.createElement('article');
+          card.className = 'card';
+          card.append(
+            makeText('span','tag',orgMap.get(post.organization_id) || 'Hoạt động'),
+            makeText('h3','',post.title || 'Tin hoạt động')
+          );
+          const date = makeText('p','',post.published_at ? new Date(post.published_at).toLocaleDateString('vi-VN') : '');
+          date.style.cssText = 'color:var(--muted);font-size:12px';
+          card.append(date);
+
+          const body = String(post.content || post.summary || '').trim();
+          const summary = String(post.summary || post.content || '').replace(/\s+/g,' ').trim();
+          card.append(makeText('p','',summary.length > 220 ? summary.slice(0,220) + '…' : summary));
+
+          if (body.length > 220) {
+            const full = makeText('p','news-full',body);
+            full.hidden = true;
+            const toggle = makeText('button','news-more-btn','Xem thêm');
+            toggle.type = 'button';
+            toggle.setAttribute('aria-expanded','false');
+            toggle.addEventListener('click',() => {
+              const open = full.hidden;
+              full.hidden = !open;
+              toggle.textContent = open ? 'Thu gọn' : 'Xem thêm';
+              toggle.setAttribute('aria-expanded',String(open));
             });
+            card.append(full,toggle);
+          }
 
-            card.append(full,moreBtn);
+          const files = filesByPost.get(post.id) || [];
+          if (files.length) {
+            const attachmentBox = document.createElement('div');
+            attachmentBox.className = 'news-attachments';
+            const images = files.filter(f => String(f.mime_type || '').startsWith('image/'));
+            const docs = files.filter(f => !String(f.mime_type || '').startsWith('image/'));
+
+            if (images.length) {
+              const grid = document.createElement('div');
+              grid.className = 'news-image-grid';
+              for (const file of images) {
+                const {data:signed,error} = await db.storage.from(BUCKET).createSignedUrl(file.file_path,3600);
+                if (error || !signed?.signedUrl) {
+                  console.warn('Không tạo được URL ảnh:',file.file_name,error);
+                  continue;
+                }
+                const link = document.createElement('a');
+                link.className = 'news-image-link';
+                link.href = signed.signedUrl;
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+                const img = document.createElement('img');
+                img.className = 'news-image';
+                img.src = signed.signedUrl;
+                img.alt = file.file_name || 'Ảnh đính kèm';
+                img.loading = 'lazy';
+                link.append(img);
+                grid.append(link);
+              }
+              if (grid.children.length) attachmentBox.append(grid);
+            }
+
+            for (const file of docs) {
+              const link = document.createElement('a');
+              link.className = 'news-file';
+              link.textContent = 'Tài liệu đính kèm: ' + (file.file_name || 'Mở tệp');
+              const {data:signed,error} = await db.storage.from(BUCKET).createSignedUrl(file.file_path,3600);
+              if (!error && signed?.signedUrl) {
+                link.href = signed.signedUrl;
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+              } else {
+                link.href = '#';
+                link.addEventListener('click',event => event.preventDefault());
+                link.title = 'Không tạo được liên kết tệp đính kèm.';
+              }
+              attachmentBox.append(link);
+            }
+            if (attachmentBox.children.length) card.append(attachmentBox);
           }
           host.append(card);
         }
-      }catch(error){
+      } catch (error) {
         console.error('Không tải được tin bài công khai:',error);
-        host.innerHTML='<article class="card"><p>Hiện chưa tải được tin bài. Vui lòng thử lại sau.</p></article>';
+        const box = document.createElement('article');
+        box.className = 'card';
+        box.append(makeText('p','','Hiện chưa tải được tin bài. Vui lòng thử lại sau.'));
+        host.replaceChildren(box);
       }
     })();
   </script>
