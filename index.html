@@ -223,6 +223,25 @@
     .feature-card h3 { color: #fff; }
     .card p { margin: 0; color: var(--muted); font-size: 12px; }
     .feature-card p { color: #fff; }
+    .news-full {
+      margin-top: 10px !important;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .news-more-btn {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 7px 12px;
+      border: 0;
+      border-radius: 4px;
+      color: #fff;
+      background: var(--red);
+      cursor: pointer;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .news-more-btn:hover { background: var(--red-dark); }
     .card-link {
       display: inline-block;
       margin-top: 10px;
@@ -662,9 +681,32 @@
           const date=document.createElement('p');date.style.color='var(--muted)';date.style.fontSize='12px';
           date.textContent=post.published_at?new Date(post.published_at).toLocaleDateString('vi-VN'):'';
           const excerpt=document.createElement('p');
-          const raw=(post.summary||post.content||'').replace(/\s+/g,' ').trim();
-          excerpt.textContent=raw.length>220?raw.slice(0,220)+'…':raw;
-          card.append(tag,heading,date,excerpt);host.append(card);
+          const raw=String(post.content||post.summary||'').trim();
+          const summary=String(post.summary||post.content||'').replace(/\s+/g,' ').trim();
+          excerpt.textContent=summary.length>220?summary.slice(0,220)+'…':summary;
+          card.append(tag,heading,date,excerpt);
+
+          if(raw.length>220){
+            const full=document.createElement('p');
+            full.className='news-full';
+            full.hidden=true;
+            full.textContent=raw;
+
+            const moreBtn=document.createElement('button');
+            moreBtn.type='button';
+            moreBtn.className='news-more-btn';
+            moreBtn.textContent='Xem thêm';
+            moreBtn.setAttribute('aria-expanded','false');
+            moreBtn.addEventListener('click',()=>{
+              const willOpen=full.hidden;
+              full.hidden=!willOpen;
+              moreBtn.textContent=willOpen?'Thu gọn':'Xem thêm';
+              moreBtn.setAttribute('aria-expanded',String(willOpen));
+            });
+
+            card.append(full,moreBtn);
+          }
+          host.append(card);
         }
       }catch(error){
         console.error('Không tải được tin bài công khai:',error);
