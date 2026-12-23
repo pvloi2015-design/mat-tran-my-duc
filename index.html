@@ -439,6 +439,16 @@
       </div>
     </section>
 
+    <section class="section" id="tin-moi">
+      <div class="section-heading">
+        <h2>TIN TỨC - HOẠT ĐỘNG MỚI</h2>
+        <span class="more">Thông tin đã được duyệt và xuất bản</span>
+      </div>
+      <div class="cards" id="publishedNewsList">
+        <article class="card"><p>Đang tải tin bài...</p></article>
+      </div>
+    </section>
+
     <section class="section" id="mat-tran">
       <div class="section-heading">
         <h2>HOẠT ĐỘNG MẶT TRẬN</h2>
@@ -626,5 +636,41 @@
       <div class="copyright">© 2026 - Cổng thông tin hoạt động Mặt trận và các tổ chức thành viên xã Mỹ Đức</div>
     </div>
   </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    (async function loadPublishedNews(){
+      const host=document.getElementById('publishedNewsList');
+      if(!host||!window.supabase)return;
+      const SUPABASE_URL='https://qijfoxuumauvnpdgoxjl.supabase.co';
+      const SUPABASE_ANON_KEY='sb_publishable_w5gO3Y-E6DC2tgZG5Jj6eQ_pjzNIIkJ';
+      const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+      try{
+        const [{data:posts,error:postError},{data:orgs,error:orgError}]=await Promise.all([
+          db.from('posts').select('id,organization_id,title,summary,content,published_at,created_at').eq('status','published').order('published_at',{ascending:false}).limit(9),
+          db.from('organizations').select('id,name').eq('is_active',true)
+        ]);
+        if(postError)throw postError;
+        if(orgError)throw orgError;
+        if(!posts||!posts.length){host.innerHTML='<article class="card"><p>Chưa có tin bài được xuất bản.</p></article>';return;}
+        const orgMap=new Map((orgs||[]).map(o=>[o.id,o.name]));
+        host.innerHTML='';
+        for(const post of posts){
+          const card=document.createElement('article');card.className='card';
+          const tag=document.createElement('span');tag.className='tag';tag.textContent=orgMap.get(post.organization_id)||'Hoạt động';
+          const heading=document.createElement('h3');heading.textContent=post.title||'Tin hoạt động';
+          const date=document.createElement('p');date.style.color='var(--muted)';date.style.fontSize='12px';
+          date.textContent=post.published_at?new Date(post.published_at).toLocaleDateString('vi-VN'):'';
+          const excerpt=document.createElement('p');
+          const raw=(post.summary||post.content||'').replace(/\s+/g,' ').trim();
+          excerpt.textContent=raw.length>220?raw.slice(0,220)+'…':raw;
+          card.append(tag,heading,date,excerpt);host.append(card);
+        }
+      }catch(error){
+        console.error('Không tải được tin bài công khai:',error);
+        host.innerHTML='<article class="card"><p>Hiện chưa tải được tin bài. Vui lòng thử lại sau.</p></article>';
+      }
+    })();
+  </script>
 </body>
 </html>
