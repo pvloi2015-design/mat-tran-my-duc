@@ -1687,6 +1687,13 @@
     .document-open:hover { filter:brightness(.92); }
     .document-state { padding:16px; margin:0; color:var(--muted); font-size:12px; }
     @media(max-width:600px) { .document-row { grid-template-columns:34px minmax(0,1fr); gap:9px; padding:11px; } .document-icon { width:32px; height:36px; } .document-open { grid-column:2; justify-self:start; } }
+
+    /* Hiển thị tên văn bản chạy bằng chữ thường, không đổi số/ký hiệu văn bản */
+    .document-ticker a,
+    .document-ticker .document-title {
+      text-transform: lowercase !important;
+      font-weight: 400 !important;
+    }
 </style>
 
 
