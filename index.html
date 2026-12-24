@@ -1780,7 +1780,7 @@
         const first=data.map(makeItem);
         const second=data.map(makeItem);
         host.replaceChildren(...first,...second);
-        if (data.length > 1) {
+        if (data.length >= 1) {
           host.classList.remove('is-moving');
           void host.offsetHeight;
           host.classList.add('is-moving');
