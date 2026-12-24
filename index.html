@@ -17,7 +17,7 @@
       --paper: #ffffff;
       --page: #f3f5f8;
       --footer: #1e2b3a;
-      --container: 1200px;
+      --container: 1400px;
     }
 
     * { box-sizing: border-box; }
@@ -62,13 +62,15 @@
       place-items: center; border-right: 1px solid rgba(160,20,20,.18); padding-right: 12px;
     }
     .masthead-logo { width: 88px; height: 88px; object-fit: contain; display: block; }
-    .brand { flex: 1 1 440px; min-width: 270px; position: relative; z-index: 1; padding: 8px 4px; }
-    .brand-kicker { color: #a77c30; font-weight: 800; letter-spacing: 1.1px;
-      font-size: clamp(12px,1.25vw,17px); line-height: 1.25; margin-bottom: 4px; }
-    .brand h1 { margin: 0; color: #b20d18; font-family: "Segoe UI",Tahoma,Arial,sans-serif;
-      font-size: clamp(18px,2vw,27px); font-weight: 900; line-height: 1.2;
-      letter-spacing: .15px; text-transform: uppercase; }
-    .brand p { margin: 6px 0 0; color: #6e6660; font-size: 12px; letter-spacing: .25px; }
+    .brand { flex: 1 1 440px; min-width: 270px; position: relative; z-index: 1; padding: 8px 4px;
+      text-align:center; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+    .brand-kicker { color:#a77c30; font-weight:800; letter-spacing:1.1px;
+      font-size:clamp(12px,1.25vw,17px); line-height:1.25; margin:0 auto 6px; text-align:center; }
+    .brand h1 { width:100%; margin:0 auto; color:#b20d18; font-family:"Segoe UI",Tahoma,Arial,sans-serif;
+      font-size:clamp(18px,1.85vw,26px); font-weight:900; line-height:1.16;
+      letter-spacing:.15px; text-transform:uppercase; text-align:center; }
+    .brand p { width:100%; margin:8px auto 0; color:#514b47; font-size:12px;
+      letter-spacing:.25px; line-height:1.4; text-align:center; }
     .banner-showcase { position: relative; flex: 0 1 390px; min-width: 220px; height: 100px;
       overflow: hidden; border: 1px solid rgba(164,25,25,.18); border-radius: 3px;
       background: #f8eeee; box-shadow: inset 0 0 0 5px rgba(255,255,255,.75); }
@@ -113,9 +115,9 @@
     }
     .ticker-label { flex: 0 0 auto; padding: 7px 13px; color: #fff; background: var(--red); font-size: 11px; font-weight: 800; }
     .ticker-window { min-width: 0; overflow: hidden; flex: 1; }
-    .ticker-track { display: inline-flex; align-items: center; gap: 48px; white-space: nowrap; padding-left: 100%; animation: tickerMove 34s linear infinite; }
+    .ticker-track { display:inline-flex; align-items:center; gap:30px; white-space:nowrap; padding-left:100%; animation:tickerMove 34s linear infinite; will-change:transform; }
     .ticker-window:hover .ticker-track, .ticker-window:focus-within .ticker-track { animation-play-state: paused; }
-    .ticker-track span { color: #9b1717; font-size: 12px; font-weight: 700; }
+    .ticker-track span { color:#8f111a; font-size:12px; font-weight:800; letter-spacing:.1px; }
     @keyframes tickerMove { from { transform: translateX(0); } to { transform: translateX(-100%); } }
     .portal-section { margin-top: 18px; }
     .portal-section .section-heading { padding: 0 0 8px; border-bottom: 2px solid #a65a25; }
@@ -543,7 +545,7 @@
     /* Banner toàn chiều ngang: ảnh nền động, logo và tên cơ quan nằm bên trong */
     .site-header {
       width:100%;
-      min-height:220px;
+      min-height:250px;
       background:#fff;
       border-top:5px solid #8f0000;
       border-bottom:3px solid #a20d18;
@@ -554,10 +556,10 @@
       isolation:isolate;
       width:100%;
       max-width:none;
-      height:220px;
-      min-height:220px;
+      height:250px;
+      min-height:250px;
       margin:0;
-      padding:22px max(4.5%, calc((100% - 1360px)/2));
+      padding:24px max(4.5%, calc((100% - 1360px)/2));
       display:grid;
       grid-template-columns:112px minmax(0,760px);
       align-items:center;
@@ -588,13 +590,14 @@
       display:block;
       object-fit:cover;
       object-position:center 42%;
+      filter:saturate(.92) contrast(1.04);
       opacity:0;
-      transition:opacity 900ms ease, transform 6s ease;
+      transition:opacity 1100ms ease, transform 8s ease;
       transform:scale(1.015);
     }
     .site-header .banner-slides img.active {
       opacity:1;
-      transform:scale(1.07);
+      transform:scale(1.055);
     }
     .site-header .banner-placeholder {
       width:100%;
@@ -613,18 +616,21 @@
       position:absolute;
       z-index:-1;
       inset:0;
-      background:linear-gradient(90deg,
-        rgba(255,255,255,.97) 0%,
-        rgba(255,255,255,.94) 35%,
-        rgba(255,255,255,.77) 55%,
-        rgba(255,255,255,.12) 82%,
-        rgba(255,255,255,.02) 100%);
+      background:
+        linear-gradient(90deg,
+          rgba(255,255,255,.985) 0%,
+          rgba(255,255,255,.97) 31%,
+          rgba(255,255,255,.90) 47%,
+          rgba(255,255,255,.62) 61%,
+          rgba(255,255,255,.13) 78%,
+          rgba(255,255,255,0) 100%),
+        linear-gradient(0deg,rgba(255,255,255,.12),rgba(255,255,255,.12));
       pointer-events:none;
     }
     .site-header .masthead-emblem {
       grid-column:1;
-      width:108px;
-      height:108px;
+      width:116px;
+      height:116px;
       margin:0;
       padding:0 14px 0 0;
       border-right:1px solid rgba(150,0,0,.22);
@@ -636,8 +642,8 @@
     }
     .site-header .masthead-logo {
       display:block;
-      width:96px;
-      height:96px;
+      width:102px;
+      height:102px;
       object-fit:contain;
       filter:drop-shadow(0 2px 3px rgba(0,0,0,.12));
     }
@@ -650,7 +656,7 @@
       position:relative;
       z-index:2;
       flex:none;
-      max-width:760px;
+      max-width:800px;
     }
     .site-header .brand-kicker {
       margin:0 0 8px;
@@ -665,8 +671,9 @@
       margin:0;
       color:#a20d18;
       font-family:"Segoe UI",Tahoma,Arial,sans-serif;
-      font-size:clamp(25px,2.7vw,38px);
-      line-height:1.18;
+      font-size:clamp(25px,2.55vw,36px);
+      line-height:1.16;
+      max-width:800px;
       font-weight:900;
       letter-spacing:.15px;
       text-transform:uppercase;
@@ -676,7 +683,7 @@
     }
     .site-header .brand p {
       margin:10px 0 0;
-      color:#615a55;
+      color:#514b47;
       font-size:12px;
       line-height:1.4;
       font-weight:700;
@@ -729,25 +736,27 @@
     }
     .site-header .banner-dot.active { background:#a60000; outline:1px solid #fff; }
     @media(max-width:760px) {
-      .site-header { min-height:200px; }
+      .site-header { min-height:220px; }
       .site-header .header-inner {
-        height:200px;
-        min-height:200px;
+        height:220px;
+        min-height:220px;
         padding:18px 4%;
         grid-template-columns:76px minmax(0,1fr);
         gap:14px;
       }
       .site-header .masthead-emblem { width:76px; height:82px; padding-right:9px; }
       .site-header .masthead-logo { width:70px; height:70px; }
-      .site-header .brand-kicker { font-size:13px; margin-bottom:6px; }
-      .site-header .brand h1 { font-size:clamp(19px,4vw,27px); line-height:1.16; }
+      .site-header .brand { text-align:center; align-items:center; }
+      .site-header .brand-kicker { font-size:13px; margin:0 auto 6px; text-align:center; }
+      .site-header .brand p { text-align:center; margin-left:auto; margin-right:auto; }
+      .site-header .brand h1 { font-size:clamp(18px,3.8vw,25px); line-height:1.16; }
       .site-header .brand p { font-size:10px; margin-top:7px; }
       .site-header .banner-caption { font-size:9px; padding-top:6px; padding-bottom:6px; }
     }
     @media(max-width:460px) {
       .site-header .header-inner {
-        height:190px;
-        min-height:190px;
+        height:200px;
+        min-height:200px;
         grid-template-columns:58px minmax(0,1fr);
         gap:10px;
         padding:16px 3%;
@@ -761,6 +770,214 @@
       .site-header .banner-arrow { width:24px; height:24px; font-size:17px; line-height:20px; }
       .site-header .banner-dot { width:6px; height:6px; }
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      .site-header .banner-slides img { transition:none; transform:none!important; }
+      .ticker-track { animation:none!important; padding-left:12px; white-space:normal; flex-wrap:wrap; }
+    }
+  
+    /* Bố cục trang chủ 3 cột theo phong cách cổng thông tin Hội Nông dân tỉnh */
+    .portal-section {
+      display:grid;
+      grid-template-columns:minmax(0,1.45fr) minmax(240px,.95fr) minmax(220px,.85fr);
+      gap:14px;
+      align-items:start;
+      margin-top:22px;
+    }
+    .portal-section > .section-heading {
+      grid-column:1 / -1;
+      margin-bottom:0;
+      padding-bottom:9px;
+      border-bottom:2px solid #a65a25;
+    }
+    #publishedNewsList { display:contents; }
+    #publishedNewsList .card {
+      min-width:0;
+      padding:12px;
+      border-radius:3px;
+      box-shadow:0 2px 8px #1c2b3a0b;
+    }
+    #publishedNewsList .card:first-child {
+      grid-column:1;
+      grid-row:2 / span 4;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+    #publishedNewsList[data-count="1"] .card:first-child {
+      grid-column:1 / span 2;
+      grid-row:2;
+      display:block;
+    }
+    #publishedNewsList[data-count="1"] .card:first-child .news-card-layout {
+      display:grid;
+      grid-template-columns:minmax(280px, 1.05fr) minmax(260px, .95fr);
+      align-items:start;
+      gap:16px;
+    }
+    #publishedNewsList[data-count="1"] .card:first-child .news-thumb-link {
+      width:100%;
+      aspect-ratio:4/3;
+    }
+    #publishedNewsList[data-count="1"] .card:first-child .news-card-text h3 {
+      font-size:19px;
+      line-height:1.45;
+    }
+    #publishedNewsList[data-count="1"] .card:first-child .news-detail,
+    #publishedNewsList[data-count="1"] .card:first-child .news-more-btn {
+      margin-top:10px;
+    }
+    #publishedNewsList .card:first-child .news-card-layout {
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    #publishedNewsList .card:first-child .news-thumb-link {
+      width:100%;
+      aspect-ratio:16/10;
+      border-radius:2px;
+    }
+    #publishedNewsList .card:first-child .news-card-text h3 {
+      font-size:17px;
+      line-height:1.4;
+    }
+    #publishedNewsList .card:first-child .news-card-text .tag { margin-bottom:5px; }
+    #publishedNewsList .card:not(:first-child) {
+      grid-column:2;
+      display:grid;
+      grid-template-columns:112px minmax(0,1fr);
+      align-items:start;
+      gap:10px;
+      padding:9px;
+      min-height:104px;
+    }
+    #publishedNewsList .card:not(:first-child) .news-card-layout {
+      display:contents;
+    }
+    #publishedNewsList .card:not(:first-child) .news-thumb-link {
+      grid-column:1;
+      grid-row:1 / span 2;
+      width:112px;
+      aspect-ratio:4/3;
+      border-radius:2px;
+    }
+    #publishedNewsList .card:not(:first-child) .news-card-text { grid-column:2; }
+    #publishedNewsList .card:not(:first-child) .news-card-text h3 {
+      font-size:12px;
+      line-height:1.35;
+      margin-bottom:4px;
+    }
+    #publishedNewsList .card:not(:first-child) .news-card-text .tag {
+      font-size:8px;
+      margin-bottom:4px;
+    }
+    #publishedNewsList .card:not(:first-child) .news-card-text p {
+      font-size:10px;
+      line-height:1.4;
+    }
+    #publishedNewsList .card:not(:first-child) > .news-detail,
+    #publishedNewsList .card:not(:first-child) > .news-more-btn { grid-column:1 / -1; }
+    .portal-sidebar { display:contents; }
+    .portal-sidebox {
+      grid-column:3;
+      margin:0;
+      min-height:128px;
+      padding:0;
+      border:1px solid var(--line);
+      border-top:0;
+      background:#fff;
+    }
+    .portal-sidebox h3 {
+      margin:0;
+      padding:11px 12px;
+      color:#fff;
+      background:#98400f;
+      font-size:13px;
+      letter-spacing:.2px;
+    }
+    .portal-sidebox p { padding:12px 12px 4px; line-height:1.55; }
+    .portal-sidebox a { display:inline-block; padding:4px 12px 12px; }
+    .portal-sidebox:first-of-type { grid-row:2; }
+    .portal-sidebox:last-of-type { grid-row:3; }
+    .quick-access-section { margin:20px 0 28px; }
+    .quick-access-section .section-heading { margin-bottom:12px; }
+    .quick-access {
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:16px;
+      align-items:stretch;
+    }
+    .quick-access a {
+      display:flex;
+      align-items:center;
+      justify-content:flex-start;
+      gap:16px;
+      min-width:0;
+      min-height:104px;
+      height:100%;
+      padding:18px 22px;
+      color:#fff;
+      background:#842b78;
+      border-radius:7px;
+      text-decoration:none;
+      font-weight:800;
+      font-size:15px;
+      line-height:1.35;
+      box-shadow:0 4px 12px #1c2b3a12;
+      transition:filter .2s ease,transform .2s ease,box-shadow .2s ease;
+    }
+    .quick-access a:nth-child(2) { background:#718a7d; }
+    .quick-access a:nth-child(3) { background:#159da5; }
+    .quick-access a:hover { filter:brightness(1.07); transform:translateY(-2px); box-shadow:0 7px 16px #1c2b3a20; }
+    .quick-access .quick-icon {
+      display:grid; place-items:center; flex:0 0 48px; width:48px; height:48px;
+      border:1px solid #ffffff70; border-radius:50%; background:#ffffff18;
+      font-size:25px; text-align:center;
+    }
+    .quick-access .quick-copy { display:flex; flex-direction:column; gap:4px; }
+    .quick-access .quick-copy strong { display:block; font-size:14px; letter-spacing:.2px; }
+    .quick-access .quick-copy small { display:block; color:#ffffffdf; font-size:11px; font-weight:500; }
+    @media (max-width: 900px) {
+      .quick-access { gap:10px; }
+      .quick-access a { padding:14px; gap:10px; }
+      .quick-access .quick-icon { flex-basis:42px; width:42px; height:42px; }
+      .quick-access .quick-copy strong { font-size:12px; }
+    }
+    .section-heading h2 { text-transform:uppercase; }
+    @media(max-width:1000px) {
+      .portal-section { grid-template-columns:minmax(0,1.3fr) minmax(220px,1fr); }
+      .portal-sidebox { grid-column:2; }
+      .portal-sidebox:first-of-type { grid-row:7; }
+      .portal-sidebox:last-of-type { grid-row:8; }
+      #publishedNewsList .card:first-child { grid-column:1; grid-row:2 / span 4; }
+      #publishedNewsList .card:not(:first-child) { grid-column:2; }
+      .quick-access { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    }
+    @media(max-width:650px) {
+      .portal-section { display:block; }
+      #publishedNewsList { display:grid; grid-template-columns:1fr; gap:12px; }
+      #publishedNewsList .card:first-child,
+      #publishedNewsList .card:not(:first-child) {
+        display:block;
+        grid-column:auto;
+        grid-row:auto;
+      }
+      #publishedNewsList[data-count="1"] .card:first-child .news-card-layout {
+        grid-template-columns:1fr;
+      }
+      #publishedNewsList .card:first-child .news-card-layout { display:grid; grid-template-columns:38% minmax(0,1fr); }
+      #publishedNewsList .card:first-child .news-thumb-link { width:auto; }
+      #publishedNewsList .card:not(:first-child) { display:block; }
+      #publishedNewsList .card:not(:first-child) .news-card-layout { display:grid; grid-template-columns:100px minmax(0,1fr); }
+      #publishedNewsList .card:not(:first-child) .news-thumb-link { width:100px; }
+      .portal-sidebar { display:grid; grid-template-columns:1fr; margin-top:14px; }
+      .portal-sidebox { grid-column:auto!important; grid-row:auto!important; margin-bottom:10px; }
+      .quick-access { grid-template-columns:1fr; gap:9px; }
+      .quick-access a { min-height:72px; padding:12px 14px; }
+      .quick-access .quick-copy strong { font-size:13px; }
+      .quick-access .quick-copy small { font-size:10px; }
+    }
+
   </style>
 </head>
 <body>
@@ -818,6 +1035,28 @@
       <div class="portal-sidebar">
         <div class="portal-sidebox"><h3>▤ VĂN BẢN MẶT TRẬN</h3><p>Tra cứu nghị quyết, chương trình phối hợp, kế hoạch và các văn bản chỉ đạo, hướng dẫn.</p><a href="#van-ban">Xem văn bản ›</a></div>
         <div class="portal-sidebox"><h3>▣ VIDEO HOẠT ĐỘNG</h3><p>Video tuyên truyền, hoạt động nổi bật và các phong trào tại địa phương.</p><a href="#thu-vien">Xem thư viện ›</a></div>
+      </div>
+    </section>
+
+
+    <section class="quick-access-section" aria-label="Truy cập nhanh">
+      <div class="section-heading">
+        <h2>TRUY CẬP NHANH</h2>
+        <span class="more">Các tiện ích dành cho người dân</span>
+      </div>
+      <div class="quick-access">
+        <a href="#su-kien">
+          <span class="quick-icon" aria-hidden="true">▦</span>
+          <span class="quick-copy"><strong>LỊCH HOẠT ĐỘNG VÀ SỰ KIỆN</strong><small>Theo dõi lịch công tác, hội nghị và phong trào</small></span>
+        </a>
+        <a href="#lien-he">
+          <span class="quick-icon" aria-hidden="true">✉</span>
+          <span class="quick-copy"><strong>THÔNG TIN CƠ QUAN</strong><small>Địa chỉ và thông tin liên hệ Mặt trận xã</small></span>
+        </a>
+        <a href="#lien-he">
+          <span class="quick-icon" aria-hidden="true">☏</span>
+          <span class="quick-copy"><strong>GỬI GÓP Ý</strong><small>Thông tin đầu mối tiếp nhận ý kiến</small></span>
+        </a>
       </div>
     </section>
 
@@ -1001,8 +1240,7 @@
         </div>
         <div>
           <h3>KẾT NỐI</h3>
-          <p>Thông tin hoạt động và tin tức địa phương.</p>
-          <p>Tiếp nhận thông tin, góp ý và phản ánh.</p>
+          <p>Cập nhật thông tin hoạt động, tin tức và các nội dung chính thức của địa phương.</p>
         </div>
       </div>
       <div class="copyright">© 2026 - Cổng thông tin hoạt động Mặt trận và các tổ chức thành viên xã Mỹ Đức</div>
@@ -1028,7 +1266,7 @@
       try {
         const [{data: posts, error: postError}, {data: orgs, error: orgError}] = await Promise.all([
           db.from('posts').select('id,organization_id,title,summary,content,published_at,created_at')
-            .eq('status','published').order('published_at',{ascending:false}).limit(9),
+            .eq('status','published').order('published_at',{ascending:false}).limit(5),
           db.from('organizations').select('id,name').eq('is_active',true)
         ]);
         if (postError) throw postError;
@@ -1200,146 +1438,146 @@
   </script>
 
   <script>
-    // Cấu hình giao diện: lỗi ở một bảng không làm mất logo, banner mặc định hoặc hàng chữ chạy.
+    // Nạp cấu hình giao diện công khai do Admin quản lý trong Supabase.
     (async function loadAdminManagedAppearance(){
       const SUPABASE_URL = 'https://qijfoxuumauvnpdgoxjl.supabase.co';
       const SUPABASE_ANON_KEY = 'sb_publishable_w5gO3Y-E6DC2tgZG5Jj6eQ_pjzNIIkJ';
       if (!window.supabase) return;
       const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
       const byId = id => document.getElementById(id);
-      let settings = null, slides = [], messages = [];
       try {
-        const r = await db.from('site_settings').select('*').eq('id',1).maybeSingle();
-        if (!r.error) settings = r.data;
-      } catch(e) { console.warn('Không tải được cấu hình chữ đầu trang:',e); }
-      try {
-        const r = await db.from('site_banner_slides').select('id,storage_path,alt_text,sort_order,is_active')
-          .eq('is_active',true).order('sort_order',{ascending:true});
-        if (!r.error) slides = r.data || [];
-      } catch(e) { console.warn('Không tải được danh sách banner:',e); }
-      try {
-        const r = await db.from('site_ticker_messages').select('id,message,sort_order,is_active')
-          .eq('is_active',true).order('sort_order',{ascending:true});
-        if (!r.error) messages = r.data || [];
-      } catch(e) { console.warn('Không tải được nội dung chữ chạy:',e); }
+        const [{data: settings, error: settingsError},
+               {data: slides, error: slidesError},
+               {data: messages, error: messagesError}] = await Promise.all([
+          db.from('site_settings').select('*').eq('id',1).maybeSingle(),
+          db.from('site_banner_slides').select('id,storage_path,alt_text,sort_order,is_active')
+            .eq('is_active',true).order('sort_order',{ascending:true}),
+          db.from('site_ticker_messages').select('id,message,sort_order,is_active')
+            .eq('is_active',true).order('sort_order',{ascending:true})
+        ]);
+        if (settingsError) throw settingsError;
+        if (slidesError) throw slidesError;
+        if (messagesError) throw messagesError;
 
-      if (settings) {
-        const kicker = document.querySelector('.brand-kicker');
-        const title = document.querySelector('.brand h1');
-        const slogan = document.querySelector('.brand p');
-        const caption = document.querySelector('.banner-caption');
-        if (kicker && settings.banner_heading) kicker.textContent = settings.banner_heading;
-        if (title && settings.organization_name) title.textContent = settings.organization_name;
-        if (slogan && settings.banner_slogan) slogan.textContent = settings.banner_slogan;
-        if (caption && settings.banner_caption) caption.textContent = settings.banner_caption;
-        const header = document.querySelector('.site-header .header-inner');
-        if (header) {
-          const desktop = Math.max(150,Math.min(500,Number(settings.banner_height_desktop)||240));
-          const mobile = Math.max(120,Math.min(350,Number(settings.banner_height_mobile)||190));
-          header.style.height = desktop + 'px';
-          header.style.minHeight = desktop + 'px';
-          header.style.setProperty('--admin-banner-mobile-height',mobile + 'px');
-        }
-      }
-
-      // Ưu tiên ảnh banner do Admin chọn. Nếu chưa có, dùng ảnh đính kèm các tin đã xuất bản.
-      let imageItems = [];
-      for (const slide of slides) {
-        const {data} = db.storage.from('site-banners').getPublicUrl(slide.storage_path);
-        if (data && data.publicUrl) imageItems.push({url:data.publicUrl,alt:slide.alt_text || 'Hoạt động Mặt trận xã Mỹ Đức'});
-      }
-      if (!imageItems.length) {
-        try {
-          const {data:posts,error:postError} = await db.from('posts').select('id,title')
-            .eq('status','published').order('published_at',{ascending:false}).limit(12);
-          if (!postError && posts && posts.length) {
-            const ids = posts.map(p=>p.id);
-            const {data:files,error:fileError} = await db.from('post_attachments')
-              .select('post_id,file_path,file_name,mime_type').in('post_id',ids)
-              .like('mime_type','image/%');
-            if (!fileError) {
-              for (const file of (files || [])) {
-                const {data:signed,error} = await db.storage.from('post-attachments').createSignedUrl(file.file_path,3600);
-                if (!error && signed && signed.signedUrl) {
-                  const post = posts.find(p=>p.id===file.post_id);
-                  imageItems.push({url:signed.signedUrl,alt:file.file_name || post?.title || 'Ảnh hoạt động Mặt trận'});
-                }
-                if (imageItems.length >= 8) break;
-              }
+        if (settings) {
+          const kicker = document.querySelector('.brand-kicker');
+          const title = document.querySelector('.brand h1');
+          const slogan = document.querySelector('.brand p');
+          const caption = document.querySelector('.banner-caption');
+          if (kicker) kicker.textContent = settings.banner_heading || '';
+          if (title) {
+            const orgName = String(settings.organization_name || '').trim();
+            const splitAt = orgName.toLocaleUpperCase('vi').lastIndexOf(' XÃ ');
+            title.replaceChildren();
+            if (splitAt > 0) {
+              // Ngắt dòng trước "XÃ" để cụm "XÃ MỸ ĐỨC" luôn nằm cùng một hàng.
+              title.append(document.createTextNode(orgName.slice(0, splitAt)));
+              title.append(document.createElement('br'));
+              title.append(document.createTextNode(orgName.slice(splitAt + 1)));
+            } else {
+              title.textContent = orgName;
             }
           }
-        } catch(e) { console.warn('Không tải được ảnh từ tin đã xuất bản:',e); }
-      }
+          if (slogan) slogan.textContent = settings.banner_slogan || '';
+          if (caption) caption.textContent = settings.banner_caption || '';
+          const header = document.querySelector('.site-header .header-inner');
+          if (header) {
+            const desktop = Math.max(140,Math.min(500,Number(settings.banner_height_desktop)||240));
+            const mobile = Math.max(120,Math.min(350,Number(settings.banner_height_mobile)||190));
+            header.style.height = desktop + 'px';
+            header.style.minHeight = desktop + 'px';
+            header.style.setProperty('--admin-banner-mobile-height',mobile + 'px');
+          }
+        }
 
-      const banner = byId('siteBannerImages');
-      const slidesHost = byId('bannerSlides');
-      const dotsHost = byId('bannerDots');
-      if (banner && slidesHost && dotsHost && imageItems.length) {
-        slidesHost.replaceChildren(); dotsHost.replaceChildren();
-        const imageNodes = [];
-        imageItems.forEach((item,index)=>{
-          const img = document.createElement('img');
-          img.src = item.url; img.alt = item.alt;
-          img.loading = index < 2 ? 'eager' : 'lazy';
-          if (index===0) img.classList.add('active');
-          slidesHost.append(img); imageNodes.push(img);
-          const dot = document.createElement('button');
-          dot.type='button'; dot.className='banner-dot' + (index===0?' active':'');
-          dot.setAttribute('aria-label','Chuyển đến ảnh '+(index+1));
-          dotsHost.append(dot);
-        });
-        let current=0,timer=null;
-        const dots=[...dotsHost.querySelectorAll('.banner-dot')];
-        const show=(n)=>{current=(n+imageNodes.length)%imageNodes.length;imageNodes.forEach((img,i)=>img.classList.toggle('active',i===current));dots.forEach((dot,i)=>dot.classList.toggle('active',i===current));};
-        const restart=()=>{if(timer)clearInterval(timer);if(imageNodes.length>1)timer=setInterval(()=>show(current+1),6000);};
-        dots.forEach((dot,i)=>dot.addEventListener('click',()=>{show(i);restart();}));
-        byId('bannerPrev')?.addEventListener('click',()=>{show(current-1);restart();});
-        byId('bannerNext')?.addEventListener('click',()=>{show(current+1);restart();});
-        banner.addEventListener('mouseenter',()=>{if(timer)clearInterval(timer);});
-        banner.addEventListener('mouseleave',restart);
-        restart();
-      }
+        const banner = byId('siteBannerImages');
+        const slidesHost = byId('bannerSlides');
+        const dotsHost = byId('bannerDots');
+        if (banner && slidesHost && dotsHost) {
+          slidesHost.replaceChildren();
+          dotsHost.replaceChildren();
+          const activeSlides = slides || [];
+          if (!activeSlides.length) {
+            const placeholder = document.createElement('div');
+            placeholder.className = 'banner-placeholder';
+            placeholder.textContent = 'HÌNH ẢNH HOẠT ĐỘNG MẶT TRẬN XÃ MỸ ĐỨC SẼ ĐƯỢC CẬP NHẬT';
+            slidesHost.append(placeholder);
+          } else {
+            const images = [];
+            activeSlides.forEach((slide,index) => {
+              const {data} = db.storage.from('site-banners').getPublicUrl(slide.storage_path);
+              const img = document.createElement('img');
+              img.src = data.publicUrl;
+              img.alt = slide.alt_text || ('Ảnh hoạt động Mặt trận ' + (index+1));
+              img.loading = index < 2 ? 'eager' : 'lazy';
+              if (index === 0) img.classList.add('active');
+              slidesHost.append(img);
+              images.push(img);
 
-      // Luôn có nội dung dự phòng để ticker không biến mất khi bảng cấu hình chưa được tạo.
-      const ticker = byId('newsTicker');
-      if (ticker) {
-        const texts = (messages || []).map(x=>String(x.message || '').trim()).filter(Boolean);
-        if (!texts.length) texts.push('ĐẠI ĐOÀN KẾT TOÀN DÂN TỘC – CHUNG SỨC XÂY DỰNG XÃ MỸ ĐỨC NGÀY CÀNG PHÁT TRIỂN','Chào mừng quý vị đến với Cổng thông tin Mặt trận xã Mỹ Đức');
-        ticker.replaceChildren();
-        texts.forEach(message=>{const span=document.createElement('span');span.textContent=message;ticker.append(span);});
-        if (texts.length===1) {const span=document.createElement('span');span.textContent=texts[0];ticker.append(span);}
-        const width=ticker.scrollWidth;
-        ticker.style.animationDuration=Math.max(22,Math.min(75,width/48))+'s';
+              const dot = document.createElement('button');
+              dot.type = 'button';
+              dot.className = 'banner-dot' + (index === 0 ? ' active' : '');
+              dot.setAttribute('aria-label','Xem ảnh banner ' + (index+1));
+              dotsHost.append(dot);
+            });
+            const dots = Array.from(dotsHost.children);
+            let current = 0;
+            const interval = Math.max(2,Math.min(30,Number(settings?.slide_interval_seconds)||5))*1000;
+            let timer;
+            const show = index => {
+              current = (index + images.length) % images.length;
+              images.forEach((img,i)=>img.classList.toggle('active',i===current));
+              dots.forEach((dot,i)=>dot.classList.toggle('active',i===current));
+            };
+            const restart = () => {
+              if (timer) clearInterval(timer);
+              if (images.length > 1) timer = setInterval(()=>show(current+1),interval);
+            };
+            dots.forEach((dot,i)=>dot.addEventListener('click',()=>{show(i);restart();}));
+            byId('bannerPrev')?.addEventListener('click',()=>{show(current-1);restart();});
+            byId('bannerNext')?.addEventListener('click',()=>{show(current+1);restart();});
+            banner.addEventListener('mouseenter',()=>{if(timer)clearInterval(timer);});
+            banner.addEventListener('mouseleave',restart);
+            restart();
+          }
+        }
+
+        const ticker = byId('newsTicker');
+        if (ticker) {
+          ticker.replaceChildren();
+          const activeMessages = messages || [];
+          if (!activeMessages.length) {
+            const fallback = document.createElement('span');
+            fallback.textContent = 'ĐẠI ĐOÀN KẾT TOÀN DÂN TỘC – CHUNG SỨC XÂY DỰNG XÃ MỸ ĐỨC NGÀY CÀNG PHÁT TRIỂN';
+            ticker.append(fallback);
+          } else {
+            activeMessages.forEach(item=>{
+              const span = document.createElement('span');
+              span.textContent = item.message;
+              ticker.append(span);
+            });
+            if (activeMessages.length === 1) {
+              const duplicate = document.createElement('span');
+              duplicate.textContent = activeMessages[0].message;
+              ticker.append(duplicate);
+            }
+          }
+          const trackWidth = ticker.scrollWidth;
+          const speedSeconds = Math.max(18,Math.min(90,trackWidth/55));
+          ticker.style.animationDuration = speedSeconds + 's';
+        }
+      } catch (error) {
+        console.error('Không tải được cấu hình giao diện từ Supabase:',error);
       }
     })();
   </script>
   <style>
     @media(max-width:760px){
       .site-header .header-inner{
-        height:var(--admin-banner-mobile-height,190px)!important;
-        min-height:var(--admin-banner-mobile-height,190px)!important;
+        height:var(--admin-banner-mobile-height,200px)!important;
+        min-height:var(--admin-banner-mobile-height,200px)!important;
       }
     }
-  </style>
-
-
-  <style>
-    /* Hoàn thiện lần rà soát: logo rõ nét, ảnh banner có chiều cao ổn định, ticker luôn chạy. */
-    .masthead-emblem { display:grid; place-items:center; flex:0 0 112px; }
-    .masthead-logo { width:96px; height:96px; object-fit:contain; }
-    .banner-showcase { min-height:100px; }
-    .banner-slides { overflow:hidden; }
-    .ticker-bar { display:flex; align-items:center; min-height:36px; }
-    .ticker-window { flex:1; min-width:0; overflow:hidden; }
-    .ticker-track { display:inline-flex; width:max-content; white-space:nowrap; animation-name:tickerMove; animation-timing-function:linear; animation-iteration-count:infinite; }
-    .ticker-track span { display:inline-block; padding-right:48px; }
-    @media(max-width:760px) {
-      .masthead-emblem { flex-basis:76px; }
-      .masthead-logo { width:68px; height:68px; }
-      .banner-showcase { flex-basis:100%; width:100%; min-width:0; }
-      .ticker-label { flex:0 0 auto; }
-    }
-    @media(prefers-reduced-motion:reduce) { .ticker-track { animation:none !important; } }
   </style>
 
 </body>
