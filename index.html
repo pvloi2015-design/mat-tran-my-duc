@@ -1165,8 +1165,8 @@
         <h2>VĂN BẢN - TÀI LIỆU</h2>
         <a class="more" href="#van-ban">Xem tất cả ›</a>
       </div>
-      <div class="card wide-card">
-        <p>Văn bản, kế hoạch, thông báo và tài liệu của Mặt trận và các tổ chức sẽ được cập nhật tại đây.</p>
+      <div class="document-list card wide-card" id="publishedDocumentsList" aria-live="polite">
+        <p class="document-state">Đang tải văn bản, tài liệu đã được đăng tải...</p>
       </div>
     </section>
 
@@ -1598,7 +1598,77 @@
         margin: 0;
       }
     }
+
+    /* Danh sách văn bản công khai lấy từ tệp đính kèm của bài viết đã xuất bản */
+    .document-list { display:grid; gap:0; padding:0; overflow:hidden; }
+    .document-row { display:grid; grid-template-columns:42px minmax(0,1fr) auto; align-items:center; gap:12px; padding:13px 16px; border-bottom:1px solid var(--line); }
+    .document-row:last-child { border-bottom:0; }
+    .document-icon { width:38px; height:42px; display:grid; place-items:center; border-radius:7px; background:#fff1ef; color:var(--red); font-size:11px; font-weight:800; border:1px solid #f0d4d0; }
+    .document-info { min-width:0; }
+    .document-title { margin:0 0 4px; color:var(--ink); font-size:13px; font-weight:700; line-height:1.45; }
+    .document-meta { margin:0; color:var(--muted); font-size:11px; line-height:1.45; }
+    .document-open { display:inline-flex; align-items:center; justify-content:center; white-space:nowrap; padding:7px 11px; border-radius:5px; background:var(--red); color:#fff; text-decoration:none; font-size:11px; font-weight:700; }
+    .document-open:hover { filter:brightness(.92); }
+    .document-state { padding:16px; margin:0; color:var(--muted); font-size:12px; }
+    @media(max-width:600px) { .document-row { grid-template-columns:34px minmax(0,1fr); gap:9px; padding:11px; } .document-icon { width:32px; height:36px; } .document-open { grid-column:2; justify-self:start; } }
 </style>
 
+
+  <script>
+    (async function loadPublishedDocuments(){
+      const host = document.getElementById('publishedDocumentsList');
+      if (!host || !window.supabase) return;
+      const SUPABASE_URL = 'https://qijfoxuumauvnpdgoxjl.supabase.co';
+      const SUPABASE_ANON_KEY = 'sb_publishable_w5gO3Y-E6DC2tgZG5Jj6eQ_pjzNIIkJ';
+      const BUCKET = 'post-attachments';
+      const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      const allowed = /\.(pdf|doc|docx|xls|xlsx|ppt|pptx|odt|ods|rtf|txt|csv)$/i;
+      const text = (tag, cls, value) => { const el=document.createElement(tag); if(cls) el.className=cls; el.textContent=value || ''; return el; };
+      const formatDate = value => value ? new Date(value).toLocaleDateString('vi-VN') : 'Chưa rõ ngày đăng';
+      const fileType = name => { const m=String(name||'').match(/\.([a-z0-9]+)$/i); return m ? m[1].toUpperCase() : 'FILE'; };
+      try {
+        const {data: posts, error: postError} = await db.from('posts')
+          .select('id,organization_id,title,published_at,created_at')
+          .eq('status','published').order('published_at',{ascending:false}).limit(50);
+        if (postError) throw postError;
+        if (!posts || !posts.length) { host.replaceChildren(text('p','document-state','Chưa có văn bản, tài liệu được đăng tải.')); return; }
+        const ids = posts.map(p=>p.id);
+        const [{data: attachments, error: attachmentError},{data: orgs}] = await Promise.all([
+          db.from('post_attachments').select('id,post_id,file_name,file_path,mime_type,created_at').in('post_id',ids).order('created_at',{ascending:false}),
+          db.from('organizations').select('id,name').eq('is_active',true)
+        ]);
+        if (attachmentError) throw attachmentError;
+        const postMap = new Map(posts.map(p=>[p.id,p]));
+        const orgMap = new Map((orgs||[]).map(o=>[o.id,o.name]));
+        const docs = (attachments||[]).filter(f => {
+          const mime=String(f.mime_type||'').toLowerCase();
+          return allowed.test(String(f.file_name||'')) || mime==='application/pdf' || mime.includes('word') || mime.includes('excel') || mime.includes('powerpoint') || mime==='text/plain' || mime==='text/csv';
+        }).sort((a,b)=>{
+          const pa=postMap.get(a.post_id), pb=postMap.get(b.post_id);
+          return new Date(pb?.published_at || pb?.created_at || 0)-new Date(pa?.published_at || pa?.created_at || 0);
+        }).slice(0,8);
+        if (!docs.length) { host.replaceChildren(text('p','document-state','Chưa có tệp văn bản đính kèm trong các tin bài đã xuất bản. Khi cán bộ đăng bài và đính kèm PDF hoặc Word, tài liệu sẽ tự động xuất hiện tại đây.')); return; }
+        const rows=[];
+        for (const file of docs) {
+          const post=postMap.get(file.post_id);
+          if (!post) continue;
+          const {data:signed,error:signedError}=await db.storage.from(BUCKET).createSignedUrl(file.file_path,3600);
+          if (signedError || !signed?.signedUrl) { console.warn('Không tạo được liên kết tài liệu:',file.file_name,signedError); continue; }
+          const row=document.createElement('article'); row.className='document-row';
+          row.append(text('span','document-icon',fileType(file.file_name)));
+          const info=document.createElement('div'); info.className='document-info';
+          info.append(text('h3','document-title',file.file_name || post.title || 'Tài liệu đính kèm'));
+          info.append(text('p','document-meta',(post.title || 'Tin hoạt động')+' · '+(orgMap.get(post.organization_id)||'Mặt trận xã Mỹ Đức')+' · '+formatDate(post.published_at || post.created_at)));
+          const link=document.createElement('a'); link.className='document-open'; link.href=signed.signedUrl; link.target='_blank'; link.rel='noopener noreferrer'; link.textContent='Xem / tải';
+          row.append(info,link); rows.push(row);
+        }
+        if (!rows.length) { host.replaceChildren(text('p','document-state','Chưa tạo được liên kết xem tài liệu. Vui lòng kiểm tra quyền đọc tệp trong kho lưu trữ.')); return; }
+        host.replaceChildren(...rows);
+      } catch (error) {
+        console.error('Lỗi tải văn bản – tài liệu:',error);
+        host.replaceChildren(text('p','document-state','Chưa tải được danh sách văn bản. Vui lòng thử tải lại trang sau ít phút.'));
+      }
+    })();
+  </script>
 </body>
 </html>
