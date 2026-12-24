@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quản lý video | Mặt trận xã Mỹ Đức</title>
+<style>
+:root{--red:#a90000;--ink:#243244;--muted:#667085;--line:#e5e9ef;--bg:#f4f6f9}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,sans-serif}
+header{background:var(--red);color:#fff;padding:17px max(3%,calc((100% - 1200px)/2));display:flex;justify-content:space-between;align-items:center;gap:14px}
+header strong{display:block;font-size:17px}header small{opacity:.9}
+button,a.btn{border:0;border-radius:7px;padding:10px 14px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+.logout{background:#fff;color:var(--red)}.primary{background:var(--red);color:white}.secondary{background:#edf0f4;color:#344054}.success{background:#e7f5ec;color:#176b38}.danger{background:#fae9e8;color:#a12620}
+button:disabled{opacity:.55;cursor:not-allowed}
+main{width:min(1200px,94%);margin:24px auto}.welcome,.panel{background:#fff;border-radius:12px;padding:21px;margin-bottom:17px;box-shadow:0 2px 10px #00000008}
+.welcome{border-left:5px solid var(--red)}h1{font-size:23px;color:var(--red);margin:0 0 7px}h2{font-size:19px;color:var(--red);margin:0 0 9px}
+.muted{color:var(--muted);line-height:1.55;font-size:14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{display:flex;flex-direction:column;gap:6px;margin:12px 0}.field label{font-weight:700;font-size:14px}
+input,textarea,select{width:100%;padding:11px;border:1px solid #cfd5df;border-radius:7px;font:inherit;background:#fff}
+textarea{min-height:105px;resize:vertical}.choice{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0}.choice label{font-size:14px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.notice{padding:11px 13px;border-radius:8px;background:#fff8e8;border:1px solid #f0dfb4;color:#74520b;font-size:13px;line-height:1.5;margin:12px 0}
+.status{font-size:14px;line-height:1.5;margin-top:10px;color:#475467}.filters{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}.filters select{max-width:230px}
+.video-row{border:1px solid var(--line);border-radius:10px;padding:15px;margin:11px 0;display:grid;grid-template-columns:180px 1fr;gap:15px}
+.thumb{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:7px;background:#e9edf2}.placeholder{display:grid;place-items:center;color:#667085;font-size:13px}
+.video-row h3{margin:0 0 7px;font-size:17px}.meta{font-size:13px;color:var(--muted);line-height:1.6}.pill{display:inline-block;border-radius:20px;padding:4px 9px;font-size:12px;background:#eef1f5;margin:5px 5px 0 0}.pill.pending{background:#fff3d8;color:#8b5d00}.pill.published{background:#e7f5ec;color:#176b38}.pill.rejected{background:#fae9e8;color:#a12620}
+.review-note{margin-top:8px;font-size:13px;color:#8a4b00}.empty{padding:20px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:8px}
+.back{color:var(--red);font-weight:700;text-decoration:none;display:inline-block;margin:10px 0}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.video-row{grid-template-columns:1fr}.thumb{max-width:320px}header strong{font-size:14px}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div><strong>HỆ THỐNG QUẢN TRỊ MẶT TRẬN XÃ MỸ ĐỨC</strong><small>Quản lý thư viện video hoạt động</small></div><button class="logout" id="logoutBtn">Đăng xuất</button></header>
+<main>
+<section class="welcome"><h1 id="welcomeTitle">Đang kiểm tra tài khoản...</h1><div class="muted" id="profileInfo">Vui lòng chờ trong giây lát.</div></section>
+<section class="panel" id="formPanel" hidden>
+<h2 id="formHeading">Gửi video hoạt động</h2>
+<p class="muted" id="formIntro">Video gửi lên sẽ ở trạng thái chờ duyệt. Chỉ Admin Mặt trận mới có quyền công bố.</p>
+<div class="notice">Video tải trực tiếp tối đa 50 MB/tệp theo giới hạn hiện tại của dự án Supabase. Hỗ trợ MP4, WebM và MOV. Video dài hoặc dung lượng lớn nên dùng đường dẫn YouTube.</div>
+<form id="videoForm">
+<div class="field"><label for="title">Tiêu đề video *</label><input id="title" maxlength="250" required placeholder="Nhập tiêu đề video"></div>
+<div class="grid">
+<div class="field"><label for="category">Danh mục *</label><select id="category" required><option value="">Chọn danh mục</option><option>Hoạt động Mặt trận</option><option>Tuyên truyền</option><option>An sinh xã hội</option><option>Cuộc vận động, phong trào</option><option>Hoạt động tổ chức thành viên</option><option>Đại đoàn kết toàn dân tộc</option><option>Khác</option></select></div>
+<div class="field"><label for="thumbnail">Ảnh đại diện (không bắt buộc)</label><input id="thumbnail" type="url" placeholder="https://..."></div>
+</div>
+<div class="field"><label for="description">Mô tả</label><textarea id="description" maxlength="3000" placeholder="Giới thiệu ngắn nội dung video"></textarea></div>
+<div class="field"><label>Nguồn video *</label><div class="choice"><label><input type="radio" name="sourceType" value="youtube" checked> Đường dẫn YouTube</label><label><input type="radio" name="sourceType" value="upload"> Tải video từ thiết bị</label></div></div>
+<div class="field" id="youtubeField"><label for="youtubeUrl">Đường dẫn YouTube *</label><input id="youtubeUrl" type="url" placeholder="https://www.youtube.com/watch?v=..."></div>
+<div class="field" id="uploadField" hidden><label for="videoFile">Chọn tệp video *</label><input id="videoFile" type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov"><div class="muted" id="fileInfo">Chưa chọn video.</div></div>
+<div class="actions"><button class="primary" id="submitBtn" type="submit">Gửi video chờ duyệt</button><button class="secondary" id="clearBtn" type="reset">Làm mới</button></div>
+<div class="status" id="formStatus" role="status"></div>
+</form>
+</section>
+<section class="panel">
+<h2 id="listHeading">Danh sách video</h2>
+<p class="muted" id="listIntro">Danh sách video theo quyền tài khoản của bạn.</p>
+<div class="filters"><select id="statusFilter"><option value="all">Tất cả trạng thái</option><option value="draft">Bản nháp</option><option value="pending">Chờ duyệt</option><option value="changes_requested">Yêu cầu chỉnh sửa</option><option value="rejected">Từ chối</option><option value="published">Đã công bố</option></select><button class="secondary" id="refreshBtn">Tải lại danh sách</button></div>
+<div id="videoList"><div class="empty">Đang tải danh sách video...</div></div>
+<div class="status" id="listStatus" role="status"></div>
+</section>
+<a class="back" href="./index.html">← Quay lại trang chủ</a>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL='https://qijfoxuumauvnpdgoxjl.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_w5gO3Y-E6DC2tgZG5Jj6eQ_pjzNIIkJ';
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const BUCKET='site-videos-private', MAX_SIZE=50*1024*1024;
+let user=null, profile=null, orgs=[], videos=[];
+const $=id=>document.getElementById(id);
+const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const statusName=s=>({draft:'Bản nháp',pending:'Chờ duyệt',changes_requested:'Yêu cầu chỉnh sửa',rejected:'Từ chối',published:'Đã công bố'}[s]||s);
+const orgName=id=>orgs.find(o=>o.id===id)?.name||'Đơn vị chưa xác định';
+function youtubeId(url){try{const u=new URL(url);if(u.hostname==='youtu.be')return u.pathname.slice(1);if(u.hostname.endsWith('youtube.com'))return u.searchParams.get('v')||u.pathname.split('/').filter(Boolean).pop();}catch{}return null;}
+function sourceMode(){return document.querySelector('input[name="sourceType"]:checked')?.value||'youtube';}
+function setSourceMode(){const y=sourceMode()==='youtube';$('youtubeField').hidden=!y;$('uploadField').hidden=y;$('submitBtn').textContent=profile?.role==='admin'?'Lưu video':'Gửi video chờ duyệt';}
+document.querySelectorAll('input[name="sourceType"]').forEach(x=>x.addEventListener('change',setSourceMode));
+$('videoFile').addEventListener('change',()=>{const f=$('videoFile').files[0];$('fileInfo').textContent=f?`${f.name} — ${(f.size/1024/1024).toFixed(2)} MB`:'Chưa chọn video.';});
+$('logoutBtn').addEventListener('click',async()=>{await client.auth.signOut();location.replace('./dang-nhap.html');});
+$('refreshBtn').addEventListener('click',loadVideos);$('statusFilter').addEventListener('change',renderVideos);
+$('videoForm').addEventListener('submit',saveVideo);
+$('clearBtn').addEventListener('click',()=>setTimeout(setSourceMode,0));
+async function init(){
+ try{
+  const {data:{user:u},error:authError}=await client.auth.getUser();if(authError||!u){location.replace('./dang-nhap.html');return;}user=u;
+  const {data:p,error}=await client.from('profiles').select('id,organization_id,role,is_active').eq('id',u.id).maybeSingle();if(error)throw error;
+  if(!p||!p.is_active){await client.auth.signOut();location.replace('./dang-nhap.html');return;}profile=p;
+  if(!['admin','editor','contributor'].includes(p.role)){await client.auth.signOut();location.replace('./dang-nhap.html');return;}
+  const {data:o,error:oe}=await client.from('organizations').select('id,name').eq('is_active',true).order('name');if(oe)throw oe;orgs=o||[];
+  $('welcomeTitle').textContent=p.role==='admin'?'Quản lý video – Quản trị viên Mặt trận':p.role==='editor'?'Danh sách video – Biên tập viên':'Gửi video hoạt động của đơn vị';
+  $('profileInfo').textContent=`Tài khoản: ${u.email||u.id} | Đơn vị: ${orgName(p.organization_id)} | Vai trò: ${({admin:'Quản trị viên',editor:'Biên tập viên',contributor:'Cộng tác viên'})[p.role]}`;
+  $('formPanel').hidden=p.role==='editor';
+  if(p.role==='editor'){$('listIntro').textContent='Biên tập viên được xem danh sách video của tất cả tổ chức; quyền công bố và duyệt vẫn thuộc Admin.';$('statusFilter').value='pending';}
+  if(p.role==='contributor'){$('listHeading').textContent='Video của đơn vị';$('listIntro').textContent='Bạn chỉ xem và quản lý video do đơn vị mình gửi. Video công khai sẽ xuất hiện sau khi Admin công bố.';}
+  if(p.role==='admin'){$('listIntro').textContent='Quản lý toàn bộ video: duyệt, công bố, gỡ công bố, đánh dấu nổi bật và xóa.';}
+  setSourceMode();await loadVideos();
+ }catch(e){console.error(e);$('welcomeTitle').textContent='Không thể tải trang quản lý video';$('profileInfo').textContent=e.message||'Đã xảy ra lỗi.';}
+}
+async function saveVideo(e){
+ e.preventDefault();const status=$('formStatus');status.textContent='';
+ const title=$('title').value.trim(),category=$('category').value,description=$('description').value.trim(),thumbnail=$('thumbnail').value.trim(),mode=sourceMode();
+ if(!title||!category){status.textContent='Vui lòng nhập tiêu đề và chọn danh mục.';return;}
+ let file=null,yt=null,path=null;
+ if(mode==='youtube'){yt=$('youtubeUrl').value.trim();if(!youtubeId(yt)){status.textContent='Đường dẫn YouTube chưa hợp lệ.';return;}}
+ else{file=$('videoFile').files[0];if(!file){status.textContent='Vui lòng chọn tệp video.';return;}if(file.size>MAX_SIZE){status.textContent='Video vượt quá giới hạn 50 MB.';return;}if(!['video/mp4','video/webm','video/quicktime'].includes(file.type)){status.textContent='Chỉ hỗ trợ MP4, WebM và MOV.';return;}path=`${profile.organization_id}/${crypto.randomUUID()}/${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`;}
+ const btn=$('submitBtn');btn.disabled=true;btn.textContent='Đang lưu...';
+ try{
+  const row={organization_id:profile.organization_id,title,description,category,source_type:mode,source_url:yt,storage_path:path,thumbnail_url:thumbnail||null,status:profile.role==='admin'?'draft':'pending',created_by:user.id,is_featured:false};
+  const {data:saved,error}=await client.from('videos').insert(row).select('*').single();if(error)throw error;
+  if(file){const {error:upError}=await client.storage.from(BUCKET).upload(path,file,{contentType:file.type,upsert:false});if(upError)throw upError;}
+  status.textContent=profile.role==='admin'?'Đã lưu video ở trạng thái bản nháp. Bạn có thể công bố bằng thao tác trong danh sách.':'Đã gửi video thành công. Video đang chờ Admin Mặt trận xem xét.';
+  $('videoForm').reset();$('fileInfo').textContent='Chưa chọn video.';setSourceMode();await loadVideos();
+ }catch(err){console.error(err);status.textContent='Chưa hoàn tất: '+(err.message||'Lỗi không xác định')+'. Nếu tệp đã tạo bản ghi nhưng tải lên thất bại, hãy báo Admin để xử lý bản ghi nháp.';}
+ finally{btn.disabled=false;setSourceMode();}
+}
+async function loadVideos(){
+ $('videoList').innerHTML='<div class="empty">Đang tải dữ liệu...</div>';$('listStatus').textContent='';
+ let q=client.from('videos').select('*').order('created_at',{ascending:false});
+ if(profile?.role==='contributor')q=q.eq('organization_id',profile.organization_id);
+ const {data,error}=await q;if(error){$('videoList').innerHTML='<div class="empty">Không tải được danh sách video.</div>';$('listStatus').textContent=error.message;return;}
+ videos=data||[];renderVideos();
+}
+function renderVideos(){
+ const filter=$('statusFilter').value;const rows=videos.filter(v=>filter==='all'||v.status===filter);
+ if(!rows.length){$('videoList').innerHTML='<div class="empty">Chưa có video phù hợp.</div>';return;}
+ $('videoList').innerHTML=rows.map(v=>{
+  const thumb=v.thumbnail_url?`<img class="thumb" src="${safe(v.thumbnail_url)}" alt="Ảnh đại diện">`:`<div class="thumb placeholder">VIDEO</div>`;
+  const featured=v.is_featured?'<span class="pill published">Video nổi bật</span>':'';
+  const review=v.review_note?`<div class="review-note">Ghi chú duyệt: ${safe(v.review_note)}</div>`:'';
+  let controls='';
+  if(profile.role==='admin'){
+   controls=`<div class="actions">${v.status!=='published'?`<button class="success" data-act="publish" data-id="${v.id}">Công bố</button>`:`<button class="secondary" data-act="unpublish" data-id="${v.id}">Gỡ công bố</button>`}
+   ${v.status==='pending'?`<button class="secondary" data-act="request" data-id="${v.id}">Yêu cầu chỉnh sửa</button><button class="danger" data-act="reject" data-id="${v.id}">Từ chối</button>`:''}
+   <button class="secondary" data-act="feature" data-id="${v.id}">${v.is_featured?'Bỏ nổi bật':'Đặt nổi bật'}</button>
+   <button class="danger" data-act="delete" data-id="${v.id}">Xóa</button></div>`;
+  }
+  const src=v.source_type==='youtube'?'YouTube':'Tải lên thiết bị';
+  return `<article class="video-row">${thumb}<div><h3>${safe(v.title)}</h3><div class="meta">${safe(orgName(v.organization_id))} · ${safe(v.category||'Chưa phân loại')} · ${src}<br>${new Date(v.created_at).toLocaleString('vi-VN')}</div><span class="pill ${v.status}">${statusName(v.status)}</span>${featured}${review}<div class="actions">${v.source_type==='youtube'?`<a class="btn secondary" target="_blank" rel="noopener" href="${safe(v.source_url)}">Mở YouTube</a>`:''}</div>${controls}</div></article>`;
+ }).join('');
+ $('videoList').querySelectorAll('button[data-act]').forEach(b=>b.addEventListener('click',()=>adminAction(b.dataset.act,b.dataset.id,b)));
+}
+async function adminAction(action,id,btn){
+ const v=videos.find(x=>x.id===id);if(!v)return;
+ let note=null;
+ if(['reject','request'].includes(action)){note=prompt(action==='reject'?'Nhập lý do từ chối video:':'Nhập nội dung yêu cầu chỉnh sửa:');if(note===null)return;if(!note.trim()){alert('Vui lòng nhập nội dung ghi chú.');return;}}
+ if(action==='delete'&&!confirm(`Xóa video “${v.title}”? Thao tác này không thể hoàn tác.`))return;
+ if(['publish','unpublish'].includes(action)&&!confirm(action==='publish'?'Công bố video này cho người dân xem?':'Gỡ video này khỏi khu vực công khai?'))return;
+ btn.disabled=true;
+ try{
+  let patch={},reviewAction=null;
+  if(action==='publish'){patch={status:'published',published_at:new Date().toISOString(),reviewed_by:user.id,reviewed_at:new Date().toISOString(),review_note:null};reviewAction='approved';}
+  if(action==='unpublish'){patch={status:'draft',published_at:null,is_featured:false};reviewAction='unpublished';}
+  if(action==='reject'){patch={status:'rejected',reviewed_by:user.id,reviewed_at:new Date().toISOString(),review_note:note};reviewAction='rejected';}
+  if(action==='request'){patch={status:'changes_requested',reviewed_by:user.id,reviewed_at:new Date().toISOString(),review_note:note};reviewAction='request_changes';}
+  if(action==='feature'){patch={is_featured:!v.is_featured};}
+  if(action==='delete'){
+   if(v.storage_path){const {error:se}=await client.storage.from(BUCKET).remove([v.storage_path]);if(se)throw se;}
+   const {error}=await client.from('videos').delete().eq('id',id);if(error)throw error;
+  }else{
+   const {error}=await client.from('videos').update(patch).eq('id',id);if(error)throw error;
+   if(reviewAction){const {error:re}=await client.from('video_reviews').insert({video_id:id,reviewed_by:user.id,action:reviewAction,note});if(re)throw re;}
+  }
+  await loadVideos();
+ }catch(e){alert('Không thực hiện được thao tác: '+e.message);}
+ finally{btn.disabled=false;}
+}
+init();
+</script>
+</body>
+</html>
