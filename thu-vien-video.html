@@ -29,7 +29,7 @@ main{width:min(1200px,92%);margin:24px auto 40px}.intro,.filters,.player-card,.v
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (async()=>{
- const URL='https://qijfoxuumauvnpdgoxjl.supabase.co',KEY='sb_publishable_w5gO3Y-E6DC2tgZG5Jj6eQ_pjzNIIk',BUCKET='site-videos-private';
+ const URL='https://qijfoxuumauvnpdgoxjl.supabase.co',KEY='sb_publishable_w5gO3Y-E6DC2tgZG5Jj6eQ_pjzNIIkJ',BUCKET='site-videos-private';
  const db=window.supabase.createClient(URL,KEY),grid=document.getElementById('videoGrid'),search=document.getElementById('search'),category=document.getElementById('category');
  const youtubeId=value=>{try{const u=new URL(value);if(u.hostname.includes('youtu.be'))return u.pathname.split('/').filter(Boolean)[0]||'';if(u.searchParams.get('v'))return u.searchParams.get('v');const m=u.pathname.match(/\/(?:embed|shorts)\/([^/?]+)/);return m?m[1]:''}catch{return ''}};
  let videos=[],orgs=new Map(),signed=new Map();
