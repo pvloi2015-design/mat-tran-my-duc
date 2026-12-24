@@ -1930,9 +1930,10 @@
   }
   setInfo(v);
  }
- function showCover(v){
+ function showCover(v, exactListImageUrl=''){
   player.replaceChildren();
-  const cover=thumbnailFor(v);
+  // Ưu tiên đúng URL ảnh đang dùng ở thẻ video tương ứng trong danh sách bên phải.
+  const cover=exactListImageUrl||thumbnailFor(v);
   if(cover){
    const img=document.createElement('img');
    img.className='home-video-cover';
@@ -2037,12 +2038,12 @@
    ].filter(Boolean).join(' · ');
    copy.append(itemTitle,itemMeta);
    item.append(copy);
-   item.addEventListener('click',()=>showCover(v));
+   item.addEventListener('click',()=>showCover(v,item.querySelector('img')?.currentSrc||item.querySelector('img')?.src||''));
    list.append(item);
   });
 
   // Render the same row and same thumbnail resolver as the first item in the side list.
-  if(showFeatured)showCover(rows[0]);
+  if(showFeatured)showCover(rows[0],list.querySelector('.homepage-video-item img')?.currentSrc||list.querySelector('.homepage-video-item img')?.src||'');
   else{
    player.replaceChildren();
    if(title)title.textContent='Danh sách video hoạt động';
