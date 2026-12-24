@@ -1870,17 +1870,10 @@
   let org='Mặt trận xã Mỹ Đức';if(v.organization_id){const {data:o}=await db.from('organizations').select('name').eq('id',v.organization_id).maybeSingle();if(o?.name)org=o.name}
   title.textContent=v.title||'Video hoạt động';meta.textContent=[org,v.category||'',v.published_at?new Date(v.published_at).toLocaleDateString('vi-VN'):''].filter(Boolean).join(' · ');
   let signedUrl='';if(v.source_type==='upload'&&v.storage_path){const {data:s,error}=await db.storage.from(BUCKET).createSignedUrl(v.storage_path,3600);if(error)throw error;signedUrl=s?.signedUrl||''}
-  host.replaceChildren();if(v.thumbnail_url){
-   const img=document.createElement('img');
-   img.className='home-video-cover';
-   img.alt='Ảnh đại diện video';
-   // Làm mới URL ảnh để tránh trình duyệt giữ ảnh đại diện cũ trong bộ nhớ đệm.
-   const imageUrl=new URL(v.thumbnail_url,window.location.href);
-   imageUrl.searchParams.set('v',Date.now().toString());
-   img.src=imageUrl.toString();
-   img.onerror=()=>{img.remove();host.insertAdjacentText('afterbegin','Ảnh đại diện chưa tải được. ');};
-   host.append(img);
-  }else{host.textContent='NHẤN PHÁT ĐỂ XEM VIDEO'}
+  // Không tự dựng ảnh đại diện tại đây. Danh sách video bên dưới là nguồn
+  // dữ liệu duy nhất quyết định ảnh nổi bật, tránh hai truy vấn hiển thị lệch nhau.
+  const existingCover=host.querySelector('.home-video-cover');
+  if(!existingCover&&!v.thumbnail_url)host.textContent='NHẤN PHÁT ĐỂ XEM VIDEO';
   const play=document.createElement('button');play.className='home-video-play';play.type='button';play.textContent='▶';play.setAttribute('aria-label','Phát video');play.addEventListener('click',()=>{
    host.replaceChildren();if(v.source_type==='youtube'){const id=yt(v.source_url);if(!id){host.textContent='Đường dẫn YouTube không hợp lệ.';return}const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&rel=0';f.title=v.title||'Video hoạt động';f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';f.allowFullscreen=true;host.append(f)}
    else if(signedUrl){const el=document.createElement('video');el.src=signedUrl;el.controls=true;el.playsInline=true;el.autoplay=true;host.append(el);el.play().catch(()=>{})}
@@ -1904,6 +1897,28 @@
   if(error)throw error;
   const videos=data||[];
   if(!videos.length){host.textContent='Chưa có video được công bố.';return}
+
+  // Đồng bộ ảnh và thông tin khung nổi bật từ đúng video đầu tiên của danh sách.
+  // Như vậy ảnh lớn và ảnh thu nhỏ luôn lấy cùng một bản ghi thumbnail_url.
+  const featured=videos[0];
+  const featuredPlayer=document.getElementById('homepageVideoPlayer');
+  const featuredTitle=document.getElementById('homepageVideoTitle');
+  const featuredMeta=document.getElementById('homepageVideoMeta');
+  if(featuredTitle)featuredTitle.textContent=featured.title||'Video hoạt động';
+  const featuredOrg='Mặt trận xã Mỹ Đức';
+  const featuredDate=featured.published_at?new Date(featured.published_at).toLocaleDateString('vi-VN'):'';
+  if(featuredMeta)featuredMeta.textContent=[featuredOrg,featured.category||'',featuredDate].filter(Boolean).join(' · ');
+  if(featuredPlayer&&featured.thumbnail_url){
+   let cover=featuredPlayer.querySelector('.home-video-cover');
+   if(!cover){cover=document.createElement('img');cover.className='home-video-cover';cover.alt='Ảnh đại diện video';}
+   const coverUrl=new window.URL(featured.thumbnail_url,window.location.href);
+   coverUrl.searchParams.set('v',Date.now().toString());
+   cover.src=coverUrl.toString();
+   cover.onerror=()=>{cover.remove();};
+   const playButton=featuredPlayer.querySelector('.home-video-play');
+   featuredPlayer.replaceChildren(cover);
+   if(playButton)featuredPlayer.append(playButton);
+  }
   const ids=[...new Set(videos.map(v=>v.organization_id).filter(Boolean))],names=new Map();
   if(ids.length){const {data:orgs}=await db.from('organizations').select('id,name').in('id',ids);(orgs||[]).forEach(o=>names.set(o.id,o.name))}
   host.replaceChildren();
