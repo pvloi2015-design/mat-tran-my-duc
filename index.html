@@ -1865,12 +1865,22 @@
   if(featuredCard)featuredCard.hidden=!showFeatured;
   if(layout)layout.classList.toggle('homepage-video-list-only',!showFeatured);
   if(!showFeatured)return;
-  const {data,error}=await db.from('videos').select('id,title,description,category,organization_id,source_type,source_url,storage_path,thumbnail_url,published_at,is_featured,sort_order').eq('status','published').order('is_featured',{ascending:false}).order('sort_order',{ascending:true}).order('published_at',{ascending:false}).limit(1);
+  const {data,error}=await db.from('videos').select('id,title,description,category,organization_id,source_type,source_url,storage_path,thumbnail_url,thumbnail_path,published_at,is_featured,sort_order,updated_at').eq('status','published').order('is_featured',{ascending:false}).order('sort_order',{ascending:true}).order('published_at',{ascending:false}).limit(1);
   if(error)throw error;const v=data?.[0];if(!v){host.textContent='Chưa có video được công bố.';title.textContent='Chưa có video hoạt động';meta.textContent='Video sẽ xuất hiện sau khi Admin Mặt trận công bố.';return}
   let org='Mặt trận xã Mỹ Đức';if(v.organization_id){const {data:o}=await db.from('organizations').select('name').eq('id',v.organization_id).maybeSingle();if(o?.name)org=o.name}
   title.textContent=v.title||'Video hoạt động';meta.textContent=[org,v.category||'',v.published_at?new Date(v.published_at).toLocaleDateString('vi-VN'):''].filter(Boolean).join(' · ');
   let signedUrl='';if(v.source_type==='upload'&&v.storage_path){const {data:s,error}=await db.storage.from(BUCKET).createSignedUrl(v.storage_path,3600);if(error)throw error;signedUrl=s?.signedUrl||''}
-  host.replaceChildren();if(v.thumbnail_url){const img=document.createElement('img');img.className='home-video-cover';img.src=v.thumbnail_url;img.alt='Ảnh đại diện video';host.append(img)}else{host.textContent='NHẤN PHÁT ĐỂ XEM VIDEO'}
+  host.replaceChildren();if(v.thumbnail_url){
+   const img=document.createElement('img');
+   img.className='home-video-cover';
+   img.alt='Ảnh đại diện video';
+   // Làm mới URL ảnh để tránh trình duyệt giữ ảnh đại diện cũ trong bộ nhớ đệm.
+   const imageUrl=new URL(v.thumbnail_url,window.location.href);
+   imageUrl.searchParams.set('v',v.updated_at||Date.now().toString());
+   img.src=imageUrl.toString();
+   img.onerror=()=>{img.remove();host.insertAdjacentText('afterbegin','Ảnh đại diện chưa tải được. ');};
+   host.append(img);
+  }else{host.textContent='NHẤN PHÁT ĐỂ XEM VIDEO'}
   const play=document.createElement('button');play.className='home-video-play';play.type='button';play.textContent='▶';play.setAttribute('aria-label','Phát video');play.addEventListener('click',()=>{
    host.replaceChildren();if(v.source_type==='youtube'){const id=yt(v.source_url);if(!id){host.textContent='Đường dẫn YouTube không hợp lệ.';return}const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&rel=0';f.title=v.title||'Video hoạt động';f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';f.allowFullscreen=true;host.append(f)}
    else if(signedUrl){const el=document.createElement('video');el.src=signedUrl;el.controls=true;el.playsInline=true;el.autoplay=true;host.append(el);el.play().catch(()=>{})}
@@ -1900,7 +1910,14 @@
   videos.forEach(v=>{
    const b=document.createElement('button');b.type='button';b.className='homepage-video-item';
    const id=yt(v.source_url||''),thumb=v.thumbnail_url||((v.source_type==='youtube'&&id)?'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg':'');
-   if(thumb){const img=document.createElement('img');img.src=thumb;img.alt='';img.loading='lazy';img.onerror=()=>{const f=document.createElement('div');f.className='homepage-video-thumb-fallback';f.textContent='VIDEO';img.replaceWith(f)};b.append(img)}
+   if(thumb){
+    const img=document.createElement('img');
+    img.alt='';img.loading='lazy';
+    try{const imageUrl=new URL(thumb,window.location.href);imageUrl.searchParams.set('v',v.updated_at||Date.now().toString());img.src=imageUrl.toString();}
+    catch{img.src=thumb;}
+    img.onerror=()=>{const f=document.createElement('div');f.className='homepage-video-thumb-fallback';f.textContent='VIDEO';img.replaceWith(f)};
+    b.append(img);
+   }
    else{const f=document.createElement('div');f.className='homepage-video-thumb-fallback';f.textContent='VIDEO';b.append(f)}
    const copy=document.createElement('span'),title=document.createElement('strong'),meta=document.createElement('small');
    title.textContent=v.title||'Video hoạt động';
