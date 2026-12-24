@@ -1781,8 +1781,14 @@
           const a=document.createElement('a');
           a.className='document-ticker-item';
           a.href='./van-ban.html?id='+encodeURIComponent(doc.id);
-          a.title=doc.title || 'Văn bản đã công bố';
+          a.title='Kích đúp để mở văn bản: '+(doc.title || 'Văn bản đã công bố');
           a.textContent=(doc.document_number ? doc.document_number+' – ' : '')+(doc.title || 'Văn bản không có tiêu đề');
+          // Chỉ mở khi người dùng kích đúp vào tên văn bản.
+          a.addEventListener('click', event => event.preventDefault());
+          a.addEventListener('dblclick', event => {
+            event.preventDefault();
+            window.location.href = a.href;
+          });
           return a;
         };
         const first=data.map(makeItem);
