@@ -196,8 +196,12 @@ async function chooseVideoThumbnail(video){
  return new Promise(resolve=>{
   const input=document.createElement('input');
   input.type='file';input.accept='image/jpeg,image/png,image/webp';
+  input.style.cssText='position:fixed;left:-10000px;top:0;opacity:0';
+  document.body.appendChild(input);
   input.onchange=()=>{
-   const file=input.files?.[0];if(!file){resolve(null);return;}
+   const file=input.files?.[0];
+   input.remove();
+   if(!file){resolve(null);return;}
    if(file.size>5*1024*1024){alert('Ảnh vượt quá giới hạn 5 MB.');resolve(null);return;}
    if(!['image/jpeg','image/png','image/webp'].includes(file.type)){alert('Chỉ hỗ trợ JPG, PNG và WebP.');resolve(null);return;}
    const previewUrl=URL.createObjectURL(file);
@@ -227,6 +231,7 @@ async function chooseVideoThumbnail(video){
     }catch(e){upload.disabled=false;upload.textContent='Tải ảnh lên';alert('Không tải được ảnh: '+e.message);}
    };
   };
+  input.addEventListener('cancel',()=>{input.remove();resolve(null);},{once:true});
   input.click();
  });
 }
