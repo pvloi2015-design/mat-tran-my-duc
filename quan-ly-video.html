@@ -191,9 +191,49 @@ function renderVideos(){
  }).join('');
  $('videoList').querySelectorAll('button[data-act]').forEach(b=>b.addEventListener('click',()=>adminAction(b.dataset.act,b.dataset.id,b)));
 }
+
+async function chooseVideoThumbnail(video){
+ return new Promise(resolve=>{
+  const input=document.createElement('input');
+  input.type='file';input.accept='image/jpeg,image/png,image/webp';
+  input.onchange=()=>{
+   const file=input.files?.[0];if(!file){resolve(null);return;}
+   if(file.size>5*1024*1024){alert('Ảnh vượt quá giới hạn 5 MB.');resolve(null);return;}
+   if(!['image/jpeg','image/png','image/webp'].includes(file.type)){alert('Chỉ hỗ trợ JPG, PNG và WebP.');resolve(null);return;}
+   const previewUrl=URL.createObjectURL(file);
+   const overlay=document.createElement('div');
+   overlay.style.cssText='position:fixed;inset:0;background:#0009;z-index:99999;display:grid;place-items:center;padding:18px';
+   const card=document.createElement('div');
+   card.style.cssText='background:#fff;border-radius:12px;padding:18px;width:min(520px,100%);box-shadow:0 12px 40px #0004';
+   const heading=document.createElement('h3');heading.textContent='Xem trước ảnh đại diện';heading.style.cssText='margin:0 0 12px;color:#a90000';
+   const img=document.createElement('img');img.src=previewUrl;img.alt='Ảnh xem trước';img.style.cssText='display:block;width:100%;max-height:280px;object-fit:contain;background:#f2f4f7;border-radius:8px';
+   const info=document.createElement('p');info.textContent=file.name+' · '+(file.size/1024/1024).toFixed(2)+' MB';info.style.cssText='font-size:13px;color:#667085';
+   const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-top:14px';
+   const upload=document.createElement('button');upload.className='primary';upload.textContent='Tải ảnh lên';
+   const cancel=document.createElement('button');cancel.className='secondary';cancel.textContent='Hủy';
+   actions.append(upload,cancel);
+   card.append(heading,img,info,actions);overlay.append(card);document.body.append(overlay);
+   const finish=value=>{URL.revokeObjectURL(previewUrl);overlay.remove();resolve(value);};
+   cancel.onclick=()=>finish(null);
+   upload.onclick=async()=>{
+    upload.disabled=true;upload.textContent='Đang tải lên...';
+    try{
+     const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
+     const path=`thumbnails/${video.id}/${crypto.randomUUID()}.${ext}`;
+     const {error:upError}=await client.storage.from('video-thumbnails').upload(path,file,{contentType:file.type,upsert:false});
+     if(upError)throw upError;
+     const {data}=client.storage.from('video-thumbnails').getPublicUrl(path);
+     finish({thumbnail_url:data.publicUrl,thumbnail_path:path});
+    }catch(e){upload.disabled=false;upload.textContent='Tải ảnh lên';alert('Không tải được ảnh: '+e.message);}
+   };
+  };
+  input.click();
+ });
+}
+
 async function adminAction(action,id,btn){
  const v=videos.find(x=>x.id===id);if(!v)return;
- let note=null;
+ let note=null, oldThumbnailPath=null;
  if(['reject','request'].includes(action)){note=prompt(action==='reject'?'Nhập lý do từ chối video:':'Nhập nội dung yêu cầu chỉnh sửa:');if(note===null)return;if(!note.trim()){alert('Vui lòng nhập nội dung ghi chú.');return;}}
  if(action==='delete'&&!confirm(`Xóa video “${v.title}”? Thao tác này không thể hoàn tác.`))return;
  if(['publish','unpublish'].includes(action)&&!confirm(action==='publish'?'Công bố video này cho người dân xem?':'Gỡ video này khỏi khu vực công khai?'))return;
@@ -217,9 +257,15 @@ async function adminAction(action,id,btn){
    const title=prompt('Tiêu đề video:',v.title);if(title===null){btn.disabled=false;return;}
    const category=prompt('Danh mục video:',v.category||'');if(category===null){btn.disabled=false;return;}
    const description=prompt('Mô tả video:',v.description||'');if(description===null){btn.disabled=false;return;}
-   const thumbnail=prompt('Đường dẫn ảnh đại diện (để trống nếu không dùng):',v.thumbnail_url||'');if(thumbnail===null){btn.disabled=false;return;}
    if(!title.trim()||!category.trim()){btn.disabled=false;alert('Tiêu đề và danh mục không được để trống.');return;}
-   patch={title:title.trim(),category:category.trim(),description:description.trim(),thumbnail_url:thumbnail.trim()||null};
+   patch={title:title.trim(),category:category.trim(),description:description.trim()};
+   const changeImage=confirm('Bạn có muốn tải ảnh đại diện mới từ máy tính không?\nChọn OK để chọn ảnh; Cancel để giữ ảnh hiện tại.');
+   if(changeImage){
+    const imageData=await chooseVideoThumbnail(v);
+    if(imageData){oldThumbnailPath=v.thumbnail_path||null;patch.thumbnail_url=imageData.thumbnail_url;patch.thumbnail_path=imageData.thumbnail_path;}
+   }else if(v.thumbnail_path && confirm('Bạn có muốn xóa ảnh đại diện hiện tại không?')){
+    oldThumbnailPath=v.thumbnail_path;patch.thumbnail_url=null;patch.thumbnail_path=null;
+   }
   }
   if(action==='sort'){
    const input=$('videoList').querySelector(`[data-sort-id="${id}"]`);
@@ -237,6 +283,10 @@ async function adminAction(action,id,btn){
     if(!updated)throw new Error('Không nhận được dữ liệu xác nhận sau khi lưu thứ tự.');
    }else{
     const {error}=await client.from('videos').update(patch).eq('id',id);if(error)throw error;
+    if(action==='edit'&&oldThumbnailPath){
+     const {error:removeError}=await client.storage.from('video-thumbnails').remove([oldThumbnailPath]);
+     if(removeError)console.warn('Không xóa được ảnh cũ:',removeError.message);
+    }
    }
    if(reviewAction){const {error:re}=await client.from('video_reviews').insert({video_id:id,reviewed_by:user.id,action:reviewAction,note});if(re)throw re;}
   }
