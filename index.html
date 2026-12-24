@@ -1619,7 +1619,8 @@
       text-decoration:none;
     }
     .document-sidebox .document-ticker {
-      height:34px;
+      height:154px;
+      max-height:154px;
       overflow:hidden;
       position:relative;
       border-top:1px solid var(--line);
@@ -1649,8 +1650,8 @@
       overflow:hidden;
       color:var(--ink)!important;
       font-size:11px!important;
-      font-weight:600!important;
-      line-height:17px;
+      font-weight:400!important;
+      line-height:20px;
       text-overflow:ellipsis;
       white-space:nowrap;
       text-decoration:none;
@@ -1780,11 +1781,30 @@
         const first=data.map(makeItem);
         const second=data.map(makeItem);
         host.replaceChildren(...first,...second);
+        // Show about five document titles at once in the scrolling viewport.
+        const viewport = host.parentElement;
+        viewport.style.setProperty('height','154px','important');
+        viewport.style.setProperty('max-height','154px','important');
+        viewport.style.setProperty('overflow','hidden','important');
+        viewport.style.setProperty('position','relative','important');
+        host.style.setProperty('display','flex','important');
+        host.style.setProperty('flex-direction','column','important');
+        host.style.setProperty('flex','0 0 auto','important');
+        host.style.setProperty('will-change','transform','important');
+        for (const item of host.children) {
+          item.style.setProperty('height','30px','important');
+          item.style.setProperty('min-height','30px','important');
+          item.style.setProperty('flex','0 0 30px','important');
+          item.style.setProperty('box-sizing','border-box','important');
+        }
         if (data.length >= 1) {
           host.classList.remove('is-moving');
+          host.style.setProperty('animation','none','important');
+          host.style.transform='translateY(0)';
           void host.offsetHeight;
+          host.style.removeProperty('animation');
           host.classList.add('is-moving');
-          host.style.animationDuration = Math.max(6, Math.min(20, data.length * 3.5)) + 's';
+          host.style.setProperty('animation-duration',Math.max(6,Math.min(20,data.length*3.5))+'s','important');
         }
       } catch (error) {
         console.error('Không tải được danh sách văn bản trang chủ:',error);
