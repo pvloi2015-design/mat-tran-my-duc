@@ -1854,7 +1854,7 @@
 
 (async function loadCompactFeaturedVideo(){
  const host=document.getElementById('homepageVideoPlayer');if(!host||!window.supabase)return;
- const db=window.supabase.createClient('https://qijfoxuumauvnpdgoxjl.supabase.co','sb_publishable_w5gO3Y-E6DC2tgZG5Jj6eQ_pjzNIIkJ');
+ const db=window.supabase.createClient('https://qijfoxuumauvnpdgoxjl.supabase.co','sb_publishable_w5gO3Y-E6DC2tgZG5Jj6eQ_pjzNIIkJ',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
  const BUCKET='site-videos-private',title=document.getElementById('homepageVideoTitle'),meta=document.getElementById('homepageVideoMeta');
  const yt=value=>{try{const u=new URL(value);if(u.hostname.includes('youtu.be'))return u.pathname.split('/').filter(Boolean)[0]||'';if(u.searchParams.get('v'))return u.searchParams.get('v');const m=u.pathname.match(/\/(?:embed|shorts)\/([^/?]+)/);return m?m[1]:''}catch{return ''}};
  try{
@@ -1865,7 +1865,7 @@
   if(featuredCard)featuredCard.hidden=!showFeatured;
   if(layout)layout.classList.toggle('homepage-video-list-only',!showFeatured);
   if(!showFeatured)return;
-  const {data,error}=await db.from('videos').select('id,title,description,category,organization_id,source_type,source_url,storage_path,thumbnail_url,thumbnail_path,published_at,is_featured,sort_order,updated_at').eq('status','published').order('is_featured',{ascending:false}).order('sort_order',{ascending:true}).order('published_at',{ascending:false}).limit(1);
+  const {data,error}=await db.from('videos').select('id,title,description,category,organization_id,source_type,source_url,storage_path,thumbnail_url,thumbnail_path,published_at,is_featured,sort_order').eq('status','published').order('is_featured',{ascending:false}).order('sort_order',{ascending:true}).order('published_at',{ascending:false}).limit(1);
   if(error)throw error;const v=data?.[0];if(!v){host.textContent='Chưa có video được công bố.';title.textContent='Chưa có video hoạt động';meta.textContent='Video sẽ xuất hiện sau khi Admin Mặt trận công bố.';return}
   let org='Mặt trận xã Mỹ Đức';if(v.organization_id){const {data:o}=await db.from('organizations').select('name').eq('id',v.organization_id).maybeSingle();if(o?.name)org=o.name}
   title.textContent=v.title||'Video hoạt động';meta.textContent=[org,v.category||'',v.published_at?new Date(v.published_at).toLocaleDateString('vi-VN'):''].filter(Boolean).join(' · ');
@@ -1876,7 +1876,7 @@
    img.alt='Ảnh đại diện video';
    // Làm mới URL ảnh để tránh trình duyệt giữ ảnh đại diện cũ trong bộ nhớ đệm.
    const imageUrl=new URL(v.thumbnail_url,window.location.href);
-   imageUrl.searchParams.set('v',v.updated_at||Date.now().toString());
+   imageUrl.searchParams.set('v',Date.now().toString());
    img.src=imageUrl.toString();
    img.onerror=()=>{img.remove();host.insertAdjacentText('afterbegin','Ảnh đại diện chưa tải được. ');};
    host.append(img);
@@ -1895,7 +1895,7 @@
 (async function loadHomepageVideoList(){
  const host=document.getElementById('homepageVideoList');
  if(!host||!window.supabase)return;
- const db=window.supabase.createClient('https://qijfoxuumauvnpdgoxjl.supabase.co','sb_publishable_w5gO3Y-E6DC2tgZG5Jj6eQ_pjzNIIkJ');
+ const db=window.supabase.createClient('https://qijfoxuumauvnpdgoxjl.supabase.co','sb_publishable_w5gO3Y-E6DC2tgZG5Jj6eQ_pjzNIIkJ',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
  const yt=value=>{try{const u=new window.URL(value);if(u.hostname.includes('youtu.be'))return u.pathname.split('/').filter(Boolean)[0]||'';if(u.searchParams.get('v'))return u.searchParams.get('v');const m=u.pathname.match(/\/(?:embed|shorts)\/([^/?]+)/);return m?m[1]:''}catch{return ''}};
  try{
   const {data:settings}=await db.from('homepage_video_settings').select('display_limit,show_featured').eq('id',true).maybeSingle();
@@ -1913,7 +1913,7 @@
    if(thumb){
     const img=document.createElement('img');
     img.alt='';img.loading='lazy';
-    try{const imageUrl=new URL(thumb,window.location.href);imageUrl.searchParams.set('v',v.updated_at||Date.now().toString());img.src=imageUrl.toString();}
+    try{const imageUrl=new URL(thumb,window.location.href);imageUrl.searchParams.set('v',Date.now().toString());img.src=imageUrl.toString();}
     catch{img.src=thumb;}
     img.onerror=()=>{const f=document.createElement('div');f.className='homepage-video-thumb-fallback';f.textContent='VIDEO';img.replaceWith(f)};
     b.append(img);
