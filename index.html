@@ -979,7 +979,29 @@
     }
 
   </style>
-</head>
+
+<style id="home-video-styles">
+.home-video-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(260px,.85fr);gap:16px;align-items:start}
+.home-video-main{padding:14px}
+.home-video-player{position:relative;overflow:hidden;aspect-ratio:16/9;background:#15191f;border-radius:7px;display:grid;place-items:center}
+.home-video-player iframe,.home-video-player video{width:100%;height:100%;border:0;display:block;background:#111}
+.home-video-placeholder{padding:20px;color:#fff;text-align:center;font-size:13px}
+.home-video-cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.82}
+.home-video-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border:0;border-radius:50%;background:#a60000;color:#fff;font-size:27px;cursor:pointer;box-shadow:0 3px 16px #0007}
+.home-video-info h3{margin:12px 0 5px;color:var(--red);font-size:17px}
+.home-video-info p{margin:4px 0;color:var(--muted);font-size:12px;white-space:pre-wrap}
+.home-video-list{padding:14px}
+.home-video-list>h3{margin:0 0 10px;color:var(--red);font-size:14px}
+.home-video-item{width:100%;display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;align-items:center;padding:8px 0;border:0;border-top:1px solid var(--line);background:transparent;text-align:left;cursor:pointer}
+.home-video-item:first-child{border-top:0}
+.home-video-thumb{width:104px;aspect-ratio:16/9;object-fit:cover;border-radius:5px;background:#e9edf2}
+.home-video-thumb-empty{display:grid;place-items:center;color:#8b929c;font-size:11px}
+.home-video-item strong{display:block;color:var(--ink);font-size:12px;line-height:1.4}
+.home-video-item small{display:block;margin-top:4px;color:var(--muted);font-size:10px}
+.home-video-item:hover strong{color:var(--red)}
+@media(max-width:760px){.home-video-layout{grid-template-columns:1fr}.home-video-list{order:2}}
+</style>
+\n</head>
 <body>
   <div class="topline">ĐẢNG CỘNG SẢN VIỆT NAM - ĐOÀN KẾT, DÂN CHỦ, ĐỔI MỚI</div>
 
@@ -1012,7 +1034,7 @@
       <a href="#trang-chu">TRANG CHỦ</a>
       <a href="#mat-tran">HOẠT ĐỘNG MẶT TRẬN</a>
       <a href="#to-chuc">CÁC TỔ CHỨC</a>
-      <a href="./van-ban.html">VĂN BẢN</a>
+      <a href="#van-ban">VĂN BẢN</a>
       <a href="#su-kien">SỰ KIỆN</a>
       <a href="#lien-he">LIÊN HỆ</a>
     </div>
@@ -1033,15 +1055,7 @@
         <article class="card"><p>Đang tải tin bài...</p></article>
       </div>
       <div class="portal-sidebar">
-        <div class="portal-sidebox document-sidebox">
-          <h3>▤ VĂN BẢN MẶT TRẬN</h3>
-          <a class="document-search-link" href="./van-ban.html">Tra cứu văn bản ›</a>
-          <div class="document-ticker" aria-label="Văn bản mới công bố">
-            <div class="document-ticker-track" id="homepageDocumentTicker">
-              <span class="document-ticker-empty">Đang tải văn bản mới công bố...</span>
-            </div>
-          </div>
-        </div>
+        <div class="portal-sidebox"><h3>▤ VĂN BẢN MẶT TRẬN</h3><p>Tra cứu nghị quyết, chương trình phối hợp, kế hoạch và các văn bản chỉ đạo, hướng dẫn.</p><a href="#van-ban">Xem văn bản ›</a></div>
         <div class="portal-sidebox"><h3>▣ VIDEO HOẠT ĐỘNG</h3><p>Video tuyên truyền, hoạt động nổi bật và các phong trào tại địa phương.</p><a href="#thu-vien">Xem thư viện ›</a></div>
       </div>
     </section>
@@ -1171,7 +1185,7 @@
     <section class="section" id="van-ban">
       <div class="section-heading">
         <h2>VĂN BẢN - TÀI LIỆU</h2>
-        <a class="more" href="./van-ban.html">Tra cứu tất cả văn bản ›</a>
+        <a class="more" href="#van-ban">Xem tất cả ›</a>
       </div>
       <div class="document-list card wide-card" id="publishedDocumentsList" aria-live="polite">
         <p class="document-state">Đang tải văn bản, tài liệu đã được đăng tải...</p>
@@ -1190,21 +1204,26 @@
 
     <section class="section" id="thu-vien">
       <div class="section-heading">
-        <h2>THƯ VIỆN HÌNH ẢNH - VIDEO</h2>
+        <h2>VIDEO HOẠT ĐỘNG</h2>
+        <a class="more" href="./thu-vien-video.html">Xem toàn bộ thư viện ›</a>
       </div>
-      <div class="cards">
-        <article class="card media-card">
-          <h3>Hoạt động Mặt trận</h3>
-          <p>Hình ảnh hội nghị, phong trào và hoạt động tại địa phương.</p>
-        </article>
-        <article class="card media-card">
-          <h3>Hoạt động an sinh xã hội</h3>
-          <p>Hình ảnh chăm lo, hỗ trợ gia đình và hoàn cảnh khó khăn.</p>
-        </article>
-        <article class="card media-card">
-          <h3>Hoạt động các tổ chức</h3>
-          <p>Hình ảnh phong trào và hoạt động của các tổ chức thành viên.</p>
-        </article>
+      <div class="home-video-layout">
+        <div class="home-video-main card" id="homeFeaturedVideo">
+          <div class="home-video-player" id="homeVideoPlayer">
+            <div class="home-video-placeholder">ĐANG TẢI VIDEO HOẠT ĐỘNG...</div>
+          </div>
+          <div class="home-video-info">
+            <h3 id="homeVideoTitle">Video hoạt động Mặt trận xã Mỹ Đức</h3>
+            <p id="homeVideoMeta">Video đã được Admin Mặt trận công bố sẽ hiển thị tại đây.</p>
+            <p id="homeVideoDescription"></p>
+          </div>
+        </div>
+        <div class="home-video-list card">
+          <h3>VIDEO ĐÃ CÔNG BỐ</h3>
+          <div id="homeVideoItems" aria-live="polite">
+            <p class="document-state">Đang tải danh sách video...</p>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1241,7 +1260,7 @@
           <div class="footer-links">
             <a href="#mat-tran">Hoạt động Mặt trận</a>
             <a href="#to-chuc">Các tổ chức</a>
-            <a href="./van-ban.html">Văn bản</a>
+            <a href="#van-ban">Văn bản</a>
             <a href="#su-kien">Sự kiện</a>
             <a href="#thu-vien">Thư viện</a>
           </div>
@@ -1607,74 +1626,6 @@
       }
     }
 
-
-
-    /* Danh sách văn bản công bố chạy cuộn dọc trong khung bên phải */
-    .document-sidebox .document-search-link {
-      display:inline-block;
-      padding:2px 0 8px;
-      color:var(--red);
-      font-weight:700;
-      font-size:12px;
-      text-decoration:none;
-    }
-    .document-sidebox .document-ticker {
-      height:154px;
-      max-height:154px;
-      overflow:hidden;
-      position:relative;
-      border-top:1px solid var(--line);
-      padding-top:2px;
-    }
-    .document-ticker-track {
-      display:flex;
-      flex-direction:column;
-      flex:0 0 auto;
-      will-change:transform;
-      transform:translateY(0);
-    }
-    .document-ticker-track.is-moving {
-      animation:documentTickerUp 10s linear infinite !important;
-      animation-play-state:running !important;
-    }
-    .document-ticker:hover .document-ticker-track.is-moving,
-    .document-ticker:focus-within .document-ticker-track.is-moving {
-      animation-play-state:paused !important;
-    }
-    .document-ticker-item {
-      display:block;
-      flex:0 0 30px;
-      height:30px;
-      min-height:30px;
-      padding:5px 2px;
-      overflow:hidden;
-      color:var(--ink)!important;
-      font-size:11px!important;
-      font-weight:400!important;
-      line-height:20px;
-      text-overflow:ellipsis;
-      white-space:nowrap;
-      text-decoration:none;
-      border-bottom:1px dashed var(--line);
-    }
-    .document-ticker-item:before {
-      content:"›";
-      color:var(--red);
-      font-weight:800;
-      margin-right:6px;
-    }
-    .document-ticker-empty {
-      display:block;
-      padding:8px 2px;
-      color:var(--muted);
-      font-size:11px;
-      line-height:1.5;
-    }
-    @keyframes documentTickerUp {
-      from { transform:translateY(0); }
-      to { transform:translateY(-50%); }
-    }
-
     /* Danh sách văn bản công khai lấy từ tệp đính kèm của bài viết đã xuất bản */
     .document-list { display:grid; gap:0; padding:0; overflow:hidden; }
     .document-row { display:grid; grid-template-columns:42px minmax(0,1fr) auto; align-items:center; gap:12px; padding:13px 16px; border-bottom:1px solid var(--line); }
@@ -1687,13 +1638,6 @@
     .document-open:hover { filter:brightness(.92); }
     .document-state { padding:16px; margin:0; color:var(--muted); font-size:12px; }
     @media(max-width:600px) { .document-row { grid-template-columns:34px minmax(0,1fr); gap:9px; padding:11px; } .document-icon { width:32px; height:36px; } .document-open { grid-column:2; justify-self:start; } }
-
-    /* Hiển thị tên văn bản chạy bằng chữ thường, không đổi số/ký hiệu văn bản */
-    .document-ticker a,
-    .document-ticker .document-title {
-      text-transform: lowercase !important;
-      font-weight: 400 !important;
-    }
 </style>
 
 
@@ -1754,80 +1698,111 @@
     })();
   </script>
 
-
-  <script>
-    /* Tải danh sách văn bản từ thư viện văn bản độc lập và chạy cuộn dọc */
-    (async function loadHomepageDocumentTicker(){
-      const host = document.getElementById('homepageDocumentTicker');
-      if (!host || !window.supabase) return;
-      const SUPABASE_URL = 'https://qijfoxuumauvnpdgoxjl.supabase.co';
-      const SUPABASE_ANON_KEY = 'sb_publishable_w5gO3Y-E6DC2tgZG5Jj6eQ_pjzNIIkJ';
-      const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-      try {
-        const {data, error} = await db.from('documents')
-          .select('id,title,document_number,document_date,published_at')
-          .eq('status','published')
-          .order('published_at',{ascending:false})
-          .limit(8);
-        if (error) throw error;
-        if (!data || !data.length) {
-          host.replaceChildren(Object.assign(document.createElement('span'), {
-            className:'document-ticker-empty',
-            textContent:'Chưa có văn bản được công bố.'
-          }));
-          return;
-        }
-        const makeItem = doc => {
-          const a=document.createElement('a');
-          a.className='document-ticker-item';
-          a.href='./van-ban.html?id='+encodeURIComponent(doc.id);
-          a.title='Kích đúp để mở văn bản: '+(doc.title || 'Văn bản đã công bố');
-          a.textContent=(doc.document_number ? doc.document_number+' – ' : '')+(doc.title || 'Văn bản không có tiêu đề');
-          // Chỉ mở khi người dùng kích đúp vào tên văn bản.
-          a.addEventListener('click', event => event.preventDefault());
-          a.addEventListener('dblclick', event => {
-            event.preventDefault();
-            window.location.href = a.href;
-          });
-          return a;
-        };
-        const first=data.map(makeItem);
-        const second=data.map(makeItem);
-        host.replaceChildren(...first,...second);
-        // Show about five document titles at once in the scrolling viewport.
-        const viewport = host.parentElement;
-        viewport.style.setProperty('height','154px','important');
-        viewport.style.setProperty('max-height','154px','important');
-        viewport.style.setProperty('overflow','hidden','important');
-        viewport.style.setProperty('position','relative','important');
-        host.style.setProperty('display','flex','important');
-        host.style.setProperty('flex-direction','column','important');
-        host.style.setProperty('flex','0 0 auto','important');
-        host.style.setProperty('will-change','transform','important');
-        for (const item of host.children) {
-          item.style.setProperty('height','30px','important');
-          item.style.setProperty('min-height','30px','important');
-          item.style.setProperty('flex','0 0 30px','important');
-          item.style.setProperty('box-sizing','border-box','important');
-        }
-        if (data.length >= 1) {
-          host.classList.remove('is-moving');
-          host.style.setProperty('animation','none','important');
-          host.style.transform='translateY(0)';
-          void host.offsetHeight;
-          host.style.removeProperty('animation');
-          host.classList.add('is-moving');
-          host.style.setProperty('animation-duration',Math.max(6,Math.min(20,data.length*3.5))+'s','important');
-        }
-      } catch (error) {
-        console.error('Không tải được danh sách văn bản trang chủ:',error);
-        host.replaceChildren(Object.assign(document.createElement('span'), {
-          className:'document-ticker-empty',
-          textContent:'Chưa tải được danh sách văn bản. Vui lòng chọn Tra cứu văn bản.'
-        }));
+<script>
+(async function loadPublishedHomeVideos(){
+  const player = document.getElementById('homeVideoPlayer');
+  const list = document.getElementById('homeVideoItems');
+  if (!player || !list || !window.supabase) return;
+  const SUPABASE_URL = 'https://qijfoxuumauvnpdgoxjl.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_w5gO3Y-E6DC2tgZG5Jj6eQ_pjzNIIkJ';
+  const BUCKET = 'site-videos-private';
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const byId = id => document.getElementById(id);
+  const safe = value => String(value || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const youtubeId = value => {
+    try {
+      const u = new URL(value);
+      if (u.hostname.includes('youtu.be')) return u.pathname.split('/').filter(Boolean)[0] || '';
+      if (u.searchParams.get('v')) return u.searchParams.get('v');
+      const m = u.pathname.match(/\/(?:embed|shorts)\/([^/?]+)/);
+      return m ? m[1] : '';
+    } catch { return ''; }
+  };
+  const orgName = async ids => {
+    if (!ids.length) return new Map();
+    const {data} = await db.from('organizations').select('id,name').in('id', ids);
+    return new Map((data || []).map(o => [o.id,o.name]));
+  };
+  let videos = [];
+  try {
+    const {data,error} = await db.from('videos')
+      .select('id,title,description,category,organization_id,source_type,source_url,storage_path,thumbnail_url,status,published_at,is_featured,sort_order')
+      .eq('status','published')
+      .order('is_featured',{ascending:false})
+      .order('sort_order',{ascending:true})
+      .order('published_at',{ascending:false})
+      .limit(8);
+    if (error) throw error;
+    videos = data || [];
+    if (!videos.length) {
+      player.innerHTML = '<div class="home-video-placeholder">Chưa có video hoạt động được công bố.</div>';
+      list.innerHTML = '<p class="document-state">Video đã được Admin Mặt trận công bố sẽ xuất hiện tại đây.</p>';
+      byId('homeVideoTitle').textContent = 'Chưa có video được công bố';
+      byId('homeVideoMeta').textContent = 'Mời quay lại sau.';
+      return;
+    }
+    const orgs = await orgName([...new Set(videos.map(v=>v.organization_id).filter(Boolean))]);
+    const signed = new Map();
+    await Promise.all(videos.filter(v=>v.source_type==='upload' && v.storage_path).map(async v=>{
+      const {data} = await db.storage.from(BUCKET).createSignedUrl(v.storage_path,3600);
+      if (data?.signedUrl) signed.set(v.id,data.signedUrl);
+    }));
+    function playVideo(v){
+      player.replaceChildren();
+      if (v.source_type === 'youtube') {
+        const id = youtubeId(v.source_url);
+        if (!id) { player.innerHTML = '<div class="home-video-placeholder">Đường dẫn YouTube không hợp lệ.</div>'; return; }
+        const iframe = document.createElement('iframe');
+        iframe.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?autoplay=1&rel=0';
+        iframe.title = v.title || 'Video hoạt động';
+        iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+        iframe.allowFullscreen = true;
+        player.append(iframe);
+      } else {
+        const url = signed.get(v.id);
+        if (!url) { player.innerHTML = '<div class="home-video-placeholder">Chưa tạo được liên kết phát video. Vui lòng tải lại trang.</div>'; return; }
+        const video = document.createElement('video');
+        video.src = url; video.controls = true; video.playsInline = true; video.autoplay = true;
+        player.append(video);
+        video.play().catch(()=>{});
       }
-    })();
-  </script>
-
-</body>
+      byId('homeVideoTitle').textContent = v.title || 'Video hoạt động';
+      byId('homeVideoMeta').textContent = [orgs.get(v.organization_id)||'Mặt trận xã Mỹ Đức',v.category||'',v.published_at ? new Date(v.published_at).toLocaleDateString('vi-VN') : ''].filter(Boolean).join(' · ');
+      byId('homeVideoDescription').textContent = v.description || '';
+    }
+    function showCover(v){
+      player.replaceChildren();
+      const cover = v.thumbnail_url ? document.createElement('img') : null;
+      if (cover) { cover.className='home-video-cover'; cover.src=v.thumbnail_url; cover.alt='Ảnh đại diện video'; player.append(cover); }
+      else {
+        const fallback = document.createElement('div'); fallback.className='home-video-placeholder'; fallback.textContent='NHẤN PHÁT ĐỂ XEM VIDEO'; player.append(fallback);
+      }
+      const button=document.createElement('button'); button.className='home-video-play'; button.type='button'; button.setAttribute('aria-label','Phát video'); button.textContent='▶';
+      button.addEventListener('click',()=>playVideo(v));
+      player.append(button);
+      byId('homeVideoTitle').textContent=v.title || 'Video hoạt động';
+      byId('homeVideoMeta').textContent=[orgs.get(v.organization_id)||'Mặt trận xã Mỹ Đức',v.category||'',v.published_at ? new Date(v.published_at).toLocaleDateString('vi-VN') : ''].filter(Boolean).join(' · ');
+      byId('homeVideoDescription').textContent=v.description || '';
+    }
+    list.replaceChildren();
+    videos.forEach((v,index)=>{
+      const button=document.createElement('button'); button.type='button'; button.className='home-video-item';
+      const thumb=document.createElement('img'); thumb.className='home-video-thumb'; thumb.alt=''; thumb.loading='lazy';
+      if (v.thumbnail_url) thumb.src=v.thumbnail_url;
+      else if (v.source_type==='youtube' && youtubeId(v.source_url)) thumb.src='https://i.ytimg.com/vi/'+youtubeId(v.source_url)+'/hqdefault.jpg';
+      else { thumb.removeAttribute('src'); thumb.classList.add('home-video-thumb-empty'); thumb.alt='Video'; }
+      const copy=document.createElement('span');
+      const title=document.createElement('strong'); title.textContent=v.title || 'Video hoạt động';
+      const meta=document.createElement('small'); meta.textContent=[orgs.get(v.organization_id)||'Mặt trận xã Mỹ Đức',v.category||''].filter(Boolean).join(' · ');
+      copy.append(title,meta); button.append(thumb,copy); button.addEventListener('click',()=>showCover(v)); list.append(button);
+      if(index===0) showCover(v);
+    });
+  } catch(error) {
+    console.error('Lỗi tải video trang chủ:',error);
+    player.innerHTML='<div class="home-video-placeholder">Chưa tải được video hoạt động.</div>';
+    list.innerHTML='<p class="document-state">Không tải được danh sách video. Vui lòng thử tải lại trang.</p>';
+  }
+})();
+</script>
+\n</body>
 </html>
