@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Văn bản | Mặt trận xã Mỹ Đức</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f9;color:#263445;font-family:Arial,sans-serif}
+header{background:#a90000;color:#fff;padding:22px max(4%,calc((100% - 1120px)/2))}
+header h1{margin:0 0 7px;font-size:24px}header p{margin:0;font-size:14px;opacity:.92}
+main{width:min(1120px,94%);margin:24px auto}.panel{background:#fff;border-radius:12px;padding:22px;margin-bottom:18px;box-shadow:0 2px 10px #0000000a}
+h2{color:#a90000;font-size:20px;margin:0 0 8px}.muted{color:#697586;line-height:1.6;font-size:14px}
+.tools{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin:18px 0}
+input,select{width:100%;padding:11px;border:1px solid #cfd5df;border-radius:7px;font:inherit;background:#fff}
+.item{border:1px solid #e5e9ef;border-radius:9px;padding:16px;margin:12px 0}
+.item h3{margin:0 0 8px;color:#263445;font-size:17px}.meta{font-size:13px;color:#697586;line-height:1.7}
+.summary{margin:10px 0;line-height:1.6;white-space:pre-wrap}
+.files{margin-top:12px;padding-top:10px;border-top:1px solid #edf0f4}.file{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px dashed #e5e9ef;font-size:14px}
+a{color:#a00000;font-weight:bold}.file a{white-space:nowrap}
+.status{padding:16px;color:#697586;text-align:center}.back{display:inline-block;margin:8px 0 20px;color:#a00000;text-decoration:none;font-weight:bold}
+@media(max-width:700px){.tools{grid-template-columns:1fr}.file{align-items:flex-start;flex-direction:column}header h1{font-size:20px}.panel{padding:16px}}
+</style>
+</head>
+<body>
+<header><h1>VĂN BẢN MẶT TRẬN XÃ MỸ ĐỨC</h1><p>Tra cứu, xem và tải văn bản đã được công bố</p></header>
+<main>
+<section class="panel">
+<h2>Tra cứu văn bản</h2>
+<p class="muted">Danh mục văn bản công khai của Ủy ban Mặt trận Tổ quốc Việt Nam xã Mỹ Đức và các tổ chức thành viên.</p>
+<div class="tools">
+<input id="q" type="search" placeholder="Tìm số, ký hiệu, tên hoặc cơ quan ban hành...">
+<select id="category"><option value="">Tất cả lĩnh vực</option></select>
+<select id="sort"><option value="new">Mới nhất trước</option><option value="old">Cũ nhất trước</option></select>
+</div>
+<div id="list" class="status">Đang tải danh sách văn bản...</div>
+</section>
+<a class="back" href="./index.html">← Trở về trang chủ</a>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL='https://qijfoxuumauvnpdgoxjl.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_w5gO3Y-E6DC2tgZG5Jj6eQ_pjzNIIkJ';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+let documents=[], attachmentsByDoc={};
+const $=id=>document.getElementById(id);
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function fmtDate(v){if(!v)return '—';const d=new Date(v+'T00:00:00');return isNaN(d)?esc(v):d.toLocaleDateString('vi-VN');}
+async function load(){
+ $('list').textContent='Đang tải danh sách văn bản...';
+ const {data,error}=await db.from('documents').select('id,title,document_number,document_date,description,category,issuing_authority,organization_id,published_at').eq('status','published').order('published_at',{ascending:false});
+ if(error){$('list').textContent='Không tải được danh sách văn bản. Vui lòng thử tải lại trang.';console.error(error);return;}
+ documents=data||[];
+ attachmentsByDoc={};
+ if(documents.length){
+  const ids=documents.map(x=>x.id);
+  const {data:files,error:fileError}=await db.from('document_attachments').select('id,document_id,file_name,file_path,mime_type').in('document_id',ids);
+  if(fileError){console.error(fileError);}
+  else for(const f of (files||[])){(attachmentsByDoc[f.document_id] ||= []).push(f);}
+ }
+ const cats=[...new Set(documents.map(x=>x.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi'));
+ $('category').innerHTML='<option value="">Tất cả lĩnh vực</option>'+cats.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
+ render();
+}
+function render(){
+ const q=$('q').value.trim().toLocaleLowerCase('vi'), cat=$('category').value;
+ let rows=documents.filter(d=>(!cat||d.category===cat)&&(!q||[d.title,d.document_number,d.issuing_authority,d.description,d.category].some(v=>String(v||'').toLocaleLowerCase('vi').includes(q))));
+ rows.sort((a,b)=>{const x=a.published_at||a.document_date||'',y=b.published_at||b.document_date||'';return $('sort').value==='new'?y.localeCompare(x):x.localeCompare(y);});
+ if(!rows.length){$('list').innerHTML='<div class="status">Chưa có văn bản phù hợp.</div>';return;}
+ $('list').innerHTML=rows.map(d=>{
+  const files=attachmentsByDoc[d.id]||[];
+  return `<article class="item"><h3>${esc(d.title)}</h3><div class="meta">Số, ký hiệu: ${esc(d.document_number||'—')} &nbsp;|&nbsp; Ngày ban hành: ${fmtDate(d.document_date)}<br>Cơ quan ban hành: ${esc(d.issuing_authority||'—')} &nbsp;|&nbsp; Lĩnh vực: ${esc(d.category||'—')}</div>${d.description?`<div class="summary">${esc(d.description)}</div>`:''}<div class="files"><strong>Tệp đính kèm (${files.length})</strong>${files.length?files.map(f=>`<div class="file"><span>${esc(f.file_name)}</span><a href="#" data-file="${esc(f.id)}">Mở / Tải tệp</a></div>`).join(''):'<p class="muted">Văn bản chưa có tệp đính kèm.</p>'}</div></article>`;
+ }).join('');
+}
+$('list').addEventListener('click',async e=>{
+ const a=e.target.closest('a[data-file]');if(!a)return;e.preventDefault();
+ const f=Object.values(attachmentsByDoc).flat().find(x=>x.id===a.dataset.file);if(!f)return;
+ a.textContent='Đang tạo liên kết...';
+ const {data,error}=await db.storage.from('post-attachments').createSignedUrl(f.file_path,300,{download:f.file_name});
+ if(error||!data?.signedUrl){a.textContent='Không tạo được liên kết';console.error(error);return;}
+ window.location.href=data.signedUrl;a.textContent='Mở / Tải tệp';
+});
+$('q').addEventListener('input',render);$('category').addEventListener('change',render);$('sort').addEventListener('change',render);
+load();
+</script>
+</body>
+</html>
