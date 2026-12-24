@@ -231,11 +231,22 @@ async function adminAction(action,id,btn){
    if(v.storage_path){const {error:se}=await client.storage.from(BUCKET).remove([v.storage_path]);if(se)throw se;}
    const {error}=await client.from('videos').delete().eq('id',id);if(error)throw error;
   }else{
-   const {error}=await client.from('videos').update(patch).eq('id',id);if(error)throw error;
+   if(action==='sort'){
+    const {data:updated,error}=await client.from('videos').update(patch).eq('id',id).select('id,sort_order').single();
+    if(error)throw error;
+    if(!updated)throw new Error('Không nhận được dữ liệu xác nhận sau khi lưu thứ tự.');
+   }else{
+    const {error}=await client.from('videos').update(patch).eq('id',id);if(error)throw error;
+   }
    if(reviewAction){const {error:re}=await client.from('video_reviews').insert({video_id:id,reviewed_by:user.id,action:reviewAction,note});if(re)throw re;}
   }
   await loadVideos();
- }catch(e){alert('Không thực hiện được thao tác: '+e.message);}
+  if(action==='sort'){
+   $('listStatus').textContent='Đã lưu thứ tự hiển thị: '+patch.sort_order+'. Dữ liệu đã được xác nhận từ Supabase.';
+  }else if(action==='edit'){
+   $('listStatus').textContent='Đã cập nhật thông tin video.';
+  }
+ }catch(e){$('listStatus').textContent='Không thực hiện được thao tác: '+(e.message||'Lỗi không xác định');alert('Không thực hiện được thao tác: '+e.message);}
  finally{btn.disabled=false;}
 }
 init();
