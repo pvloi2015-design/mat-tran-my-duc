@@ -12,8 +12,9 @@ header{background:var(--red);color:#fff;padding:15px 4%}header strong{display:bl
 main{width:min(1200px,92%);margin:24px auto 40px}.intro,.filters,.player-card,.video-card{background:#fff;border:1px solid var(--line);border-radius:9px;box-shadow:0 3px 12px #1c2b3a08}
 .intro{padding:20px;margin-bottom:16px;border-left:4px solid var(--red)}h1{margin:0;color:var(--red);font-size:23px}.intro p{margin:5px 0 0;color:var(--muted);font-size:13px}
 .filters{display:flex;gap:10px;flex-wrap:wrap;padding:13px;margin-bottom:18px}.filters input,.filters select{min-width:180px;flex:1;padding:10px;border:1px solid #ccd2d9;border-radius:6px;font:inherit}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.video-card{overflow:hidden;cursor:pointer}.thumb{width:100%;aspect-ratio:16/9;object-fit:cover;background:#161a20;display:block}.video-copy{padding:13px}.video-copy h2{font-size:15px;line-height:1.4;margin:0 0 6px;color:var(--red)}.meta{font-size:11px;color:var(--muted)}.desc{font-size:12px;color:#536071;margin:8px 0 0}
-.player-card{padding:15px;margin-bottom:18px}.player{aspect-ratio:16/9;background:#111;border-radius:7px;overflow:hidden}.player iframe,.player video{width:100%;height:100%;border:0}.player-card h2{color:var(--red);font-size:18px;margin:10px 0 2px}.state{padding:22px;text-align:center;color:var(--muted);background:#fff;border:1px dashed var(--line);border-radius:8px;grid-column:1/-1}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.video-card{overflow:hidden;cursor:pointer;transition:transform .15s,box-shadow .15s}.video-card:hover{transform:translateY(-2px);box-shadow:0 7px 18px #1c2b3a18}.thumb-wrap{position:relative;width:100%;aspect-ratio:16/9;background:#161a20;overflow:hidden}.thumb{width:100%;height:100%;object-fit:cover;background:#161a20;display:block}.thumb-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:54px;height:54px;border:0;border-radius:50%;background:#a60000eF;color:#fff;font-size:23px;line-height:1;cursor:pointer;box-shadow:0 2px 12px #0008;display:grid;place-items:center}.thumb-play:hover{background:#850000;transform:translate(-50%,-50%) scale(1.06)}.thumb-fallback{width:100%;height:100%;display:grid;place-items:center;color:#fff;font-size:13px;letter-spacing:.5px;background:linear-gradient(135deg,#242a34,#111)}
+.video-copy{padding:13px}.video-copy h2{font-size:15px;line-height:1.4;margin:0 0 6px;color:var(--red)}.meta{font-size:11px;color:var(--muted)}.desc{font-size:12px;color:#536071;margin:8px 0 0}
+.player-card{padding:15px;margin-bottom:18px}.player{aspect-ratio:16/9;background:#111;border-radius:7px;overflow:hidden}.player iframe,.player video{width:100%;height:100%;border:0;display:block}.player-card h2{color:var(--red);font-size:18px;margin:10px 0 2px}.state{padding:22px;text-align:center;color:var(--muted);background:#fff;border:1px dashed var(--line);border-radius:8px;grid-column:1/-1}
 @media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.grid{grid-template-columns:1fr}h1{font-size:19px}}
 </style>
 </head>
@@ -28,13 +29,73 @@ main{width:min(1200px,92%);margin:24px auto 40px}.intro,.filters,.player-card,.v
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (async()=>{
- const URL='https://qijfoxuumauvnpdgoxjl.supabase.co',KEY='sb_publishable_w5gO3Y-E6DC2tgZG5Jj6eQ_pjzNIIkJ',BUCKET='site-videos-private';
+ const URL='https://qijfoxuumauvnpdgoxjl.supabase.co',KEY='sb_publishable_w5gO3Y-E6DC2tgZG5Jj6eQ_pjzNIIk',BUCKET='site-videos-private';
  const db=window.supabase.createClient(URL,KEY),grid=document.getElementById('videoGrid'),search=document.getElementById('search'),category=document.getElementById('category');
  const youtubeId=value=>{try{const u=new URL(value);if(u.hostname.includes('youtu.be'))return u.pathname.split('/').filter(Boolean)[0]||'';if(u.searchParams.get('v'))return u.searchParams.get('v');const m=u.pathname.match(/\/(?:embed|shorts)\/([^/?]+)/);return m?m[1]:''}catch{return ''}};
  let videos=[],orgs=new Map(),signed=new Map();
- function play(v){const card=document.getElementById('playerCard'),host=document.getElementById('videoPlayer');host.replaceChildren();if(v.source_type==='youtube'){const id=youtubeId(v.source_url);if(!id)return;const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&rel=0';f.title=v.title||'Video hoạt động';f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';f.allowFullscreen=true;host.append(f)}else{const url=signed.get(v.id);if(!url){host.textContent='Không tạo được liên kết phát video. Hãy tải lại trang.';return}const el=document.createElement('video');el.src=url;el.controls=true;el.playsInline=true;el.autoplay=true;host.append(el);el.play().catch(()=>{})}document.getElementById('playingTitle').textContent=v.title||'Video hoạt động';document.getElementById('playingMeta').textContent=[orgs.get(v.organization_id)||'Mặt trận xã Mỹ Đức',v.category||'',v.published_at?new Date(v.published_at).toLocaleDateString('vi-VN'):''].filter(Boolean).join(' · ');document.getElementById('playingDescription').textContent=v.description||'';card.hidden=false;card.scrollIntoView({behavior:'smooth',block:'start'})}
- function render(){const q=search.value.trim().toLocaleLowerCase('vi'),cat=category.value;const filtered=videos.filter(v=>(!cat||v.category===cat)&&(!q||String(v.title||'').toLocaleLowerCase('vi').includes(q)));grid.replaceChildren();if(!filtered.length){const p=document.createElement('div');p.className='state';p.textContent='Không tìm thấy video phù hợp.';grid.append(p);return}filtered.forEach(v=>{const article=document.createElement('article');article.className='video-card';article.tabIndex=0;const img=document.createElement('img');img.className='thumb';img.loading='lazy';img.alt='';if(v.thumbnail_url)img.src=v.thumbnail_url;else if(v.source_type==='youtube'&&youtubeId(v.source_url))img.src='https://i.ytimg.com/vi/'+youtubeId(v.source_url)+'/hqdefault.jpg';else img.src='';const copy=document.createElement('div');copy.className='video-copy';const h=document.createElement('h2');h.textContent=v.title||'Video hoạt động';const m=document.createElement('div');m.className='meta';m.textContent=[orgs.get(v.organization_id)||'Mặt trận xã Mỹ Đức',v.category||'',v.published_at?new Date(v.published_at).toLocaleDateString('vi-VN'):''].filter(Boolean).join(' · ');const d=document.createElement('p');d.className='desc';d.textContent=v.description||'';copy.append(h,m,d);article.append(img,copy);article.addEventListener('click',()=>play(v));article.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();play(v)}});grid.append(article)})}
- try{const {data,error}=await db.from('videos').select('id,title,description,category,organization_id,source_type,source_url,storage_path,thumbnail_url,status,published_at,is_featured,sort_order').eq('status','published').order('is_featured',{ascending:false}).order('sort_order',{ascending:true}).order('published_at',{ascending:false});if(error)throw error;videos=data||[];const ids=[...new Set(videos.map(v=>v.organization_id).filter(Boolean))];if(ids.length){const {data:o}=await db.from('organizations').select('id,name').in('id',ids);orgs=new Map((o||[]).map(x=>[x.id,x.name]))}await Promise.all(videos.filter(v=>v.source_type==='upload'&&v.storage_path).map(async v=>{const {data}=await db.storage.from(BUCKET).createSignedUrl(v.storage_path,3600);if(data?.signedUrl)signed.set(v.id,data.signedUrl)}));const cats=[...new Set(videos.map(v=>v.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi'));cats.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;category.append(o)});render()}catch(e){console.error(e);grid.innerHTML='<div class="state">Chưa tải được thư viện video. Vui lòng thử lại sau.</div>'}
+ function play(v){
+  const card=document.getElementById('playerCard'),host=document.getElementById('videoPlayer');
+  host.replaceChildren();
+  if(v.source_type==='youtube'){
+   const id=youtubeId(v.source_url);
+   if(!id){host.textContent='Đường dẫn YouTube của video này không hợp lệ.';card.hidden=false;return}
+   const f=document.createElement('iframe');
+   f.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&rel=0';
+   f.title=v.title||'Video hoạt động';
+   f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+   f.allowFullscreen=true;host.append(f);
+  }else{
+   const url=signed.get(v.id);
+   if(!url){host.textContent='Không tạo được liên kết phát video. Vui lòng tải lại trang hoặc báo Admin kiểm tra tệp video.';card.hidden=false;return}
+   const el=document.createElement('video');el.src=url;el.controls=true;el.playsInline=true;el.autoplay=true;host.append(el);el.play().catch(()=>{});
+  }
+  document.getElementById('playingTitle').textContent=v.title||'Video hoạt động';
+  document.getElementById('playingMeta').textContent=[orgs.get(v.organization_id)||'Mặt trận xã Mỹ Đức',v.category||'',v.published_at?new Date(v.published_at).toLocaleDateString('vi-VN'):''].filter(Boolean).join(' · ');
+  document.getElementById('playingDescription').textContent=v.description||'';
+  card.hidden=false;card.scrollIntoView({behavior:'smooth',block:'start'});
+ }
+ function render(){
+  const q=search.value.trim().toLocaleLowerCase('vi'),cat=category.value;
+  const filtered=videos.filter(v=>(!cat||v.category===cat)&&(!q||String(v.title||'').toLocaleLowerCase('vi').includes(q)));
+  grid.replaceChildren();
+  if(!filtered.length){const p=document.createElement('div');p.className='state';p.textContent='Không tìm thấy video phù hợp.';grid.append(p);return}
+  filtered.forEach(v=>{
+   const article=document.createElement('article');article.className='video-card';article.tabIndex=0;article.setAttribute('role','button');article.setAttribute('aria-label','Phát video: '+(v.title||'Video hoạt động'));
+   const wrap=document.createElement('div');wrap.className='thumb-wrap';
+   const img=document.createElement('img');img.className='thumb';img.loading='lazy';img.alt='Ảnh đại diện '+(v.title||'video');
+   let thumb='';
+   if(v.source_type==='youtube'&&youtubeId(v.source_url))thumb='https://i.ytimg.com/vi/'+youtubeId(v.source_url)+'/hqdefault.jpg';
+   if(v.thumbnail_url&&/^https?:\/\//i.test(v.thumbnail_url.trim()))thumb=v.thumbnail_url.trim();
+   if(thumb){
+    img.src=thumb;
+    img.onerror=()=>{img.remove();const fallback=document.createElement('div');fallback.className='thumb-fallback';fallback.textContent='VIDEO HOẠT ĐỘNG';wrap.prepend(fallback)};
+    wrap.append(img);
+   }else{
+    const fallback=document.createElement('div');fallback.className='thumb-fallback';fallback.textContent='VIDEO HOẠT ĐỘNG';wrap.append(fallback);
+   }
+   const playButton=document.createElement('button');playButton.type='button';playButton.className='thumb-play';playButton.textContent='▶';playButton.setAttribute('aria-label','Phát video');
+   playButton.addEventListener('click',e=>{e.stopPropagation();play(v)});
+   wrap.append(playButton);
+   const copy=document.createElement('div');copy.className='video-copy';
+   const h=document.createElement('h2');h.textContent=v.title||'Video hoạt động';
+   const m=document.createElement('div');m.className='meta';m.textContent=[orgs.get(v.organization_id)||'Mặt trận xã Mỹ Đức',v.category||'',v.published_at?new Date(v.published_at).toLocaleDateString('vi-VN'):''].filter(Boolean).join(' · ');
+   const d=document.createElement('p');d.className='desc';d.textContent=v.description||'';
+   copy.append(h,m,d);article.append(wrap,copy);
+   article.addEventListener('click',()=>play(v));
+   article.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();play(v)}});
+   grid.append(article);
+  });
+ }
+ try{
+  const {data,error}=await db.from('videos').select('id,title,description,category,organization_id,source_type,source_url,storage_path,thumbnail_url,status,published_at,is_featured,sort_order').eq('status','published').order('is_featured',{ascending:false}).order('sort_order',{ascending:true}).order('published_at',{ascending:false});
+  if(error)throw error;videos=data||[];
+  const ids=[...new Set(videos.map(v=>v.organization_id).filter(Boolean))];
+  if(ids.length){const {data:o}=await db.from('organizations').select('id,name').in('id',ids);orgs=new Map((o||[]).map(x=>[x.id,x.name]))}
+  await Promise.all(videos.filter(v=>v.source_type==='upload'&&v.storage_path).map(async v=>{const {data,error}=await db.storage.from(BUCKET).createSignedUrl(v.storage_path,3600);if(!error&&data?.signedUrl)signed.set(v.id,data.signedUrl)}));
+  const cats=[...new Set(videos.map(v=>v.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi'));
+  cats.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;category.append(o)});
+  render();
+ }catch(e){console.error(e);const state=document.createElement('div');state.className='state';state.textContent='Chưa tải được thư viện video. '+(e?.message||'Vui lòng thử lại sau.');grid.replaceChildren(state)}
  search.addEventListener('input',render);category.addEventListener('change',render);
 })();
 </script>
