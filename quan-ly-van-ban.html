@@ -196,15 +196,23 @@ async function showAttachments(documentId){
  const {data,error}=await client.from('document_attachments').select('file_name,file_path,file_size').eq('document_id',documentId).order('created_at');
  if(error){alert('Không tải được danh sách tệp: '+error.message);return;}
  if(!data?.length){alert('Văn bản này chưa có tệp đính kèm.');return;}
- const lines=[];
+ const overlay=document.createElement('div');
+ overlay.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.48);z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px;';
+ const panel=document.createElement('div');
+ panel.style.cssText='background:#fff;width:min(620px,100%);max-height:80vh;overflow:auto;border-radius:12px;padding:22px;box-shadow:0 12px 40px rgba(0,0,0,.25);';
+ const heading=document.createElement('h3');heading.textContent='Danh sách tệp đính kèm';heading.style.cssText='margin:0 0 14px;color:#a90000;';panel.append(heading);
+ const list=document.createElement('div');list.style.cssText='display:grid;gap:12px;';panel.append(list);
  for(const f of data){
+  const item=document.createElement('div');item.style.cssText='padding:12px;border:1px solid #e5e7eb;border-radius:8px;';
+  const name=document.createElement('div');name.textContent=f.file_name;name.style.cssText='font-weight:600;margin-bottom:8px;';item.append(name);
   const {data:urlData,error:urlError}=await client.storage.from(BUCKET).createSignedUrl(f.file_path,300);
-  if(urlError){lines.push(`${f.file_name}: không tạo được liên kết (${urlError.message})`);continue;}
-  lines.push(`${f.file_name} — ${urlData.signedUrl}`);
+  if(urlError){const msg=document.createElement('div');msg.textContent='Không tạo được liên kết: '+urlError.message;msg.style.color='#b91c1c';item.append(msg);}
+  else {const link=document.createElement('a');link.href=urlData.signedUrl;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Mở / Tải tệp';link.style.cssText='display:inline-block;color:#a90000;font-weight:600;text-decoration:underline;';item.append(link);}
+  list.append(item);
  }
- const win=window.open('','_blank','noopener');
- if(!win){alert('Trình duyệt đã chặn cửa sổ mới. Vui lòng cho phép mở cửa sổ bật lên.');return;}
- win.document.write('<meta charset="utf-8"><title>Tệp văn bản</title><h2>Danh sách tệp đính kèm</h2><ul>'+lines.map(x=>`<li>${safeText(x)}</li>`).join('')+'</ul><p>Mỗi liên kết tải có hiệu lực trong 5 phút.</p>');
+ const note=document.createElement('p');note.textContent='Liên kết truy cập có hiệu lực trong 5 phút.';note.style.cssText='font-size:12px;color:#666;margin:14px 0;';panel.append(note);
+ const close=document.createElement('button');close.type='button';close.textContent='Đóng';close.className='btn secondary';close.addEventListener('click',()=>overlay.remove());panel.append(close);
+ overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove();});overlay.append(panel);document.body.append(overlay);
 }
 function showSelectedFiles(){
  const files=[...$('documentFiles').files];
