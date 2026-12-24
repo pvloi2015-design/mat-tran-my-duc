@@ -1619,11 +1619,11 @@
       text-decoration:none;
     }
     .document-sidebox .document-ticker {
-      height:78px;
+      height:34px;
       overflow:hidden;
       position:relative;
       border-top:1px solid var(--line);
-      padding-top:5px;
+      padding-top:2px;
     }
     .document-ticker-track {
       display:flex;
@@ -1633,7 +1633,7 @@
       transform:translateY(0);
     }
     .document-ticker-track.is-moving {
-      animation:documentTickerUp 8s linear infinite !important;
+      animation:documentTickerUp 10s linear infinite !important;
       animation-play-state:running !important;
     }
     .document-ticker:hover .document-ticker-track.is-moving,
@@ -1784,7 +1784,7 @@
           host.classList.remove('is-moving');
           void host.offsetHeight;
           host.classList.add('is-moving');
-          host.style.animationDuration = Math.max(7, Math.min(12, data.length * 2.5)) + 's';
+          host.style.animationDuration = Math.max(6, Math.min(20, data.length * 3.5)) + 's';
         }
       } catch (error) {
         console.error('Không tải được danh sách văn bản trang chủ:',error);
