@@ -31,7 +31,7 @@ textarea{min-height:105px;resize:vertical}.choice{display:flex;gap:18px;flex-wra
 .video-admin-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-top:10px}
 .video-admin-tools .field{margin:4px 0;min-width:110px;max-width:150px}
 .video-admin-tools input{padding:8px}
-@media(max-width:700px){.grid,.settings-grid{grid-template-columns:1fr}.video-row{grid-template-columns:1fr}.thumb{max-width:320px}header strong{font-size:14px}}
+.video-admin-tools{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-top:10px}.video-admin-tools .field{margin:4px 0;min-width:125px;max-width:155px}.video-admin-tools input{padding:8px}@media(max-width:700px){.grid,.settings-grid{grid-template-columns:1fr}.video-row{grid-template-columns:1fr}.thumb{max-width:320px}header strong{font-size:14px}}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -182,6 +182,8 @@ function renderVideos(){
    controls=`<div class="actions">${v.status!=='published'?`<button class="success" data-act="publish" data-id="${v.id}">Công bố</button>`:`<button class="secondary" data-act="unpublish" data-id="${v.id}">Gỡ công bố</button>`}
    ${v.status==='pending'?`<button class="secondary" data-act="request" data-id="${v.id}">Yêu cầu chỉnh sửa</button><button class="danger" data-act="reject" data-id="${v.id}">Từ chối</button>`:''}
    <button class="secondary" data-act="feature" data-id="${v.id}">${v.is_featured?'Bỏ nổi bật':'Đặt nổi bật'}</button>
+   <button class="secondary" data-act="edit" data-id="${v.id}">Sửa thông tin</button>
+   <div class="video-admin-tools"><div class="field"><label>Thứ tự hiển thị</label><input type="number" min="0" max="9999" value="${Number(v.sort_order)||0}" data-sort-id="${v.id}"></div><button class="secondary" data-act="sort" data-id="${v.id}">Lưu thứ tự</button></div>
    <button class="danger" data-act="delete" data-id="${v.id}">Xóa</button></div>`;
   }
   const src=v.source_type==='youtube'?'YouTube':'Tải lên thiết bị';
@@ -202,7 +204,29 @@ async function adminAction(action,id,btn){
   if(action==='unpublish'){patch={status:'draft',published_at:null,is_featured:false};reviewAction='unpublished';}
   if(action==='reject'){patch={status:'rejected',reviewed_by:user.id,reviewed_at:new Date().toISOString(),review_note:note};reviewAction='rejected';}
   if(action==='request'){patch={status:'changes_requested',reviewed_by:user.id,reviewed_at:new Date().toISOString(),review_note:note};reviewAction='request_changes';}
-  if(action==='feature'){patch={is_featured:!v.is_featured};}
+  if(action==='feature'){
+   if(v.is_featured){patch={is_featured:false};}
+   else{
+    if(v.status!=='published'){btn.disabled=false;alert('Chỉ video đã công bố mới được chọn làm video nổi bật.');return;}
+    const {error:clearError}=await client.from('videos').update({is_featured:false}).eq('is_featured',true);
+    if(clearError)throw clearError;
+    patch={is_featured:true};
+   }
+  }
+  if(action==='edit'){
+   const title=prompt('Tiêu đề video:',v.title);if(title===null){btn.disabled=false;return;}
+   const category=prompt('Danh mục video:',v.category||'');if(category===null){btn.disabled=false;return;}
+   const description=prompt('Mô tả video:',v.description||'');if(description===null){btn.disabled=false;return;}
+   const thumbnail=prompt('Đường dẫn ảnh đại diện (để trống nếu không dùng):',v.thumbnail_url||'');if(thumbnail===null){btn.disabled=false;return;}
+   if(!title.trim()||!category.trim()){btn.disabled=false;alert('Tiêu đề và danh mục không được để trống.');return;}
+   patch={title:title.trim(),category:category.trim(),description:description.trim(),thumbnail_url:thumbnail.trim()||null};
+  }
+  if(action==='sort'){
+   const input=$('videoList').querySelector(`[data-sort-id="${id}"]`);
+   const order=Number(input?.value);
+   if(!Number.isInteger(order)||order<0||order>9999){btn.disabled=false;alert('Thứ tự phải là số nguyên từ 0 đến 9999.');return;}
+   patch={sort_order:order};
+  }
   if(action==='delete'){
    if(v.storage_path){const {error:se}=await client.storage.from(BUCKET).remove([v.storage_path]);if(se)throw se;}
    const {error}=await client.from('videos').delete().eq('id',id);if(error)throw error;
