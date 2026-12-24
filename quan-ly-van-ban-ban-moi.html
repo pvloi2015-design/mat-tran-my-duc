@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quản lý văn bản | Mặt trận xã Mỹ Đức</title>
+<style>
+:root{--red:#a90000;--red2:#850000;--bg:#f4f6f9;--ink:#263445;--muted:#697586;--line:#e5e9ef;--green:#216e39}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,sans-serif}
+.top{background:var(--red);color:#fff;padding:17px 5%;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand strong{display:block;font-size:18px}.brand span{font-size:12px;opacity:.9}
+button,a{font:inherit}.btn,.logout{border:0;border-radius:7px;padding:10px 14px;font-weight:bold;cursor:pointer;text-decoration:none;display:inline-block}
+.btn{background:var(--red);color:#fff}.btn:hover{background:var(--red2)}.btn.secondary{background:#e9edf3;color:var(--ink)}.btn.danger{background:#8b1b1b}.btn:disabled{opacity:.55;cursor:not-allowed}
+.logout{background:#fff;color:var(--red)}
+.wrap{width:min(1180px,94%);margin:24px auto}.welcome,.panel{background:#fff;padding:21px;border-radius:12px;box-shadow:0 2px 10px #0000000a;margin-bottom:17px}
+.welcome{border-left:5px solid var(--red)}.welcome h1{margin:0 0 7px;color:var(--red);font-size:23px}
+.muted{color:var(--muted);line-height:1.6}.panel h2{margin:0 0 7px;color:var(--red);font-size:20px}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:16px 0}
+.toolbar input,.toolbar select,.field input,.field textarea,.field select{border:1px solid #cfd5df;border-radius:7px;padding:10px 11px;font:inherit;background:#fff;color:var(--ink)}
+.toolbar input{flex:1;min-width:210px}.toolbar select{min-width:150px}
+.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:760px}th,td{padding:12px 10px;border-bottom:1px solid #edf0f4;text-align:left;font-size:14px;vertical-align:top}th{background:#f7f8fa;color:#4b5563}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#e8f5ec;color:var(--green);font-size:12px;white-space:nowrap}.tag.draft{background:#eef1f5;color:#536171}.tag.pending{background:#fff3d8;color:#805b00}
+.tag.published{background:#e8f5ec;color:var(--green)}
+.actions{display:flex;gap:7px;flex-wrap:wrap}.status{font-size:14px;line-height:1.55;color:#475467;margin:12px 0;white-space:pre-wrap}
+.hint{background:#fff8e8;border:1px solid #f0dfb4;border-radius:8px;padding:12px;color:#73520b;font-size:14px;line-height:1.5;margin:12px 0}
+.field{display:flex;flex-direction:column;gap:6px;margin:12px 0}.field label{font-weight:bold;font-size:14px}.field input,.field textarea,.field select{width:100%}.field textarea{min-height:95px;resize:vertical}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.field.full{grid-column:1/-1}
+.filebox{border:1px dashed #c8ced8;border-radius:8px;padding:13px;background:#fafbfc}.filebox input{border:0;padding:4px 0}
+.attachments{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}.file-chip{display:inline-block;background:#f0f3f7;border-radius:5px;padding:6px 9px;font-size:12px;color:#344054;text-decoration:none}
+.card{border:1px solid var(--line);border-radius:9px;padding:14px;margin:10px 0}.card h3{margin:0 0 7px;font-size:16px}.meta{font-size:13px;color:var(--muted);line-height:1.6}
+.empty{text-align:center;padding:25px;color:var(--muted)}.back{display:inline-block;margin:4px 0 20px;color:var(--red);text-decoration:none;font-weight:bold}
+.hidden{display:none!important}.right{margin-left:auto}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.top{align-items:flex-start}.brand strong{font-size:15px}.welcome h1{font-size:20px}.wrap{width:96%;margin:14px auto}.panel,.welcome{padding:15px}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="brand"><strong>HỆ THỐNG QUẢN TRỊ MẶT TRẬN XÃ MỸ ĐỨC</strong><span>QUẢN LÝ VĂN BẢN, TÀI LIỆU</span></div>
+ <button class="logout" id="logoutBtn" type="button">Đăng xuất</button>
+</header>
+<main class="wrap">
+ <section class="welcome">
+  <h1 id="welcomeTitle">Đang kiểm tra tài khoản...</h1>
+  <div class="muted" id="profileInfo">Vui lòng chờ trong giây lát.</div>
+ </section>
+
+ <section class="panel" id="listPanel" hidden>
+  <h2>Danh mục văn bản</h2>
+  <p class="muted" id="roleHelp">Tra cứu, cập nhật và quản lý văn bản của đơn vị.</p>
+  <div class="toolbar">
+   <input id="searchInput" type="search" placeholder="Tìm số văn bản, tiêu đề, cơ quan ban hành...">
+   <select id="statusFilter" aria-label="Lọc trạng thái">
+    <option value="all">Tất cả trạng thái</option><option value="draft">Bản nháp</option>
+    <option value="pending">Chờ công bố</option><option value="published">Đã công bố</option>
+   </select>
+   <button class="btn" id="newDocBtn" type="button">+ Thêm văn bản</button>
+   <button class="btn secondary" id="refreshBtn" type="button">Tải lại</button>
+  </div>
+  <div class="table-wrap">
+   <table><thead><tr><th>Số, ký hiệu</th><th>Tên văn bản</th><th>Ngày ban hành</th><th>Đơn vị</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+   <tbody id="documentsBody"><tr><td colspan="6">Đang tải dữ liệu...</td></tr></tbody></table>
+  </div>
+  <div class="status" id="listStatus" role="status"></div>
+ </section>
+
+ <section class="panel" id="formPanel" hidden>
+  <h2 id="formTitle">Thêm văn bản mới</h2>
+  <p class="muted">Nhập thông tin văn bản và có thể đính kèm nhiều tệp Word, PDF hoặc hình ảnh.</p>
+  <form id="documentForm">
+   <input type="hidden" id="documentId">
+   <div class="grid">
+    <div class="field"><label for="documentNumber">Số, ký hiệu văn bản</label><input id="documentNumber" maxlength="120" placeholder="Ví dụ: 12/KH-MTTQ"></div>
+    <div class="field"><label for="documentDate">Ngày ban hành</label><input id="documentDate" type="date"></div>
+    <div class="field full"><label for="documentTitle">Tên văn bản *</label><input id="documentTitle" maxlength="300" required placeholder="Nhập trích yếu hoặc tên văn bản"></div>
+    <div class="field"><label for="issuingAuthority">Cơ quan ban hành</label><input id="issuingAuthority" maxlength="250" placeholder="Ví dụ: Ban Thường trực Ủy ban MTTQ Việt Nam xã Mỹ Đức"></div>
+    <div class="field"><label for="documentCategory">Lĩnh vực / Loại văn bản</label><input id="documentCategory" maxlength="120" placeholder="Kế hoạch, Công văn, Báo cáo..."></div>
+    <div class="field full"><label for="documentDescription">Trích yếu / Nội dung tóm tắt</label><textarea id="documentDescription" maxlength="3000" placeholder="Tóm tắt nội dung chính của văn bản"></textarea></div>
+    <div class="field" id="organizationField"><label for="organizationSelect">Đơn vị đăng tải *</label><select id="organizationSelect"></select></div>
+    <div class="field"><label for="documentStatus">Trạng thái</label><select id="documentStatus"><option value="draft">Lưu bản nháp</option><option value="pending">Chờ công bố</option><option value="published">Công bố công khai</option></select></div>
+    <div class="field full">
+     <label for="documentFiles">Tệp đính kèm (có thể chọn nhiều tệp)</label>
+     <div class="filebox"><input id="documentFiles" type="file" multiple accept=".doc,.docx,.pdf,.jpg,.jpeg,.png,.webp,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf,image/jpeg,image/png,image/webp">
+      <div class="meta" id="selectedFiles">Chưa chọn tệp mới. Giới hạn 50 MB/tệp.</div>
+     </div>
+     <div id="existingAttachments" class="attachments"></div>
+    </div>
+   </div>
+   <div class="actions">
+    <button class="btn" id="saveBtn" type="submit">Lưu văn bản</button>
+    <button class="btn secondary" id="cancelBtn" type="button">Hủy</button>
+   </div>
+   <div class="status" id="formStatus" role="status"></div>
+  </form>
+ </section>
+ <div class="status" id="pageStatus" role="status"></div>
+ <a class="back" href="./admin.html">← Trở về trang quản trị</a>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+'use strict';
+const SUPABASE_URL='https://qijfoxuumauvnpdgoxjl.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_w5gO3Y-E6DC2tgZG5Jj6eQ_pjzNIIkJ';
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const BUCKET='post-attachments', MAX_FILE_SIZE=50*1024*1024;
+const ALLOWED_MIMES=new Set([
+ 'application/msword',
+ 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+ 'application/pdf','image/jpeg','image/png','image/webp'
+]);
+let currentUser=null,currentProfile=null,organizations=[],documents=[];
+const $=id=>document.getElementById(id);
+const roleNames={admin:'Quản trị viên',editor:'Biên tập viên',contributor:'Cộng tác viên'};
+function safeText(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function statusText(s){return ({draft:'Bản nháp',pending:'Chờ công bố',published:'Đã công bố'})[s]||s;}
+function dateText(s){if(!s)return '—';const d=new Date(s+'T00:00:00');return Number.isNaN(d.getTime())?s:d.toLocaleDateString('vi-VN');}
+function orgName(id){return organizations.find(o=>o.id===id)?.name||'—';}
+function canCreate(){return ['admin','editor','contributor'].includes(currentProfile?.role);}
+function canEdit(doc){if(currentProfile.role==='admin')return true;if(currentProfile.role==='editor')return ['draft','pending'].includes(doc.status);return doc.created_by===currentUser.id&&['draft','pending'].includes(doc.status);}
+function canDelete(doc){return currentProfile.role==='admin'||(currentProfile.role==='contributor'&&doc.created_by===currentUser.id&&doc.status==='draft');}
+function canPublish(doc){return currentProfile.role==='admin'||(currentProfile.role==='editor'&&['draft','pending'].includes(doc.status));}
+
+async function init(){
+ $('listPanel').hidden=true;$('formPanel').hidden=true;
+ try{
+  const {data:{user},error:authError}=await client.auth.getUser();
+  if(authError||!user){location.replace('./dang-nhap.html');return;}
+  currentUser=user;
+  const {data:profile,error}=await client.from('profiles').select('id,organization_id,role,is_active').eq('id',user.id).maybeSingle();
+  if(error)throw error;
+  if(!profile||!profile.is_active||!['admin','editor','contributor'].includes(profile.role)){
+   await client.auth.signOut();location.replace('./dang-nhap.html');return;
+  }
+  currentProfile=profile;
+  const {data:orgs,error:orgError}=await client.from('organizations').select('id,name').eq('is_active',true).order('name');
+  if(orgError)throw orgError;
+  organizations=orgs||[];
+  $('welcomeTitle').textContent='Quản lý văn bản';
+  $('profileInfo').textContent=`Tài khoản: ${user.email||user.id} | Đơn vị: ${orgName(profile.organization_id)} | Vai trò: ${roleNames[profile.role]}`;
+  $('listPanel').hidden=false;
+  if(profile.role==='contributor'){
+   $('organizationField').hidden=true;
+   $('documentStatus').innerHTML='<option value="draft">Lưu bản nháp</option><option value="pending">Gửi chờ công bố</option>';
+   $('roleHelp').textContent='Bạn chỉ xem và quản lý văn bản do tài khoản của mình tạo trong đơn vị.';
+  }else{
+   $('organizationSelect').innerHTML=organizations.map(o=>`<option value="${safeText(o.id)}">${safeText(o.name)}</option>`).join('');
+   if(profile.role==='editor')$('roleHelp').textContent='Biên tập viên được xem văn bản các đơn vị, thêm mới, chỉnh sửa văn bản chưa công bố và công bố; không có quyền xóa.';
+  }
+  $('newDocBtn').hidden=!canCreate();
+  $('newDocBtn').addEventListener('click',()=>openForm());
+  $('refreshBtn').addEventListener('click',loadDocuments);
+  $('searchInput').addEventListener('input',renderDocuments);
+  $('statusFilter').addEventListener('change',renderDocuments);
+  $('cancelBtn').addEventListener('click',closeForm);
+  $('documentFiles').addEventListener('change',showSelectedFiles);
+  $('documentForm').addEventListener('submit',saveDocument);
+  $('logoutBtn').addEventListener('click',async()=>{await client.auth.signOut();location.replace('./dang-nhap.html');});
+  await loadDocuments();
+ }catch(e){console.error(e);$('welcomeTitle').textContent='Không thể tải trang quản lý văn bản';$('pageStatus').textContent=e.message||'Đã xảy ra lỗi. Vui lòng thử lại.';}
+}
+
+async function loadDocuments(){
+ $('documentsBody').innerHTML='<tr><td colspan="6">Đang tải dữ liệu...</td></tr>';
+ $('listStatus').textContent='';
+ let query=client.from('documents').select('id,organization_id,title,document_number,document_date,category,issuing_authority,description,status,created_at,updated_at,published_at,created_by').order('document_date',{ascending:false,nullsFirst:false}).order('created_at',{ascending:false});
+ if(currentProfile.role==='contributor')query=query.eq('organization_id',currentProfile.organization_id).eq('created_by',currentUser.id);
+ const {data,error}=await query;
+ if(error){$('documentsBody').innerHTML=`<tr><td colspan="6">Không tải được dữ liệu: ${safeText(error.message)}</td></tr>`;return;}
+ documents=data||[];renderDocuments();
+}
+function renderDocuments(){
+ const q=$('searchInput').value.trim().toLocaleLowerCase('vi');
+ const filter=$('statusFilter').value;
+ const rows=documents.filter(d=>{
+  const hay=[d.title,d.document_number,d.issuing_authority,d.category,d.description,orgName(d.organization_id)].join(' ').toLocaleLowerCase('vi');
+  return (!q||hay.includes(q))&&(filter==='all'||d.status===filter);
+ });
+ const body=$('documentsBody');body.innerHTML='';
+ if(!rows.length){body.innerHTML='<tr><td colspan="6" class="empty">Không tìm thấy văn bản phù hợp.</td></tr>';return;}
+ rows.forEach(doc=>{
+  const tr=document.createElement('tr');
+  const statusClass=doc.status==='published'?'published':doc.status==='pending'?'pending':'draft';
+  const actions=document.createElement('div');actions.className='actions';
+  const detail=document.createElement('button');detail.className='btn secondary';detail.type='button';detail.textContent='Tệp đính kèm';detail.addEventListener('click',()=>showAttachments(doc.id));actions.append(detail);
+  if(canEdit(doc)){const edit=document.createElement('button');edit.className='btn secondary';edit.type='button';edit.textContent='Sửa';edit.addEventListener('click',()=>openForm(doc));actions.append(edit);}
+  if(canPublish(doc)&&doc.status!=='published'){const pub=document.createElement('button');pub.className='btn';pub.type='button';pub.textContent='Công bố';pub.addEventListener('click',()=>changePublication(doc,true));actions.append(pub);}
+  if(currentProfile.role==='admin'&&doc.status==='published'){const unpub=document.createElement('button');unpub.className='btn secondary';unpub.type='button';unpub.textContent='Thu hồi';unpub.addEventListener('click',()=>changePublication(doc,false));actions.append(unpub);}
+  if(canDelete(doc)){const del=document.createElement('button');del.className='btn danger';del.type='button';del.textContent='Xóa';del.addEventListener('click',()=>deleteDocument(doc));actions.append(del);}
+  tr.innerHTML=`<td>${safeText(doc.document_number||'—')}</td><td><strong>${safeText(doc.title)}</strong><div class="meta">${safeText(doc.category||'')}</div></td><td>${dateText(doc.document_date)}</td><td>${safeText(orgName(doc.organization_id))}</td><td><span class="tag ${statusClass}">${statusText(doc.status)}</span></td><td></td>`;
+  tr.lastElementChild.append(actions);body.append(tr);
+ });
+ $('listStatus').textContent=`Hiển thị ${rows.length} / ${documents.length} văn bản.`;
+}
+async function showAttachments(documentId){
+ const {data,error}=await client.from('document_attachments').select('file_name,file_path,file_size').eq('document_id',documentId).order('created_at');
+ if(error){alert('Không tải được danh sách tệp: '+error.message);return;}
+ if(!data?.length){alert('Văn bản này chưa có tệp đính kèm.');return;}
+ const lines=[];
+ for(const f of data){
+  const {data:urlData,error:urlError}=await client.storage.from(BUCKET).createSignedUrl(f.file_path,300);
+  if(urlError){lines.push(`${f.file_name}: không tạo được liên kết (${urlError.message})`);continue;}
+  lines.push(`${f.file_name} — ${urlData.signedUrl}`);
+ }
+ const win=window.open('','_blank','noopener');
+ if(!win){alert('Trình duyệt đã chặn cửa sổ mới. Vui lòng cho phép mở cửa sổ bật lên.');return;}
+ win.document.write('<meta charset="utf-8"><title>Tệp văn bản</title><h2>Danh sách tệp đính kèm</h2><ul>'+lines.map(x=>`<li>${safeText(x)}</li>`).join('')+'</ul><p>Mỗi liên kết tải có hiệu lực trong 5 phút.</p>');
+}
+function showSelectedFiles(){
+ const files=[...$('documentFiles').files];
+ $('selectedFiles').textContent=files.length?files.map(f=>`${f.name} (${(f.size/1024/1024).toFixed(2)} MB)`).join(' • '):'Chưa chọn tệp mới. Giới hạn 50 MB/tệp.';
+}
+async function openForm(doc=null){
+ $('documentForm').reset();$('documentId').value='';$('existingAttachments').innerHTML='';$('formStatus').textContent='';$('selectedFiles').textContent='Chưa chọn tệp mới. Giới hạn 50 MB/tệp.';
+ $('formTitle').textContent=doc?'Cập nhật văn bản':'Thêm văn bản mới';
+ if(doc){
+  if(!canEdit(doc)){alert('Tài khoản không có quyền chỉnh sửa văn bản này.');return;}
+  $('documentId').value=doc.id;$('documentNumber').value=doc.document_number||'';
+  $('documentTitle').value=doc.title||'';$('documentDate').value=doc.document_date||'';
+  $('issuingAuthority').value=doc.issuing_authority||'';$('documentCategory').value=doc.category||'';
+  $('documentDescription').value=doc.description||'';
+  $('documentStatus').value=doc.status;
+  if(currentProfile.role!=='contributor')$('organizationSelect').value=doc.organization_id||'';
+  if(currentProfile.role==='editor'&&doc.status!=='published')$('documentStatus').innerHTML='<option value="draft">Bản nháp</option><option value="pending">Chờ công bố</option><option value="published">Công bố công khai</option>';
+  await renderExistingAttachments(doc.id);
+ }else{
+  $('documentStatus').value='draft';
+  if(currentProfile.role!=='contributor')$('organizationSelect').value=organizations[0]?.id||'';
+ }
+ $('formPanel').hidden=false;
+ $('formPanel').scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function renderExistingAttachments(id){
+ const {data,error}=await client.from('document_attachments').select('file_name,file_path,file_size').eq('document_id',id).order('created_at');
+ if(error){$('existingAttachments').textContent='Không tải được tệp hiện có: '+error.message;return;}
+ $('existingAttachments').innerHTML='<div class="meta" style="width:100%">Tệp đã đính kèm (được giữ nguyên khi cập nhật):</div>';
+ for(const f of data||[]){
+  const {data:urlData,error:urlError}=await client.storage.from(BUCKET).createSignedUrl(f.file_path,300);
+  const a=document.createElement(urlError?'span':'a');a.className='file-chip';a.textContent=f.file_name;
+  if(!urlError){a.href=urlData.signedUrl;a.target='_blank';a.rel='noopener';}
+  else a.title=urlError.message;
+  $('existingAttachments').append(a);
+ }
+}
+function closeForm(){$('formPanel').hidden=true;$('documentForm').reset();$('documentId').value='';$('formStatus').textContent='';}
+function validateFiles(files){
+ for(const f of files){
+  if(f.size>MAX_FILE_SIZE)throw new Error(`Tệp "${f.name}" vượt quá giới hạn 50 MB.`);
+  if(!ALLOWED_MIMES.has(f.type))throw new Error(`Định dạng tệp "${f.name}" không được hỗ trợ.`);
+ }
+}
+async function uploadFiles(documentId,organizationId,files){
+ for(const file of files){
+  const safeName=file.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9._-]/g,'_').slice(-120)||'tep-dinh-kem';
+  const path=`documents/${documentId}/${crypto.randomUUID()}-${safeName}`;
+  const {error:uploadError}=await client.storage.from(BUCKET).upload(path,file,{contentType:file.type,upsert:false});
+  if(uploadError)throw new Error(`Không tải được tệp ${file.name}: ${uploadError.message}`);
+  const {error:metaError}=await client.from('document_attachments').insert({
+   document_id:documentId,organization_id:organizationId,uploaded_by:currentUser.id,
+   file_name:file.name,file_path:path,mime_type:file.type,file_size:file.size
+  });
+  if(metaError){await client.storage.from(BUCKET).remove([path]);throw new Error(`Không lưu được thông tin tệp ${file.name}: ${metaError.message}`);}
+ }
+}
+async function saveDocument(event){
+ event.preventDefault();
+ const btn=$('saveBtn');btn.disabled=true;$('formStatus').textContent='Đang lưu văn bản...';
+ try{
+  const id=$('documentId').value;
+  const title=$('documentTitle').value.trim();
+  if(!title)throw new Error('Vui lòng nhập tên văn bản.');
+  const files=[...$('documentFiles').files];validateFiles(files);
+  const orgId=currentProfile.role==='contributor'?currentProfile.organization_id:$('organizationSelect').value;
+  if(!orgId)throw new Error('Vui lòng chọn đơn vị đăng tải.');
+  let status=$('documentStatus').value;
+  if(currentProfile.role==='contributor'&&status==='published')throw new Error('Cộng tác viên không có quyền công bố văn bản.');
+  if(currentProfile.role==='editor'&&status==='published'&&!id)throw new Error('Biên tập viên cần tạo văn bản ở trạng thái nháp hoặc chờ công bố trước.');
+  const payload={
+   organization_id:orgId,title,document_number:$('documentNumber').value.trim()||null,
+   document_date:$('documentDate').value||null,issuing_authority:$('issuingAuthority').value.trim()||null,
+   category:$('documentCategory').value.trim()||null,description:$('documentDescription').value.trim()||null,
+   status,updated_at:new Date().toISOString()
+  };
+  let saved;
+  if(id){
+   const old=documents.find(d=>d.id===id);
+   if(!old||!canEdit(old))throw new Error('Bạn không có quyền cập nhật văn bản này.');
+   if(currentProfile.role==='editor'&&old.status==='published')throw new Error('Biên tập viên không được sửa văn bản đã công bố.');
+   if(status==='published')payload.published_at=new Date().toISOString();
+   else if(old.status==='published'&&currentProfile.role==='admin')payload.published_at=null;
+   const {data,error}=await client.from('documents').update(payload).eq('id',id).select('*').single();
+   if(error)throw error;saved=data;
+  }else{
+   payload.created_by=currentUser.id;
+   if(status==='published')payload.published_at=new Date().toISOString();
+   const {data,error}=await client.from('documents').insert(payload).select('*').single();
+   if(error)throw error;saved=data;
+  }
+  if(files.length)await uploadFiles(saved.id,orgId,files);
+  $('formStatus').textContent='Đã lưu văn bản'+(files.length?` và tải lên ${files.length} tệp đính kèm.`+'.':' .');
+  closeForm();await loadDocuments();
+ }catch(e){console.error(e);$('formStatus').textContent='Không lưu được văn bản: '+(e.message||e);}
+ finally{btn.disabled=false;}
+}
+async function changePublication(doc,publish){
+ if(!canPublish(doc)){alert('Tài khoản không có quyền công bố văn bản này.');return;}
+ const action=publish?'công bố':'thu hồi công bố';
+ if(!confirm(`Bạn có chắc muốn ${action} văn bản "${doc.title}"?`))return;
+ const payload={status:publish?'published':'pending',published_at:publish?new Date().toISOString():null,updated_at:new Date().toISOString()};
+ const {data,error}=await client.from('documents').update(payload).eq('id',doc.id).select('id,status').maybeSingle();
+ if(error){alert('Không thể cập nhật trạng thái: '+error.message);return;}
+ if(!data){alert('Không thay đổi được trạng thái. Có thể tài khoản không có quyền hoặc văn bản đã thay đổi.');return;}
+ await loadDocuments();
+}
+async function deleteDocument(doc){
+ if(!canDelete(doc)){alert('Tài khoản không có quyền xóa văn bản này.');return;}
+ if(!confirm(`Xóa văn bản "${doc.title}" cùng toàn bộ tệp đính kèm? Thao tác không thể hoàn tác.`))return;
+ $('listStatus').textContent='Đang kiểm tra tệp đính kèm...';
+ try{
+  const {data:files,error:fileError}=await client.from('document_attachments').select('file_path').eq('document_id',doc.id);
+  if(fileError)throw new Error('Không lấy được danh sách tệp: '+fileError.message);
+  const paths=(files||[]).map(f=>f.file_path).filter(Boolean);
+  if(paths.length){
+   const {error:storageError}=await client.storage.from(BUCKET).remove(paths);
+   if(storageError)throw new Error('Không xóa được tệp trong kho lưu trữ; văn bản vẫn được giữ nguyên. '+storageError.message);
+  }
+  const {error:deleteError}=await client.from('documents').delete().eq('id',doc.id);
+  if(deleteError)throw new Error('Không xóa được văn bản: '+deleteError.message);
+  $('listStatus').textContent='Đã xóa văn bản và các tệp đính kèm.';
+  await loadDocuments();
+ }catch(e){console.error(e);$('listStatus').textContent='Không thể xóa: '+e.message;}
+}
+init();
+</script>
+</body>
+</html>
