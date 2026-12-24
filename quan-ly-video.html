@@ -25,7 +25,13 @@ textarea{min-height:105px;resize:vertical}.choice{display:flex;gap:18px;flex-wra
 .video-row h3{margin:0 0 7px;font-size:17px}.meta{font-size:13px;color:var(--muted);line-height:1.6}.pill{display:inline-block;border-radius:20px;padding:4px 9px;font-size:12px;background:#eef1f5;margin:5px 5px 0 0}.pill.pending{background:#fff3d8;color:#8b5d00}.pill.published{background:#e7f5ec;color:#176b38}.pill.rejected{background:#fae9e8;color:#a12620}
 .review-note{margin-top:8px;font-size:13px;color:#8a4b00}.empty{padding:20px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:8px}
 .back{color:var(--red);font-weight:700;text-decoration:none;display:inline-block;margin:10px 0}
-@media(max-width:700px){.grid{grid-template-columns:1fr}.video-row{grid-template-columns:1fr}.thumb{max-width:320px}header strong{font-size:14px}}
+ .settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.setting-check{display:flex;align-items:center;gap:9px;font-size:14px;margin:12px 0}
+.setting-check input{width:auto}
+.video-admin-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-top:10px}
+.video-admin-tools .field{margin:4px 0;min-width:110px;max-width:150px}
+.video-admin-tools input{padding:8px}
+@media(max-width:700px){.grid,.settings-grid{grid-template-columns:1fr}.video-row{grid-template-columns:1fr}.thumb{max-width:320px}header strong{font-size:14px}}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -33,6 +39,16 @@ textarea{min-height:105px;resize:vertical}.choice{display:flex;gap:18px;flex-wra
 <header><div><strong>HỆ THỐNG QUẢN TRỊ MẶT TRẬN XÃ MỸ ĐỨC</strong><small>Quản lý thư viện video hoạt động</small></div><button class="logout" id="logoutBtn">Đăng xuất</button></header>
 <main>
 <section class="welcome"><h1 id="welcomeTitle">Đang kiểm tra tài khoản...</h1><div class="muted" id="profileInfo">Vui lòng chờ trong giây lát.</div></section>
+<section class="panel" id="homepageSettingsPanel" hidden>
+ <h2>Thiết lập video hiển thị trên trang chủ</h2>
+ <p class="muted">Các thiết lập này được lưu trong cơ sở dữ liệu. Sau khi trang chủ được kết nối với bảng thiết lập, Admin có thể thay đổi số lượng video và chế độ video nổi bật tại đây mà không cần sửa mã nguồn.</p>
+ <div class="settings-grid">
+  <div class="field"><label for="homepageDisplayLimit">Số video tối đa hiển thị</label><input id="homepageDisplayLimit" type="number" min="1" max="12" value="8"></div>
+  <div class="field"><label>Chế độ video nổi bật</label><label class="setting-check"><input id="homepageShowFeatured" type="checkbox" checked> Hiển thị khu vực video nổi bật</label></div>
+ </div>
+ <div class="actions"><button class="primary" id="saveHomepageSettingsBtn" type="button">Lưu thiết lập trang chủ</button></div>
+ <div class="status" id="homepageSettingsStatus" role="status"></div>
+</section>
 <section class="panel" id="formPanel" hidden>
 <h2 id="formHeading">Gửi video hoạt động</h2>
 <p class="muted" id="formIntro">Video gửi lên sẽ ở trạng thái chờ duyệt. Chỉ Admin Mặt trận mới có quyền công bố.</p>
@@ -92,7 +108,12 @@ async function init(){
   $('formPanel').hidden=p.role==='editor';
   if(p.role==='editor'){$('listIntro').textContent='Biên tập viên được xem danh sách video của tất cả tổ chức; quyền công bố và duyệt vẫn thuộc Admin.';$('statusFilter').value='pending';}
   if(p.role==='contributor'){$('listHeading').textContent='Video của đơn vị';$('listIntro').textContent='Bạn chỉ xem và quản lý video do đơn vị mình gửi. Video công khai sẽ xuất hiện sau khi Admin công bố.';}
-  if(p.role==='admin'){$('listIntro').textContent='Quản lý toàn bộ video: duyệt, công bố, gỡ công bố, đánh dấu nổi bật và xóa.';}
+  if(p.role==='admin'){
+    $('listIntro').textContent='Quản lý toàn bộ video: chỉnh sửa thông tin, sắp xếp thứ tự, duyệt, công bố, gỡ công bố, chọn video nổi bật và xóa.';
+    $('homepageSettingsPanel').hidden=false;
+    $('saveHomepageSettingsBtn').addEventListener('click',saveHomepageSettings);
+    await loadHomepageSettings();
+   }
   setSourceMode();await loadVideos();
  }catch(e){console.error(e);$('welcomeTitle').textContent='Không thể tải trang quản lý video';$('profileInfo').textContent=e.message||'Đã xảy ra lỗi.';}
 }
@@ -113,9 +134,38 @@ async function saveVideo(e){
  }catch(err){console.error(err);status.textContent='Chưa hoàn tất: '+(err.message||'Lỗi không xác định')+'. Nếu tệp đã tạo bản ghi nhưng tải lên thất bại, hãy báo Admin để xử lý bản ghi nháp.';}
  finally{btn.disabled=false;setSourceMode();}
 }
+async function loadHomepageSettings(){
+ const status=$('homepageSettingsStatus');
+ status.textContent='Đang tải thiết lập...';
+ try{
+  const {data,error}=await client.from('homepage_video_settings').select('display_limit,show_featured').eq('id',true).maybeSingle();
+  if(error)throw error;
+  if(data){
+   $('homepageDisplayLimit').value=data.display_limit;
+   $('homepageShowFeatured').checked=!!data.show_featured;
+  }
+  status.textContent='';
+ }catch(e){
+  status.textContent='Không tải được thiết lập: '+e.message;
+ }
+}
+async function saveHomepageSettings(){
+ const btn=$('saveHomepageSettingsBtn'),status=$('homepageSettingsStatus');
+ const limit=Number($('homepageDisplayLimit').value),show=$('homepageShowFeatured').checked;
+ if(!Number.isInteger(limit)||limit<1||limit>12){status.textContent='Số lượng video phải từ 1 đến 12.';return;}
+ btn.disabled=true;status.textContent='Đang lưu thiết lập...';
+ try{
+  const {error}=await client.from('homepage_video_settings').upsert({
+   id:true,display_limit:limit,show_featured:show,updated_at:new Date().toISOString(),updated_by:user.id
+  },{onConflict:'id'});
+  if(error)throw error;
+  status.textContent='Đã lưu thiết lập. Lưu ý: trang chủ chỉ áp dụng ngay khi mã index.html đã được kết nối để đọc bảng thiết lập này.';
+ }catch(e){status.textContent='Không lưu được: '+e.message;}
+ finally{btn.disabled=false;}
+}
 async function loadVideos(){
  $('videoList').innerHTML='<div class="empty">Đang tải dữ liệu...</div>';$('listStatus').textContent='';
- let q=client.from('videos').select('*').order('created_at',{ascending:false});
+ let q=client.from('videos').select('*').order('sort_order',{ascending:true}).order('created_at',{ascending:false});
  if(profile?.role==='contributor')q=q.eq('organization_id',profile.organization_id);
  const {data,error}=await q;if(error){$('videoList').innerHTML='<div class="empty">Không tải được danh sách video.</div>';$('listStatus').textContent=error.message;return;}
  videos=data||[];renderVideos();
