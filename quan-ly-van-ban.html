@@ -225,7 +225,10 @@ async function openForm(doc=null){
   await renderExistingAttachments(doc.id);
  }else{
   $('documentStatus').value='draft';
-  if(currentProfile.role!=='contributor')$('organizationSelect').value=organizations[0]?.id||'';
+  if(currentProfile.role!=='contributor'){
+   const defaultOrg=organizations.find(o=>o.id===currentProfile.organization_id);
+   $('organizationSelect').value=defaultOrg?.id||organizations[0]?.id||'';
+  }
  }
  $('formPanel').hidden=false;
  $('formPanel').scrollIntoView({behavior:'smooth',block:'start'});
