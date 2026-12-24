@@ -1033,7 +1033,15 @@
         <article class="card"><p>Đang tải tin bài...</p></article>
       </div>
       <div class="portal-sidebar">
-        <div class="portal-sidebox"><h3>▤ VĂN BẢN MẶT TRẬN</h3><p>Tra cứu nghị quyết, chương trình phối hợp, kế hoạch và các văn bản chỉ đạo, hướng dẫn.</p><a href="./van-ban.html">Tra cứu văn bản ›</a></div>
+        <div class="portal-sidebox document-sidebox">
+          <h3>▤ VĂN BẢN MẶT TRẬN</h3>
+          <a class="document-search-link" href="./van-ban.html">Tra cứu văn bản ›</a>
+          <div class="document-ticker" aria-label="Văn bản mới công bố">
+            <div class="document-ticker-track" id="homepageDocumentTicker">
+              <span class="document-ticker-empty">Đang tải văn bản mới công bố...</span>
+            </div>
+          </div>
+        </div>
         <div class="portal-sidebox"><h3>▣ VIDEO HOẠT ĐỘNG</h3><p>Video tuyên truyền, hoạt động nổi bật và các phong trào tại địa phương.</p><a href="#thu-vien">Xem thư viện ›</a></div>
       </div>
     </section>
@@ -1599,6 +1607,68 @@
       }
     }
 
+
+
+    /* Danh sách văn bản công bố chạy cuộn dọc trong khung bên phải */
+    .document-sidebox .document-search-link {
+      display:inline-block;
+      padding:2px 0 8px;
+      color:var(--red);
+      font-weight:700;
+      font-size:12px;
+      text-decoration:none;
+    }
+    .document-sidebox .document-ticker {
+      height:78px;
+      overflow:hidden;
+      position:relative;
+      border-top:1px solid var(--line);
+      padding-top:5px;
+    }
+    .document-ticker-track {
+      display:flex;
+      flex-direction:column;
+      will-change:transform;
+    }
+    .document-ticker-track.is-moving {
+      animation:documentTickerUp 16s linear infinite;
+    }
+    .document-ticker:hover .document-ticker-track.is-moving {
+      animation-play-state:paused;
+    }
+    .document-ticker-item {
+      display:block;
+      flex:0 0 27px;
+      min-height:27px;
+      padding:5px 2px;
+      overflow:hidden;
+      color:var(--ink)!important;
+      font-size:11px!important;
+      font-weight:600!important;
+      line-height:17px;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+      text-decoration:none;
+      border-bottom:1px dashed var(--line);
+    }
+    .document-ticker-item:before {
+      content:"›";
+      color:var(--red);
+      font-weight:800;
+      margin-right:6px;
+    }
+    .document-ticker-empty {
+      display:block;
+      padding:8px 2px;
+      color:var(--muted);
+      font-size:11px;
+      line-height:1.5;
+    }
+    @keyframes documentTickerUp {
+      from { transform:translateY(0); }
+      to { transform:translateY(-50%); }
+    }
+
     /* Danh sách văn bản công khai lấy từ tệp đính kèm của bài viết đã xuất bản */
     .document-list { display:grid; gap:0; padding:0; overflow:hidden; }
     .document-row { display:grid; grid-template-columns:42px minmax(0,1fr) auto; align-items:center; gap:12px; padding:13px 16px; border-bottom:1px solid var(--line); }
@@ -1670,5 +1740,51 @@
       }
     })();
   </script>
+
+
+  <script>
+    /* Tải danh sách văn bản từ thư viện văn bản độc lập và chạy cuộn dọc */
+    (async function loadHomepageDocumentTicker(){
+      const host = document.getElementById('homepageDocumentTicker');
+      if (!host || !window.supabase) return;
+      const SUPABASE_URL = 'https://qijfoxuumauvnpdgoxjl.supabase.co';
+      const SUPABASE_ANON_KEY = 'sb_publishable_w5gO3Y-E6DC2tgZG5Jj6eQ_pjzNIIkJ';
+      const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      try {
+        const {data, error} = await db.from('documents')
+          .select('id,title,document_number,document_date,published_at')
+          .eq('status','published')
+          .order('published_at',{ascending:false})
+          .limit(8);
+        if (error) throw error;
+        if (!data || !data.length) {
+          host.replaceChildren(Object.assign(document.createElement('span'), {
+            className:'document-ticker-empty',
+            textContent:'Chưa có văn bản được công bố.'
+          }));
+          return;
+        }
+        const makeItem = doc => {
+          const a=document.createElement('a');
+          a.className='document-ticker-item';
+          a.href='./van-ban.html?id='+encodeURIComponent(doc.id);
+          a.title=doc.title || 'Văn bản đã công bố';
+          a.textContent=(doc.document_number ? doc.document_number+' – ' : '')+(doc.title || 'Văn bản không có tiêu đề');
+          return a;
+        };
+        const first=data.map(makeItem);
+        const second=data.map(makeItem);
+        host.replaceChildren(...first,...second);
+        if (data.length > 1) host.classList.add('is-moving');
+      } catch (error) {
+        console.error('Không tải được danh sách văn bản trang chủ:',error);
+        host.replaceChildren(Object.assign(document.createElement('span'), {
+          className:'document-ticker-empty',
+          textContent:'Chưa tải được danh sách văn bản. Vui lòng chọn Tra cứu văn bản.'
+        }));
+      }
+    })();
+  </script>
+
 </body>
 </html>
