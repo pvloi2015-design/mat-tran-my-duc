@@ -1628,18 +1628,23 @@
     .document-ticker-track {
       display:flex;
       flex-direction:column;
+      flex:0 0 auto;
       will-change:transform;
+      transform:translateY(0);
     }
     .document-ticker-track.is-moving {
-      animation:documentTickerUp 16s linear infinite;
+      animation:documentTickerUp 8s linear infinite !important;
+      animation-play-state:running !important;
     }
-    .document-ticker:hover .document-ticker-track.is-moving {
-      animation-play-state:paused;
+    .document-ticker:hover .document-ticker-track.is-moving,
+    .document-ticker:focus-within .document-ticker-track.is-moving {
+      animation-play-state:paused !important;
     }
     .document-ticker-item {
       display:block;
-      flex:0 0 27px;
-      min-height:27px;
+      flex:0 0 30px;
+      height:30px;
+      min-height:30px;
       padding:5px 2px;
       overflow:hidden;
       color:var(--ink)!important;
@@ -1775,7 +1780,12 @@
         const first=data.map(makeItem);
         const second=data.map(makeItem);
         host.replaceChildren(...first,...second);
-        if (data.length > 1) host.classList.add('is-moving');
+        if (data.length > 1) {
+          host.classList.remove('is-moving');
+          void host.offsetHeight;
+          host.classList.add('is-moving');
+          host.style.animationDuration = Math.max(7, Math.min(12, data.length * 2.5)) + 's';
+        }
       } catch (error) {
         console.error('Không tải được danh sách văn bản trang chủ:',error);
         host.replaceChildren(Object.assign(document.createElement('span'), {
