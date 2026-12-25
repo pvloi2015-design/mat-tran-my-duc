@@ -109,7 +109,7 @@ async function init(){
   if(p.role==='editor'){$('listIntro').textContent='Biên tập viên được xem danh sách video của tất cả tổ chức; quyền công bố và duyệt vẫn thuộc Admin.';$('statusFilter').value='pending';}
   if(p.role==='contributor'){$('listHeading').textContent='Video của đơn vị';$('listIntro').textContent='Bạn chỉ xem và quản lý video do đơn vị mình gửi. Video công khai sẽ xuất hiện sau khi Admin công bố.';}
   if(p.role==='admin'){
-    $('listIntro').textContent='Quản lý video: chỉnh sửa thông tin, sắp xếp thứ tự, duyệt, công bố, chọn video nổi bật, bật/tắt hiển thị trên trang chủ và xóa.';
+    $('listIntro').textContent='Quản lý video: chỉnh sửa thông tin, sắp xếp thứ tự, duyệt, công bố, chọn video nổi bật và bật/tắt hiển thị độc lập tại từng khu vực trang chủ.';
     $('homepageSettingsPanel').hidden=false;
     $('saveHomepageSettingsBtn').addEventListener('click',saveHomepageSettings);
     await loadHomepageSettings();
@@ -176,20 +176,22 @@ function renderVideos(){
  $('videoList').innerHTML=rows.map(v=>{
   const thumb=v.thumbnail_url?`<img class="thumb" src="${safe(v.thumbnail_url)}" alt="Ảnh đại diện">`:`<div class="thumb placeholder">VIDEO</div>`;
   const featured=v.is_featured?'<span class="pill published">Video nổi bật</span>':'';
-  const homepageBadge=v.show_on_homepage===false?'<span class="pill rejected">Đang ẩn khỏi trang chủ</span>':'<span class="pill published">Hiển thị trang chủ</span>';
+  const newsBadge=v.show_in_news_sidebar===false?'<span class="pill rejected">Ẩn bên Tin tức</span>':'<span class="pill published">Hiện bên Tin tức</span>';
+  const sectionBadge=v.show_in_video_section===false?'<span class="pill rejected">Ẩn khu Video hoạt động</span>':'<span class="pill published">Hiện khu Video hoạt động</span>';
   const review=v.review_note?`<div class="review-note">Ghi chú duyệt: ${safe(v.review_note)}</div>`:'';
   let controls='';
   if(profile.role==='admin'){
    controls=`<div class="actions">${v.status!=='published'?`<button class="success" data-act="publish" data-id="${v.id}">Công bố</button>`:`<button class="secondary" data-act="unpublish" data-id="${v.id}">Gỡ công bố</button>`}
    ${v.status==='pending'?`<button class="secondary" data-act="request" data-id="${v.id}">Yêu cầu chỉnh sửa</button><button class="danger" data-act="reject" data-id="${v.id}">Từ chối</button>`:''}
    <button class="secondary" data-act="feature" data-id="${v.id}">${v.is_featured?'Bỏ nổi bật':'Đặt nổi bật'}</button>
-   <button class="secondary" data-act="homepage" data-id="${v.id}">${v.show_on_homepage===false?'Hiện trên trang chủ':'Ẩn khỏi trang chủ'}</button>
+   <button class="secondary" data-act="newsSidebar" data-id="${v.id}">${v.show_in_news_sidebar===false?'Hiện bên Tin tức':'Ẩn bên Tin tức'}</button>
+   <button class="secondary" data-act="videoSection" data-id="${v.id}">${v.show_in_video_section===false?'Hiện khu Video hoạt động':'Ẩn khu Video hoạt động'}</button>
    <button class="secondary" data-act="edit" data-id="${v.id}">Sửa thông tin</button>
    <div class="video-admin-tools"><div class="field"><label>Thứ tự hiển thị</label><input type="number" min="0" max="9999" value="${Number(v.sort_order)||0}" data-sort-id="${v.id}"></div><button class="secondary" data-act="sort" data-id="${v.id}">Lưu thứ tự</button></div>
    <button class="danger" data-act="delete" data-id="${v.id}">Xóa</button></div>`;
   }
   const src=v.source_type==='youtube'?'YouTube':'Tải lên thiết bị';
-  return `<article class="video-row">${thumb}<div><h3>${safe(v.title)}</h3><div class="meta">${safe(orgName(v.organization_id))} · ${safe(v.category||'Chưa phân loại')} · ${src}<br>${new Date(v.created_at).toLocaleString('vi-VN')}</div><span class="pill ${v.status}">${statusName(v.status)}</span>${profile.role==='admin'?homepageBadge:''}${featured}${review}<div class="actions">${v.source_type==='youtube'?`<a class="btn secondary" target="_blank" rel="noopener" href="${safe(v.source_url)}">Mở YouTube</a>`:''}</div>${controls}</div></article>`;
+  return `<article class="video-row">${thumb}<div><h3>${safe(v.title)}</h3><div class="meta">${safe(orgName(v.organization_id))} · ${safe(v.category||'Chưa phân loại')} · ${src}<br>${new Date(v.created_at).toLocaleString('vi-VN')}</div><span class="pill ${v.status}">${statusName(v.status)}</span>${profile.role==='admin'?newsBadge+sectionBadge:''}${featured}${review}<div class="actions">${v.source_type==='youtube'?`<a class="btn secondary" target="_blank" rel="noopener" href="${safe(v.source_url)}">Mở YouTube</a>`:''}</div>${controls}</div></article>`;
  }).join('');
  $('videoList').querySelectorAll('button[data-act]').forEach(b=>b.addEventListener('click',()=>adminAction(b.dataset.act,b.dataset.id,b)));
 }
@@ -260,8 +262,11 @@ async function adminAction(action,id,btn){
     patch={is_featured:true};
    }
   }
-  if(action==='homepage'){
-   patch={show_on_homepage:v.show_on_homepage===false};
+  if(action==='newsSidebar'){
+   patch={show_in_news_sidebar:v.show_in_news_sidebar===false};
+  }
+  if(action==='videoSection'){
+   patch={show_in_video_section:v.show_in_video_section===false};
   }
   if(action==='edit'){
    const title=prompt('Tiêu đề video:',v.title);if(title===null){btn.disabled=false;return;}
@@ -305,8 +310,10 @@ async function adminAction(action,id,btn){
    $('listStatus').textContent='Đã lưu thứ tự hiển thị: '+patch.sort_order+'. Dữ liệu đã được xác nhận từ Supabase.';
   }else if(action==='edit'){
    $('listStatus').textContent='Đã cập nhật thông tin video.';
-  }else if(action==='homepage'){
-   $('listStatus').textContent=patch.show_on_homepage?'Đã bật hiển thị video trên trang chủ.':'Đã ẩn video khỏi trang chủ; video vẫn được giữ trong thư viện.';
+  }else if(action==='newsSidebar'){
+   $('listStatus').textContent=patch.show_in_news_sidebar?'Đã bật video tại khu vực Tin tức.':'Đã ẩn video tại khu vực Tin tức.';
+  }else if(action==='videoSection'){
+   $('listStatus').textContent=patch.show_in_video_section?'Đã bật video tại khu vực Video hoạt động.':'Đã ẩn video tại khu vực Video hoạt động.';
   }
  }catch(e){$('listStatus').textContent='Không thực hiện được thao tác: '+(e.message||'Lỗi không xác định');alert('Không thực hiện được thao tác: '+e.message);}
  finally{btn.disabled=false;}
