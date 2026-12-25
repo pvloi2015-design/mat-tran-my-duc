@@ -5,20 +5,6 @@
 <title>Trang quản trị | Mặt trận xã Mỹ Đức</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f6f9;color:#263445;font-family:Arial,sans-serif}.top{background:#a90000;color:#fff;padding:18px 5%;display:flex;align-items:center;justify-content:space-between;gap:15px}.brand strong{display:block;font-size:18px}.brand span{font-size:12px;opacity:.9}.logout,.btn{border:0;border-radius:7px;padding:10px 14px;font-weight:bold;cursor:pointer}.logout{background:#fff;color:#a00000}.btn{background:#a90000;color:#fff}.btn.secondary{background:#e9edf3;color:#263445}.btn:disabled{opacity:.5;cursor:not-allowed}.wrap{width:min(1150px,94%);margin:26px auto}.welcome,.panel{background:#fff;padding:22px;border-radius:12px;box-shadow:0 2px 10px #0000000a;margin-bottom:18px}.welcome{border-left:5px solid #a90000}.welcome h1{margin:0 0 8px;color:#a00000;font-size:24px}.muted{color:#697586;line-height:1.6}.nav{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0}.nav button{border:1px solid #ddd;background:#fff;padding:11px 15px;border-radius:8px;cursor:pointer;font-weight:bold}.nav button.active{background:#a90000;color:white;border-color:#a90000}.panel h2{margin:0 0 8px;color:#a00000}.hint{background:#fff8e8;border:1px solid #f0dfb4;border-radius:8px;padding:12px;color:#73520b;font-size:14px;line-height:1.5;margin:12px 0}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:720px}th,td{padding:12px 10px;border-bottom:1px solid #edf0f4;text-align:left;font-size:14px}th{background:#f7f8fa;color:#4b5563}select{padding:8px;border:1px solid #cfd5df;border-radius:6px;background:white;max-width:190px}.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#e8f5ec;color:#216e39;font-size:12px}.tag.off{background:#fcebea;color:#a12b25}.actions{display:flex;gap:7px;flex-wrap:wrap}.status{margin-top:14px;font-size:14px;line-height:1.5;color:#475467}.back{display:inline-block;margin:18px 0;color:#a00000;text-decoration:none;font-weight:bold}.hidden{display:none}.field{display:flex;flex-direction:column;gap:6px;margin:12px 0}.field label{font-weight:bold;font-size:14px}.field input,.field textarea{width:100%;padding:11px;border:1px solid #cfd5df;border-radius:7px;font:inherit}.field textarea{min-height:150px;resize:vertical}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.file-list{font-size:13px;color:#475467;line-height:1.7}.post-card{border:1px solid #e5e9ef;border-radius:9px;padding:14px;margin:10px 0}.post-card h3{margin:0 0 7px;color:#263445}.post-meta{font-size:13px;color:#697586}.file-chip{display:inline-block;background:#f0f3f7;border-radius:5px;padding:4px 8px;margin:4px 5px 0 0;font-size:12px}.danger{background:#8b1b1b;color:#fff}@media(max-width:700px){.form-grid{grid-template-columns:1fr}}@media(max-width:600px){.top{align-items:flex-start}.brand strong{font-size:15px}.welcome h1{font-size:20px}}
-
-.editor-shell{border:1px solid #cfd5df;border-radius:8px;overflow:hidden;background:#fff}
-.editor-toolbar{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:8px;background:#f7f8fa;border-bottom:1px solid #e4e7ec}
-.editor-toolbar button{border:1px solid #d8dee8;background:#fff;border-radius:5px;padding:7px 9px;min-height:32px;cursor:pointer;color:#263445;font:inherit;font-size:13px}
-.editor-toolbar button:hover,.editor-toolbar button:focus{background:#fceeee;border-color:#b40000}
-.editor-toolbar select{max-width:150px;font-size:12px}
-.toolbar-separator{height:22px;border-left:1px solid #d7dce4;margin:0 3px}
-.rich-editor{min-height:300px;padding:16px;outline:none;line-height:1.7;font-size:15px;overflow-wrap:anywhere}
-.rich-editor:focus{box-shadow:inset 0 0 0 2px #f4dada}
-.rich-editor:empty:before{content:attr(data-placeholder);color:#98a2b3;pointer-events:none}
-.rich-editor p{margin:0 0 10px}.rich-editor ul,.rich-editor ol{padding-left:28px}
-.editor-note{margin:6px 0 0;color:#697586;font-size:12px}
-@media(max-width:600px){.rich-editor{min-height:240px;padding:12px}.editor-toolbar{gap:4px}.editor-toolbar button{padding:6px 7px}}
-
 [hidden]{display:none!important}
 </style>
 </head>
@@ -74,28 +60,7 @@
 <input type="hidden" id="editingPostId">
 <div class="field"><label for="postTitle">Tiêu đề bài viết *</label><input id="postTitle" maxlength="250" required placeholder="Nhập tiêu đề bài viết"></div>
 <div class="field"><label for="postSummary">Tóm tắt</label><textarea id="postSummary" rows="3" maxlength="1000" placeholder="Tóm tắt nội dung chính"></textarea></div>
-<div class="field"><label for="postContentEditor">Nội dung bài viết *</label>
-<div class="editor-shell">
- <div class="editor-toolbar" role="toolbar" aria-label="Công cụ định dạng nội dung">
-  <button type="button" data-command="bold" title="In đậm"><strong>B</strong></button>
-  <button type="button" data-command="italic" title="In nghiêng"><em>I</em></button>
-  <button type="button" data-command="underline" title="Gạch chân"><u>U</u></button>
-  <span class="toolbar-separator"></span>
-  <button type="button" data-command="insertUnorderedList" title="Danh sách dấu đầu dòng">• Danh sách</button>
-  <button type="button" data-command="insertOrderedList" title="Danh sách đánh số">1. Danh sách</button>
-  <span class="toolbar-separator"></span>
-  <button type="button" data-command="justifyLeft" title="Căn trái">☰</button>
-  <button type="button" data-command="justifyCenter" title="Căn giữa">≡</button>
-  <button type="button" data-command="justifyRight" title="Căn phải">☷</button>
-  <span class="toolbar-separator"></span>
-  <select id="postFontSize" aria-label="Cỡ chữ"><option value="3">Cỡ chữ thường</option><option value="2">Nhỏ</option><option value="4">Lớn</option><option value="5">Rất lớn</option></select>
-  <button type="button" id="removeFormatBtn" title="Xóa định dạng">Xóa định dạng</button>
- </div>
- <div id="postContentEditor" class="rich-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Nội dung bài viết" data-placeholder="Nhập nội dung bài viết..."></div>
- <textarea id="postContent" hidden></textarea>
-</div>
-<p class="editor-note">Bạn có thể dán nội dung từ Word. Hãy kiểm tra lại định dạng trước khi lưu hoặc gửi duyệt.</p>
-</div>
+<div class="field"><label for="postContent">Nội dung bài viết *</label><textarea id="postContent" required placeholder="Nhập nội dung bài viết..."></textarea></div>
 <div class="field"><label for="postFiles">Tài liệu đính kèm (Word, PDF, JPG, PNG, WEBP)</label><input id="postFiles" type="file" multiple accept=".doc,.docx,.pdf,.jpg,.jpeg,.png,.webp,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf,image/jpeg,image/png,image/webp"><div class="file-list" id="selectedFiles">Chưa chọn tệp.</div></div>
 <div class="actions"><button class="btn secondary" type="button" id="saveDraftBtn">Lưu bản nháp</button><button class="btn" type="button" id="submitPostBtn">Gửi bài chờ duyệt</button><button class="btn secondary" type="button" id="resetPostBtn">Làm mới</button></div>
 <div class="status" id="postFormStatus" role="status"></div>
@@ -173,15 +138,6 @@ const ALLOWED_MIMES=new Set(['application/msword','application/vnd.openxmlformat
 function slugify(text){return text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,70)||'bai-viet';}
 function statusLabel(status){return ({draft:'Bản nháp',pending:'Chờ duyệt',revision_required:'Yêu cầu chỉnh sửa',approved:'Đã duyệt',published:'Đã xuất bản',rejected:'Từ chối'})[status]||status;}
 function setupContributor(){
- const editor=document.getElementById('postContentEditor');
- const hiddenContent=document.getElementById('postContent');
- document.querySelectorAll('.editor-toolbar [data-command]').forEach(button=>button.addEventListener('click',()=>{
-  editor.focus();document.execCommand(button.dataset.command,false,null);syncRichContent();
- }));
- document.getElementById('postFontSize').addEventListener('change',event=>{editor.focus();document.execCommand('fontSize',false,event.target.value);syncRichContent();});
- document.getElementById('removeFormatBtn').addEventListener('click',()=>{editor.focus();document.execCommand('removeFormat',false,null);syncRichContent();});
- editor.addEventListener('input',syncRichContent);
- editor.addEventListener('blur',syncRichContent);
  const input=document.getElementById('postFiles');
  input.addEventListener('change',()=>{
   const files=[...input.files];
@@ -192,15 +148,8 @@ function setupContributor(){
  document.getElementById('resetPostBtn').addEventListener('click',resetPostForm);
  document.getElementById('refreshPostsBtn').addEventListener('click',loadMyPosts);
 }
-function syncRichContent(){
- const editor=document.getElementById('postContentEditor');
- const hidden=document.getElementById('postContent');
- if(editor&&hidden)hidden.value=editor.innerHTML.trim();
-}
 function resetPostForm(){
  document.getElementById('postForm').reset();
- document.getElementById('postContentEditor').innerHTML='';
- document.getElementById('postFontSize').value='3';
  document.getElementById('editingPostId').value='';
  document.getElementById('selectedFiles').textContent='Chưa chọn tệp.';
  document.getElementById('postFormStatus').textContent='Đã làm mới biểu mẫu.';
@@ -209,12 +158,10 @@ async function savePost(nextStatus){
  const statusEl=document.getElementById('postFormStatus');
  const title=document.getElementById('postTitle').value.trim();
  const summary=document.getElementById('postSummary').value.trim();
- syncRichContent();
- const content=document.getElementById('postContentEditor').innerHTML.trim();
- const contentText=document.getElementById('postContentEditor').innerText.trim();
+ const content=document.getElementById('postContent').value.trim();
  const postId=document.getElementById('editingPostId').value;
  const files=[...document.getElementById('postFiles').files];
- if(!title||!contentText){statusEl.textContent='Vui lòng nhập tiêu đề và nội dung bài viết.';return;}
+ if(!title||!content){statusEl.textContent='Vui lòng nhập tiêu đề và nội dung bài viết.';return;}
  for(const f of files){
   if(f.size>MAX_FILE_SIZE){statusEl.textContent=`Tệp ${f.name} vượt quá giới hạn 50 MB.`;return;}
   if(!ALLOWED_MIMES.has(f.type)){statusEl.textContent=`Định dạng tệp ${f.name} chưa được hỗ trợ.`;return;}
@@ -279,8 +226,7 @@ async function editPost(id){
  document.getElementById('editingPostId').value=post.id;
  document.getElementById('postTitle').value=post.title||'';
  document.getElementById('postSummary').value=post.summary||'';
- document.getElementById('postContentEditor').innerHTML=post.content||'';
- syncRichContent();
+ document.getElementById('postContent').value=post.content||'';
  document.getElementById('postFormStatus').textContent=`Đang chỉnh sửa bài viết (${statusLabel(post.status)}). Tệp cũ vẫn được giữ nguyên.`;
  window.scrollTo({top:document.getElementById('postForm').getBoundingClientRect().top+window.scrollY-20,behavior:'smooth'});
 }
