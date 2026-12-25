@@ -1938,7 +1938,8 @@
    const img=document.createElement('img');
    img.className='home-video-cover';
    img.alt='Ảnh đại diện video: '+(v.title||'Video hoạt động');
-   img.src=freshUrl(cover);
+   // Dùng nguyên URL đang hiển thị ở thumbnail; không tạo URL mới hoặc thêm cache-buster lần nữa.
+   img.src=cover;
    img.style.cursor='pointer';
    img.addEventListener('click',()=>playVideo(v));
    img.onerror=()=>{
@@ -2012,7 +2013,7 @@
    if(thumb){
     const img=document.createElement('img');
     img.alt='';
-    img.loading='lazy';
+    img.loading='eager';
     img.src=freshUrl(thumb);
     img.onerror=()=>{
      const fallback=document.createElement('div');
