@@ -2004,7 +2004,7 @@
    .select('display_limit,show_featured').eq('id',true).maybeSingle();
   if(settingsError)throw settingsError;
   const showFeatured=settings?.show_featured!==false;
-  const limit=Math.min(12,Math.max(1,Number(settings?.display_limit)||8));
+  const limit=Math.min(12,Math.max(2,Number(settings?.display_limit)||8));
   if(featured)featured.hidden=!showFeatured;
   const layout=player.closest('.homepage-video-layout');
   if(layout)layout.classList.toggle('homepage-video-list-only',!showFeatured);
