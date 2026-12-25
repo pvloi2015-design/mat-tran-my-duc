@@ -1500,62 +1500,28 @@
             card.append(detail);
           }
 
-          host.append(card);
-        }
-
-        // Tổ chức khu Tin tức thành: bài đại diện bên trái và danh sách tin bên cạnh.
-        const newsCards = [...host.querySelectorAll(':scope > .card')];
-        if (newsCards.length) {
-          const featured = newsCards[0];
-          const list = document.createElement('div');
-          list.className = 'news-list-column';
-          list.setAttribute('aria-label','Danh sách tin bài khác');
-
-          const openFullArticle = (article) => {
-            const detail = article.querySelector('.news-detail');
-            const toggle = article.querySelector('.news-more-btn');
-            if (detail) detail.hidden = false;
-            if (toggle) {
-              toggle.textContent = 'Thu gọn';
-              toggle.setAttribute('aria-expanded','true');
+          // Chọn một tin ở cột giữa: đưa tin đó lên khung bài đại diện bên trái.
+          card.addEventListener('click', (event) => {
+            if (event.target.closest('a, button, video, audio')) return;
+            if (card === host.firstElementChild) return;
+            const previousFeatured = host.firstElementChild;
+            const previousDetail = previousFeatured?.querySelector('.news-detail');
+            const previousToggle = previousFeatured?.querySelector('.news-more-btn');
+            if (previousDetail) previousDetail.hidden = true;
+            if (previousToggle) {
+              previousToggle.textContent = 'Xem chi tiết';
+              previousToggle.setAttribute('aria-expanded', 'false');
             }
-          };
-
-          // Bài đại diện có nút xem chi tiết; các bài được chọn từ danh sách
-          // sẽ mở toàn văn ngay tại khung lớn bên trái.
-          for (const item of newsCards.slice(1)) {
-            item.classList.add('news-list-item');
-            item.setAttribute('tabindex','0');
-            item.setAttribute('role','button');
-            item.setAttribute('aria-label','Xem bài viết: ' + (item.querySelector('h3')?.textContent || 'Tin hoạt động'));
-            item.addEventListener('click',(event) => {
-              if (event.target.closest('.news-more-btn')) return;
-              const currentFeatured = host.querySelector(':scope > .card.news-featured');
-              if (currentFeatured) {
-                currentFeatured.classList.remove('news-featured');
-                currentFeatured.classList.add('news-list-item');
-                currentFeatured.setAttribute('tabindex','0');
-                currentFeatured.setAttribute('role','button');
-                list.append(currentFeatured);
-              }
-              item.remove();
-              item.classList.remove('news-list-item');
-              item.classList.add('news-featured');
-              item.removeAttribute('tabindex');
-              item.removeAttribute('role');
-              host.insertBefore(item,list);
-              openFullArticle(item);
-            });
-            item.addEventListener('keydown',(event) => {
-              if (event.key === 'Enter' || event.key === ' ') {
-                event.preventDefault();
-                item.click();
-              }
-            });
-            list.append(item);
-          }
-          featured.classList.add('news-featured');
-          host.replaceChildren(featured,list);
+            host.insertBefore(card, previousFeatured);
+            const selectedDetail = card.querySelector('.news-detail');
+            const selectedToggle = card.querySelector('.news-more-btn');
+            if (selectedDetail) selectedDetail.hidden = false;
+            if (selectedToggle) {
+              selectedToggle.textContent = 'Thu gọn';
+              selectedToggle.setAttribute('aria-expanded', 'true');
+            }
+          });
+          host.append(card);
         }
         // Banner được nạp riêng từ cấu hình quản trị Supabase.
       } catch (error) {
@@ -1843,46 +1809,120 @@
     @media(max-width:520px){.homepage-video-list{grid-template-columns:1fr}.homepage-video-item{grid-template-columns:100px minmax(0,1fr)}.homepage-video-item img,.homepage-video-thumb-fallback{width:100px;height:58px;object-fit:contain}}
 
 
-    /* Tin tức: bài đại diện, danh sách bài chọn và tiện ích bên phải. */
-    @media (min-width:1001px) {
-      #publishedNewsList { display:contents !important; }
-      #publishedNewsList > .news-featured { grid-column:1 !important; grid-row:2 / span 5 !important; display:flex !important; flex-direction:column; align-self:start; padding:12px !important; }
-      #publishedNewsList > .news-featured .news-card-layout { display:flex !important; flex-direction:column; gap:12px; }
-      #publishedNewsList > .news-featured .news-thumb-link { width:100%; aspect-ratio:16/9; max-height:360px; }
-      #publishedNewsList > .news-featured .news-card-text h3 { font-size:19px; line-height:1.4; }
-      #publishedNewsList > .news-featured .news-card-text p { font-size:13px; line-height:1.6; }
-      #publishedNewsList > .news-featured .news-full { font-size:14px; line-height:1.75; }
-      #publishedNewsList > .news-list-column { grid-column:2; grid-row:2 / span 5; display:flex; flex-direction:column; gap:9px; min-width:0; }
-      #publishedNewsList .news-list-item { display:grid !important; grid-template-columns:minmax(92px,38%) minmax(0,1fr); align-items:center; gap:10px; min-height:90px; padding:8px !important; cursor:pointer; transition:background .15s ease,border-color .15s ease; }
-      #publishedNewsList .news-list-item:hover, #publishedNewsList .news-list-item:focus { background:#fff8f3; border-color:#c98a60; outline:none; }
-      #publishedNewsList .news-list-item .news-card-layout { display:contents !important; }
-      #publishedNewsList .news-list-item .news-thumb-link { grid-column:1; grid-row:1; width:100%; aspect-ratio:4/3; }
-      #publishedNewsList .news-list-item .news-card-text { grid-column:2; grid-row:1; }
-      #publishedNewsList .news-list-item .news-card-text h3 { font-size:12px; line-height:1.4; margin:0; }
-      #publishedNewsList .news-list-item .news-card-text p { font-size:10px; line-height:1.4; margin-top:4px; }
-      #publishedNewsList .news-list-item .news-card-text .tag { font-size:8px; margin-bottom:3px; }
-      #publishedNewsList .news-list-item > .news-detail, #publishedNewsList .news-list-item .news-more-btn { display:none !important; }
+    /* BỐ CỤC TIN TỨC 3 CỘT: bài đại diện | danh sách tin | tiện ích */
+    @media (min-width: 1001px) {
+      #tin-moi.portal-section {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1.25fr) minmax(260px, .92fr) minmax(220px, .82fr) !important;
+        column-gap: 14px !important;
+        row-gap: 12px !important;
+        align-items: start !important;
+      }
+      #tin-moi.portal-section > .section-heading {
+        grid-column: 1 / -1 !important;
+        grid-row: 1 !important;
+      }
+      #tin-moi #publishedNewsList {
+        display: grid !important;
+        grid-column: 1 / 3 !important;
+        grid-row: 2 !important;
+        grid-template-columns: minmax(0, 1.25fr) minmax(250px, .92fr) !important;
+        grid-auto-flow: row !important;
+        gap: 10px !important;
+        align-items: start !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+      }
+      #tin-moi #publishedNewsList > .card {
+        display: block !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        padding: 10px !important;
+        grid-column: 2 !important;
+        grid-row: auto !important;
+        cursor: pointer;
+        transition: border-color .18s ease, box-shadow .18s ease;
+      }
+      #tin-moi #publishedNewsList > .card:hover {
+        border-color: #b56a35 !important;
+        box-shadow: 0 3px 12px #1c2b3a14 !important;
+      }
+      #tin-moi #publishedNewsList > .card:first-child {
+        grid-column: 1 !important;
+        grid-row: 1 / span 20 !important;
+        cursor: default;
+        padding: 12px !important;
+      }
+      #tin-moi #publishedNewsList > .card:first-child .news-card-layout {
+        display: block !important;
+      }
+      #tin-moi #publishedNewsList > .card:first-child .news-thumb-link {
+        display: block !important;
+        width: 100% !important;
+        max-height: 310px !important;
+        overflow: hidden !important;
+        margin-bottom: 10px !important;
+      }
+      #tin-moi #publishedNewsList > .card:first-child .news-thumb {
+        display: block !important;
+        width: 100% !important;
+        height: 290px !important;
+        object-fit: cover !important;
+      }
+      #tin-moi #publishedNewsList > .card:first-child .news-card-text h3 {
+        font-size: clamp(17px, 1.35vw, 21px) !important;
+        line-height: 1.35 !important;
+        margin: 5px 0 8px !important;
+      }
+      #tin-moi #publishedNewsList > .card:not(:first-child) .news-card-layout {
+        display: grid !important;
+        grid-template-columns: 112px minmax(0, 1fr) !important;
+        gap: 10px !important;
+        align-items: center !important;
+      }
+      #tin-moi #publishedNewsList > .card:not(:first-child) .news-thumb-link {
+        display: block !important;
+        width: 112px !important;
+        height: 82px !important;
+        max-height: 82px !important;
+        overflow: hidden !important;
+        margin: 0 !important;
+      }
+      #tin-moi #publishedNewsList > .card:not(:first-child) .news-thumb {
+        display: block !important;
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: cover !important;
+      }
+      #tin-moi #publishedNewsList > .card:not(:first-child) .news-card-text h3 {
+        font-size: 13px !important;
+        line-height: 1.4 !important;
+        margin: 3px 0 !important;
+      }
+      #tin-moi #publishedNewsList > .card:not(:first-child) .news-card-text p,
+      #tin-moi #publishedNewsList > .card:not(:first-child) .news-more-btn,
+      #tin-moi #publishedNewsList > .card:not(:first-child) > .news-detail {
+        display: none !important;
+      }
+      #tin-moi .portal-sidebar {
+        display: grid !important;
+        grid-column: 3 !important;
+        grid-row: 2 !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        align-content: start !important;
+        gap: 12px !important;
+        margin: 0 !important;
+        min-width: 0 !important;
+      }
+      #tin-moi .portal-sidebar .portal-sidebox {
+        grid-column: auto !important;
+        grid-row: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+      }
     }
-    @media (max-width:1000px) {
-      #publishedNewsList { display:contents !important; }
-      #publishedNewsList > .news-featured { grid-column:1 !important; grid-row:2 / span 5 !important; }
-      #publishedNewsList > .news-list-column { grid-column:2; grid-row:2 / span 5; display:flex; flex-direction:column; gap:9px; }
-      #publishedNewsList .news-list-item { display:grid; grid-template-columns:95px minmax(0,1fr); gap:9px; cursor:pointer; }
-      #publishedNewsList .news-list-item .news-card-layout { display:contents; }
-      #publishedNewsList .news-list-item .news-thumb-link { grid-column:1; grid-row:1; width:95px; }
-      #publishedNewsList .news-list-item .news-card-text { grid-column:2; grid-row:1; }
-      #publishedNewsList .news-list-item .news-card-text h3 { font-size:12px; }
-      #publishedNewsList .news-list-item > .news-detail { display:none !important; }
-    }
-    @media (max-width:650px) {
-      #publishedNewsList { display:grid !important; grid-template-columns:1fr !important; gap:10px; }
-      #publishedNewsList > .news-featured, #publishedNewsList > .news-list-column { grid-column:auto !important; grid-row:auto !important; }
-      #publishedNewsList > .news-list-column { display:flex; flex-direction:column; gap:9px; }
-      #publishedNewsList .news-list-item { display:grid !important; grid-template-columns:105px minmax(0,1fr); }
-      #publishedNewsList .news-list-item .news-card-layout { display:contents !important; }
-      #publishedNewsList .news-list-item .news-thumb-link { width:105px; }
-    }
-</style>
+
+  </style>
 
 
   <script>
