@@ -133,9 +133,9 @@
     .portal-sidebox a { color:var(--red); font-weight:700; font-size:12px; text-decoration:none; }
     /* Chỉ áp dụng cho thẻ video nhỏ trong thanh bên khu vực tin tức. */
     .portal-video-teaser .portal-video-teaser-content{margin:7px 0 9px;min-width:0}
-    .portal-video-teaser .portal-video-teaser-play{position:relative;display:block;width:100%;height:112px;padding:0;overflow:hidden;border:0;border-radius:5px;background:#20242b;cursor:pointer}
+    .portal-video-teaser .portal-video-teaser-play{position:relative;display:block;width:100%;height:auto;aspect-ratio:16/9;min-height:170px;padding:0;overflow:hidden;border:0;border-radius:5px;background:#20242b;cursor:pointer}
     .portal-video-teaser .portal-video-teaser-play img{display:block;width:100%;height:100%;object-fit:cover}
-    .portal-video-teaser .portal-video-teaser-play iframe,.portal-video-teaser .portal-video-teaser-play video{position:absolute;inset:0;width:100%;height:100%;min-height:112px;border:0;background:#111;object-fit:contain}
+    .portal-video-teaser .portal-video-teaser-play iframe,.portal-video-teaser .portal-video-teaser-play video{position:absolute;inset:0;width:100%;height:100%;min-height:0;border:0;background:#111;object-fit:contain}
     .portal-video-teaser .portal-video-teaser-play::after{content:"▶";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#a00000e8;color:#fff;font-size:17px;box-shadow:0 2px 8px #0005}
     .portal-video-teaser .portal-video-teaser-title{display:block;margin:7px 0 3px;color:#8b0000;font-size:12px;font-weight:700;line-height:1.4}
     .portal-video-teaser .portal-video-teaser-meta{display:block;color:var(--muted);font-size:10px;line-height:1.4}
