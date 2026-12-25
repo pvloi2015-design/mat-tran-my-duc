@@ -422,16 +422,15 @@ async function loadReviewQueue(){
 }
 async function reviewPost(postId,action,comment){
  if(!['approved','revision_required','rejected'].includes(action))throw new Error('Trạng thái kiểm duyệt không hợp lệ.');
- const {data:updated,error:updateError}=await client.from('posts')
-  .update({status:action,reviewed_by:currentUser.id,reviewed_at:new Date().toISOString(),updated_at:new Date().toISOString()})
-  .eq('id',postId).in('status',['pending','revision_required']).select('id,status').maybeSingle();
- if(updateError)throw updateError;
- if(!updated)throw new Error('Bài viết không còn ở trạng thái có thể kiểm duyệt hoặc anh không có quyền cập nhật.');
- const {error:logError}=await client.from('post_reviews').insert({post_id:postId,reviewer_id:currentUser.id,action,comment:comment||null});
- if(logError)throw new Error('Bài viết đã đổi trạng thái nhưng chưa ghi được lịch sử kiểm duyệt: '+logError.message);
+ const {data,error}=await client.rpc('review_post',{
+  p_post_id:postId,
+  p_action:action,
+  p_comment:comment||null
+ });
+ if(error)throw error;
+ if(!data)throw new Error('Hệ thống chưa xác nhận kết quả kiểm duyệt bài viết.');
  await loadReviewQueue();
 }
-
 async function callAdminFunction(body){
   const {data:{session}} = await client.auth.getSession();
   if(!session?.access_token) throw new Error('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
