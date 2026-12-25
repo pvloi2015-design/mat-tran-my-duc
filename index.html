@@ -131,6 +131,15 @@
     .portal-sidebox h3 { margin:0 0 8px; color:#8b3510; font-size:14px; }
     .portal-sidebox p { margin:0; color:var(--muted); font-size:12px; }
     .portal-sidebox a { color:var(--red); font-weight:700; font-size:12px; text-decoration:none; }
+    /* Chỉ áp dụng cho thẻ video nhỏ trong thanh bên khu vực tin tức. */
+    .portal-video-teaser .portal-video-teaser-content{margin:7px 0 9px;min-width:0}
+    .portal-video-teaser .portal-video-teaser-play{position:relative;display:block;width:100%;height:112px;padding:0;overflow:hidden;border:0;border-radius:5px;background:#20242b;cursor:pointer}
+    .portal-video-teaser .portal-video-teaser-play img{display:block;width:100%;height:100%;object-fit:cover}
+    .portal-video-teaser .portal-video-teaser-play::after{content:"▶";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#a00000e8;color:#fff;font-size:17px;box-shadow:0 2px 8px #0005}
+    .portal-video-teaser .portal-video-teaser-title{display:block;margin:7px 0 3px;color:#8b0000;font-size:12px;font-weight:700;line-height:1.4}
+    .portal-video-teaser .portal-video-teaser-meta{display:block;color:var(--muted);font-size:10px;line-height:1.4}
+    .portal-video-teaser .portal-video-teaser-empty{font-size:11px;color:var(--muted);margin:4px 0 8px}
+
     .main-nav {
       background: var(--red);
       box-shadow: 0 2px 5px #00000012;
@@ -1042,7 +1051,13 @@
             </div>
           </div>
         </div>
-        <div class="portal-sidebox"><h3>▣ VIDEO HOẠT ĐỘNG</h3><p>Video tuyên truyền, hoạt động nổi bật và các phong trào tại địa phương.</p><a href="#thu-vien">Xem thư viện ›</a></div>
+        <div class="portal-sidebox portal-video-teaser" id="portalVideoTeaserBox">
+          <h3>▣ VIDEO HOẠT ĐỘNG</h3>
+          <div class="portal-video-teaser-content" id="portalVideoTeaserContent">
+            <p>Đang tải video hoạt động...</p>
+          </div>
+          <a href="#thu-vien">Xem thư viện ›</a>
+        </div>
       </div>
     </section>
 
@@ -2054,6 +2069,38 @@
    item.addEventListener('click',()=>playVideo(v));
    list.append(item);
   });
+
+  // Hiển thị video mới nhất trong thẻ nhỏ bên phải khu vực tin tức.
+  const teaser=document.getElementById('portalVideoTeaserContent');
+  if(teaser){
+   teaser.replaceChildren();
+   const v=rows[0];
+   const thumb=thumbnailFor(v);
+   if(thumb){
+    const playButton=document.createElement('button');
+    playButton.type='button';
+    playButton.className='portal-video-teaser-play';
+    playButton.setAttribute('aria-label','Phát video: '+(v.title||'Video hoạt động'));
+    const image=document.createElement('img');
+    image.alt='Ảnh đại diện '+(v.title||'video hoạt động');
+    image.src=freshUrl(thumb);
+    image.onerror=()=>{image.remove();playButton.textContent='▶ Phát video';};
+    playButton.append(image);
+    playButton.addEventListener('click',()=>{
+     document.getElementById('thu-vien')?.scrollIntoView({behavior:'smooth',block:'center'});
+     playVideo(v);
+    });
+    teaser.append(playButton);
+   }
+   const teaserTitle=document.createElement('span');
+   teaserTitle.className='portal-video-teaser-title';
+   teaserTitle.textContent=v.title||'Video hoạt động Mặt trận';
+   const teaserMeta=document.createElement('span');
+   teaserMeta.className='portal-video-teaser-meta';
+   teaserMeta.textContent=(orgNames.get(v.organization_id)||'Mặt trận xã Mỹ Đức')+
+    (v.published_at?' · '+new Date(v.published_at).toLocaleDateString('vi-VN'):'');
+   teaser.append(teaserTitle,teaserMeta);
+  }
 
   // Render the same row and same thumbnail resolver as the first item in the side list.
   if(showFeatured)showCover(rows[0],list.querySelector('.homepage-video-item img'));
