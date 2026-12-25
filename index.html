@@ -1290,6 +1290,31 @@
         el.textContent = value || '';
         return el;
       };
+      // Chỉ cho phép các thẻ định dạng nội dung an toàn do trình soạn thảo tạo ra.
+      const safeNewsHtml = (html) => {
+        const allowed = new Set(['P','DIV','BR','STRONG','B','EM','I','U','UL','OL','LI','BLOCKQUOTE','H1','H2','H3','H4','A','SPAN']);
+        const doc = new DOMParser().parseFromString(String(html || ''), 'text/html');
+        const clean = (node) => {
+          for (const child of [...node.childNodes]) {
+            if (child.nodeType === Node.ELEMENT_NODE) {
+              if (!allowed.has(child.tagName)) {
+                child.replaceWith(...child.childNodes);
+                continue;
+              }
+              const rawHref = child.tagName === 'A' ? child.getAttribute('href') : null;
+              for (const attr of [...child.attributes]) child.removeAttribute(attr.name);
+              if (child.tagName === 'A' && rawHref && /^(https?:|mailto:)/i.test(rawHref)) {
+                child.setAttribute('href', rawHref);
+                child.setAttribute('target', '_blank');
+                child.setAttribute('rel', 'noopener noreferrer');
+              }
+              clean(child);
+            } else if (child.nodeType !== Node.TEXT_NODE) child.remove();
+          }
+        };
+        clean(doc.body);
+        return doc.body.innerHTML;
+      };
 
       try {
         const [{data: posts, error: postError}, {data: orgs, error: orgError}] = await Promise.all([
@@ -1390,7 +1415,11 @@
           detail.className = 'news-detail';
           detail.hidden = true;
           if (body.length > 220) {
-            detail.append(makeText('p','news-full',body));
+            const full = document.createElement('div');
+            full.className = 'news-full';
+            // Nội dung định dạng từ trình soạn thảo được làm sạch trước khi hiển thị.
+            full.innerHTML = safeNewsHtml(body);
+            detail.append(full);
           }
 
           const attachmentBox = document.createElement('div');
