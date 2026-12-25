@@ -801,100 +801,86 @@
       padding-bottom:9px;
       border-bottom:2px solid #a65a25;
     }
-    #publishedNewsList { display:contents; }
-    #publishedNewsList .card {
+    #publishedNewsList {
+      grid-column:1 / span 2;
+      display:grid;
+      grid-template-columns:minmax(0,1.45fr) minmax(240px,.95fr);
+      gap:14px;
+      align-items:start;
+      min-width:0;
+    }
+    #publishedNewsList .news-feature-card {
+      grid-column:1;
       min-width:0;
       padding:12px;
-      border-radius:3px;
+      border:1px solid var(--line);
+      border-radius:4px;
+      background:#fff;
       box-shadow:0 2px 8px #1c2b3a0b;
     }
-    #publishedNewsList .card:first-child {
-      grid-column:1;
-      grid-row:2 / span 4;
-      display:flex;
-      flex-direction:column;
-      gap:8px;
-    }
-    #publishedNewsList[data-count="1"] .card:first-child {
-      grid-column:1 / span 2;
-      grid-row:2;
-      display:block;
-    }
-    #publishedNewsList[data-count="1"] .card:first-child .news-card-layout {
-      display:grid;
-      grid-template-columns:minmax(280px, 1.05fr) minmax(260px, .95fr);
-      align-items:start;
-      gap:16px;
-    }
-    #publishedNewsList[data-count="1"] .card:first-child .news-thumb-link {
-      width:100%;
-      aspect-ratio:4/3;
-    }
-    #publishedNewsList[data-count="1"] .card:first-child .news-card-text h3 {
-      font-size:19px;
-      line-height:1.45;
-    }
-    #publishedNewsList[data-count="1"] .card:first-child .news-detail,
-    #publishedNewsList[data-count="1"] .card:first-child .news-more-btn {
-      margin-top:10px;
-    }
-    #publishedNewsList .card:first-child .news-card-layout {
+    #publishedNewsList .news-feature-card .news-card-layout {
       display:flex;
       flex-direction:column;
       gap:10px;
     }
-    #publishedNewsList .card:first-child .news-thumb-link {
+    #publishedNewsList .news-feature-card .news-thumb-link {
       width:100%;
       aspect-ratio:16/10;
       border-radius:2px;
     }
-    #publishedNewsList .card:first-child .news-card-text h3 {
-      font-size:17px;
-      line-height:1.4;
+    #publishedNewsList .news-feature-card .news-card-text h3 {
+      font-size:19px;
+      line-height:1.45;
     }
-    #publishedNewsList .card:first-child .news-card-text .tag { margin-bottom:5px; }
-    #publishedNewsList .card:not(:first-child) {
+    #publishedNewsList .news-feature-card .news-detail {
+      margin-top:12px;
+    }
+    #publishedNewsList .news-list {
       grid-column:2;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      min-width:0;
+    }
+    #publishedNewsList .news-list .card {
       display:grid;
-      grid-template-columns:minmax(105px, 42%) minmax(0,1fr);
+      grid-template-columns:minmax(105px,42%) minmax(0,1fr);
       align-items:center;
       gap:10px;
-      padding:10px;
       min-height:116px;
+      padding:10px;
+      border:1px solid var(--line);
+      border-radius:4px;
+      background:#fff;
       cursor:pointer;
-      transition:box-shadow .18s ease, border-color .18s ease, transform .18s ease;
+      transition:box-shadow .18s ease,border-color .18s ease;
     }
-    #publishedNewsList .card:not(:first-child):hover,
-    #publishedNewsList .card:not(:first-child):focus-within {
+    #publishedNewsList .news-list .card:hover,
+    #publishedNewsList .news-list .card:focus-visible {
       border-color:#b66a35;
       box-shadow:0 4px 14px #1c2b3a18;
+      outline:none;
     }
-    #publishedNewsList .card:not(:first-child) .news-card-layout {
-      display:contents;
-    }
-    #publishedNewsList .card:not(:first-child) .news-thumb-link {
+    #publishedNewsList .news-list .news-card-layout { display:contents; }
+    #publishedNewsList .news-list .news-thumb-link {
       grid-column:1;
-      grid-row:1 / span 2;
-      width:112px;
+      width:100%;
       aspect-ratio:4/3;
       border-radius:2px;
     }
-    #publishedNewsList .card:not(:first-child) .news-card-text { grid-column:2; }
-    #publishedNewsList .card:not(:first-child) .news-card-text h3 {
-      font-size:12px;
-      line-height:1.35;
-      margin-bottom:4px;
+    #publishedNewsList .news-list .news-card-text { grid-column:2; min-width:0; }
+    #publishedNewsList .news-list .news-card-text h3 {
+      margin:0;
+      font-size:15px;
+      line-height:1.45;
     }
-    #publishedNewsList .card:not(:first-child) .news-card-text .tag {
-      font-size:8px;
-      margin-bottom:4px;
-    }
-    #publishedNewsList .card:not(:first-child) .news-card-text p {
+    #publishedNewsList .news-list .news-card-text .tag {
+      margin-bottom:5px;
       font-size:10px;
-      line-height:1.4;
     }
-    #publishedNewsList .card:not(:first-child) > .news-detail,
-    #publishedNewsList .card:not(:first-child) > .news-more-btn { grid-column:1 / -1; }
+    #publishedNewsList .news-list .news-card-text p { display:none; }
+    #publishedNewsList .news-list .news-detail,
+    #publishedNewsList .news-list .news-more-btn { display:none !important; }
     .portal-sidebar { display:contents; }
     .portal-sidebox {
       grid-column:3;
@@ -974,20 +960,12 @@
     @media(max-width:650px) {
       .portal-section { display:block; }
       #publishedNewsList { display:grid; grid-template-columns:1fr; gap:12px; }
-      #publishedNewsList .card:first-child,
-      #publishedNewsList .card:not(:first-child) {
-        display:block;
-        grid-column:auto;
-        grid-row:auto;
+      #publishedNewsList .news-feature-card,
+      #publishedNewsList .news-list { grid-column:1; }
+      #publishedNewsList .news-list .card {
+        display:grid;
+        grid-template-columns:minmax(100px,34%) minmax(0,1fr);
       }
-      #publishedNewsList[data-count="1"] .card:first-child .news-card-layout {
-        grid-template-columns:1fr;
-      }
-      #publishedNewsList .card:first-child .news-card-layout { display:grid; grid-template-columns:38% minmax(0,1fr); }
-      #publishedNewsList .card:first-child .news-thumb-link { width:auto; }
-      #publishedNewsList .card:not(:first-child) { display:block; }
-      #publishedNewsList .card:not(:first-child) .news-card-layout { display:grid; grid-template-columns:100px minmax(0,1fr); }
-      #publishedNewsList .card:not(:first-child) .news-thumb-link { width:100px; }
       .portal-sidebar { display:grid; grid-template-columns:1fr; margin-top:14px; }
       .portal-sidebox { grid-column:auto!important; grid-row:auto!important; margin-bottom:10px; }
       .quick-access { grid-template-columns:1fr; gap:9px; }
@@ -1557,77 +1535,99 @@
           host.append(card);
         }
 
-        // Bài đầu tiên là khung bài đại diện; các bài nhỏ ở giữa mở toàn bài trong khung này.
-        const featureCard = host.querySelector('.card:first-child');
+        // Tách rõ khung bài lớn bên trái và danh sách bài lựa chọn ở cột giữa.
+        const renderedCards = [...host.querySelectorAll(':scope > .card')];
+        host.replaceChildren();
+        host.classList.add('news-columns');
+
+        const featureCard = renderedCards[0] || null;
+        const list = document.createElement('div');
+        list.className = 'news-list';
+
         if (featureCard) {
-          const featureLayout = featureCard.querySelector('.news-card-layout');
+          featureCard.classList.add('news-feature-card');
+          host.append(featureCard);
           const featureDetail = featureCard.querySelector('.news-detail');
-          const featureText = featureCard.querySelector('.news-card-text');
-          if (featureDetail) featureDetail.hidden = false;
           const featureToggle = featureCard.querySelector('.news-more-btn');
+          if (featureDetail) featureDetail.hidden = true;
           if (featureToggle) {
             featureToggle.textContent = 'Xem chi tiết';
-            featureToggle.setAttribute('aria-expanded','true');
-            featureToggle.addEventListener('click', () => {
-              if (featureDetail) featureDetail.hidden = !featureDetail.hidden;
-              featureToggle.textContent = featureDetail && featureDetail.hidden ? 'Xem chi tiết' : 'Thu gọn';
-              featureToggle.setAttribute('aria-expanded',String(!featureDetail?.hidden));
+            featureToggle.hidden = false;
+            featureToggle.setAttribute('aria-expanded','false');
+          }
+        }
+        host.append(list);
+
+        const secondaryCards = renderedCards.slice(1);
+        secondaryCards.forEach((smallCard) => {
+          list.append(smallCard);
+          smallCard.setAttribute('role','button');
+          smallCard.setAttribute('tabindex','0');
+          smallCard.setAttribute('aria-label','Xem toàn bộ bài viết ở khung bài lớn');
+          const smallDetail = smallCard.querySelector('.news-detail');
+          const smallToggle = smallCard.querySelector('.news-more-btn');
+          if (smallDetail) smallDetail.hidden = true;
+          if (smallToggle) smallToggle.hidden = true;
+
+          const showInFeature = () => {
+            if (!featureCard) return;
+            const featureLayout = featureCard.querySelector('.news-card-layout');
+            const featureText = featureCard.querySelector('.news-card-text');
+            const featureDetail = featureCard.querySelector('.news-detail');
+            const featureToggle = featureCard.querySelector('.news-more-btn');
+            const sourceLayout = smallCard.querySelector('.news-card-layout');
+            const sourceText = smallCard.querySelector('.news-card-text');
+            const sourceDetail = smallCard.querySelector('.news-detail');
+            if (!featureLayout || !featureText || !featureDetail || !sourceLayout || !sourceText) return;
+
+            const sourceImage = sourceLayout.querySelector('.news-thumb-link');
+            const targetImage = featureLayout.querySelector('.news-thumb-link');
+            if (sourceImage && targetImage) targetImage.replaceWith(sourceImage.cloneNode(true));
+            else if (sourceImage && !targetImage) featureLayout.prepend(sourceImage.cloneNode(true));
+            else if (!sourceImage && targetImage) targetImage.remove();
+
+            const sourceTag = sourceText.querySelector('.tag');
+            const sourceTitle = sourceText.querySelector('h3');
+            const sourceDate = sourceText.querySelector('p');
+            const targetTag = featureText.querySelector('.tag');
+            const targetTitle = featureText.querySelector('h3');
+            const targetDate = featureText.querySelector('p');
+            if (sourceTag && targetTag) targetTag.textContent = sourceTag.textContent;
+            if (sourceTitle && targetTitle) targetTitle.textContent = sourceTitle.textContent;
+            if (sourceDate && targetDate) targetDate.textContent = sourceDate.textContent;
+
+            featureDetail.replaceChildren(...(sourceDetail ? [...sourceDetail.childNodes].map(node => node.cloneNode(true)) : []));
+            featureDetail.hidden = false;
+            if (featureToggle) {
+              featureToggle.hidden = false;
+              featureToggle.textContent = 'Thu gọn';
+              featureToggle.setAttribute('aria-expanded','true');
+            }
+            featureCard.scrollIntoView({behavior:'smooth',block:'nearest'});
+          };
+
+          smallCard.addEventListener('click',(event) => {
+            if (event.target.closest('a')) return;
+            showInFeature();
+          });
+          smallCard.addEventListener('keydown',(event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              showInFeature();
+            }
+          });
+        });
+
+        if (featureCard) {
+          const featureDetail = featureCard.querySelector('.news-detail');
+          const featureToggle = featureCard.querySelector('.news-more-btn');
+          if (featureToggle && featureDetail) {
+            featureToggle.addEventListener('click',() => {
+              featureDetail.hidden = !featureDetail.hidden;
+              featureToggle.textContent = featureDetail.hidden ? 'Xem chi tiết' : 'Thu gọn';
+              featureToggle.setAttribute('aria-expanded',String(!featureDetail.hidden));
             });
           }
-
-          const secondaryCards = [...host.querySelectorAll('.card')].slice(1);
-          secondaryCards.forEach((smallCard) => {
-            smallCard.setAttribute('role','button');
-            smallCard.setAttribute('tabindex','0');
-            smallCard.setAttribute('aria-label','Mở bài viết trong khung bài đại diện');
-            const smallDetail = smallCard.querySelector('.news-detail');
-            const smallToggle = smallCard.querySelector('.news-more-btn');
-            if (smallToggle) smallToggle.hidden = true;
-            if (smallDetail) smallDetail.hidden = true;
-
-            const showInFeature = () => {
-              const smallLayout = smallCard.querySelector('.news-card-layout');
-              const smallText = smallCard.querySelector('.news-card-text');
-              if (!smallLayout || !smallText || !featureLayout || !featureText || !featureDetail) return;
-              const sourceImage = smallLayout.querySelector('.news-thumb-link');
-              const targetImage = featureLayout.querySelector('.news-thumb-link');
-              if (sourceImage && targetImage) targetImage.replaceWith(sourceImage.cloneNode(true));
-              else if (sourceImage && !targetImage) featureLayout.prepend(sourceImage.cloneNode(true));
-              else if (!sourceImage && targetImage) targetImage.remove();
-
-              const sourceTag = smallText.querySelector('.tag');
-              const sourceTitle = smallText.querySelector('h3');
-              const sourceDate = smallText.querySelector('p');
-              const targetTag = featureText.querySelector('.tag');
-              const targetTitle = featureText.querySelector('h3');
-              const targetDate = featureText.querySelector('p');
-              if (sourceTag && targetTag) targetTag.textContent = sourceTag.textContent;
-              if (sourceTitle && targetTitle) targetTitle.textContent = sourceTitle.textContent;
-              if (sourceDate && targetDate) targetDate.textContent = sourceDate.textContent;
-
-              const sourceDetail = smallCard.querySelector('.news-detail');
-              if (sourceDetail) {
-                featureDetail.replaceChildren(...[...sourceDetail.childNodes].map(node => node.cloneNode(true)));
-              } else featureDetail.replaceChildren();
-              featureDetail.hidden = false;
-              if (featureToggle) {
-                featureToggle.hidden = false;
-                featureToggle.textContent = 'Thu gọn';
-                featureToggle.setAttribute('aria-expanded','true');
-              }
-              featureCard.scrollIntoView({behavior:'smooth',block:'nearest'});
-            };
-            smallCard.addEventListener('click',(event) => {
-              if (event.target.closest('a')) return;
-              showInFeature();
-            });
-            smallCard.addEventListener('keydown',(event) => {
-              if (event.key === 'Enter' || event.key === ' ') {
-                event.preventDefault();
-                showInFeature();
-              }
-            });
-          });
         }
         // Banner được nạp riêng từ cấu hình quản trị Supabase.
       } catch (error) {
