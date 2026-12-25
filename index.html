@@ -2010,8 +2010,9 @@
   if(layout)layout.classList.toggle('homepage-video-list-only',!showFeatured);
 
   const {data:videos,error}=await db.from('videos')
-   .select('id,title,description,category,organization_id,source_type,source_url,storage_path,thumbnail_url,thumbnail_path,published_at,is_featured,sort_order,updated_at')
+   .select('id,title,description,category,organization_id,source_type,source_url,storage_path,thumbnail_url,thumbnail_path,published_at,is_featured,show_on_homepage,sort_order,updated_at')
    .eq('status','published')
+   .eq('show_on_homepage',true)
    .order('is_featured',{ascending:false})
    .order('sort_order',{ascending:true})
    .order('published_at',{ascending:false})
@@ -2019,10 +2020,12 @@
   if(error)throw error;
   const rows=videos||[];
   if(!rows.length){
-   player.textContent='Chưa có video hoạt động được công bố.';
-   list.textContent='Chưa có video được công bố.';
+   player.textContent='Chưa có video hoạt động được hiển thị trên trang chủ.';
+   list.textContent='Chưa có video được hiển thị trên trang chủ.';
+   const teaser=document.getElementById('portalVideoTeaserContent');
+   if(teaser)teaser.textContent='Chưa có video hoạt động được hiển thị.';
    if(title)title.textContent='Chưa có video hoạt động';
-   if(meta)meta.textContent='Video sẽ xuất hiện sau khi Admin Mặt trận công bố.';
+   if(meta)meta.textContent='Video sẽ xuất hiện tại đây khi Admin bật hiển thị trên trang chủ.';
    return;
   }
 
