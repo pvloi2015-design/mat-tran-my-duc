@@ -175,7 +175,9 @@ function renderVideos(){
  if(!rows.length){$('videoList').innerHTML='<div class="empty">Chưa có video phù hợp.</div>';return;}
  $('videoList').innerHTML=rows.map(v=>{
   const thumb=v.thumbnail_url?`<img class="thumb" src="${safe(v.thumbnail_url)}" alt="Ảnh đại diện">`:`<div class="thumb placeholder">VIDEO</div>`;
-  const featured=v.is_featured?'<span class="pill published">Video nổi bật</span>':'';
+  const featured=v.is_featured?'<span class="pill published">Nổi bật chung</span>':'';
+  const newsFeatured=v.is_featured_in_news_sidebar?'<span class="pill published">Nổi bật bên Tin tức</span>':'';
+  const sectionFeatured=v.is_featured_in_video_section?'<span class="pill published">Nổi bật khu Video</span>':'';
   const newsBadge=v.show_in_news_sidebar===false?'<span class="pill rejected">Ẩn bên Tin tức</span>':'<span class="pill published">Hiện bên Tin tức</span>';
   const sectionBadge=v.show_in_video_section===false?'<span class="pill rejected">Ẩn khu Video hoạt động</span>':'<span class="pill published">Hiện khu Video hoạt động</span>';
   const review=v.review_note?`<div class="review-note">Ghi chú duyệt: ${safe(v.review_note)}</div>`:'';
@@ -183,7 +185,8 @@ function renderVideos(){
   if(profile.role==='admin'){
    controls=`<div class="actions">${v.status!=='published'?`<button class="success" data-act="publish" data-id="${v.id}">Công bố</button>`:`<button class="secondary" data-act="unpublish" data-id="${v.id}">Gỡ công bố</button>`}
    ${v.status==='pending'?`<button class="secondary" data-act="request" data-id="${v.id}">Yêu cầu chỉnh sửa</button><button class="danger" data-act="reject" data-id="${v.id}">Từ chối</button>`:''}
-   <button class="secondary" data-act="feature" data-id="${v.id}">${v.is_featured?'Bỏ nổi bật':'Đặt nổi bật'}</button>
+   <button class="secondary" data-act="featureNews" data-id="${v.id}">${v.is_featured_in_news_sidebar?'Bỏ nổi bật bên Tin tức':'Chọn nổi bật bên Tin tức'}</button>
+   <button class="secondary" data-act="featureSection" data-id="${v.id}">${v.is_featured_in_video_section?'Bỏ nổi bật khu Video':'Chọn nổi bật khu Video'}</button>
    <button class="secondary" data-act="newsSidebar" data-id="${v.id}">${v.show_in_news_sidebar===false?'Hiện bên Tin tức':'Ẩn bên Tin tức'}</button>
    <button class="secondary" data-act="videoSection" data-id="${v.id}">${v.show_in_video_section===false?'Hiện khu Video hoạt động':'Ẩn khu Video hoạt động'}</button>
    <button class="secondary" data-act="edit" data-id="${v.id}">Sửa thông tin</button>
@@ -191,7 +194,7 @@ function renderVideos(){
    <button class="danger" data-act="delete" data-id="${v.id}">Xóa</button></div>`;
   }
   const src=v.source_type==='youtube'?'YouTube':'Tải lên thiết bị';
-  return `<article class="video-row">${thumb}<div><h3>${safe(v.title)}</h3><div class="meta">${safe(orgName(v.organization_id))} · ${safe(v.category||'Chưa phân loại')} · ${src}<br>${new Date(v.created_at).toLocaleString('vi-VN')}</div><span class="pill ${v.status}">${statusName(v.status)}</span>${profile.role==='admin'?newsBadge+sectionBadge:''}${featured}${review}<div class="actions">${v.source_type==='youtube'?`<a class="btn secondary" target="_blank" rel="noopener" href="${safe(v.source_url)}">Mở YouTube</a>`:''}</div>${controls}</div></article>`;
+  return `<article class="video-row">${thumb}<div><h3>${safe(v.title)}</h3><div class="meta">${safe(orgName(v.organization_id))} · ${safe(v.category||'Chưa phân loại')} · ${src}<br>${new Date(v.created_at).toLocaleString('vi-VN')}</div><span class="pill ${v.status}">${statusName(v.status)}</span>${profile.role==='admin'?newsBadge+sectionBadge+newsFeatured+sectionFeatured:''}${featured}${review}<div class="actions">${v.source_type==='youtube'?`<a class="btn secondary" target="_blank" rel="noopener" href="${safe(v.source_url)}">Mở YouTube</a>`:''}</div>${controls}</div></article>`;
  }).join('');
  $('videoList').querySelectorAll('button[data-act]').forEach(b=>b.addEventListener('click',()=>adminAction(b.dataset.act,b.dataset.id,b)));
 }
@@ -262,6 +265,20 @@ async function adminAction(action,id,btn){
     patch={is_featured:true};
    }
   }
+  if(action==='featureNews'){
+   if(v.status!=='published'){btn.disabled=false;alert('Chỉ video đã công bố mới được chọn nổi bật.');return;}
+   if(v.show_in_news_sidebar===false){btn.disabled=false;alert('Video đang ẩn bên Tin tức. Hãy bật hiển thị trước.');return;}
+   const {error:clearError}=await client.from('videos').update({is_featured_in_news_sidebar:false}).eq('is_featured_in_news_sidebar',true);
+   if(clearError)throw clearError;
+   patch={is_featured_in_news_sidebar:!v.is_featured_in_news_sidebar};
+  }
+  if(action==='featureSection'){
+   if(v.status!=='published'){btn.disabled=false;alert('Chỉ video đã công bố mới được chọn nổi bật.');return;}
+   if(v.show_in_video_section===false){btn.disabled=false;alert('Video đang ẩn ở khu Video hoạt động. Hãy bật hiển thị trước.');return;}
+   const {error:clearError}=await client.from('videos').update({is_featured_in_video_section:false}).eq('is_featured_in_video_section',true);
+   if(clearError)throw clearError;
+   patch={is_featured_in_video_section:!v.is_featured_in_video_section};
+  }
   if(action==='newsSidebar'){
    patch={show_in_news_sidebar:v.show_in_news_sidebar===false};
   }
@@ -310,6 +327,10 @@ async function adminAction(action,id,btn){
    $('listStatus').textContent='Đã lưu thứ tự hiển thị: '+patch.sort_order+'. Dữ liệu đã được xác nhận từ Supabase.';
   }else if(action==='edit'){
    $('listStatus').textContent='Đã cập nhật thông tin video.';
+  }else if(action==='featureNews'){
+   $('listStatus').textContent=patch.is_featured_in_news_sidebar?'Đã chọn video nổi bật bên Tin tức.':'Đã bỏ video nổi bật bên Tin tức.';
+  }else if(action==='featureSection'){
+   $('listStatus').textContent=patch.is_featured_in_video_section?'Đã chọn video nổi bật ở khu Video hoạt động.':'Đã bỏ video nổi bật ở khu Video hoạt động.';
   }else if(action==='newsSidebar'){
    $('listStatus').textContent=patch.show_in_news_sidebar?'Đã bật video tại khu vực Tin tức.':'Đã ẩn video tại khu vực Tin tức.';
   }else if(action==='videoSection'){
