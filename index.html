@@ -989,7 +989,54 @@
       .quick-access .quick-copy small { font-size:10px; }
     }
 
-  </style>
+  
+    /* Typography accessibility pass: improve readability at normal browser zoom. */
+    .topline { font-size: 12px; }
+    .ticker-label { font-size: 12px; }
+    .ticker-track span { font-size: 13px; }
+    .portal-sidebox h3 { font-size: 16px; }
+    .portal-sidebox p,
+    .portal-sidebox a { font-size: 14px; line-height: 1.5; }
+    .portal-video-teaser .portal-video-teaser-title { font-size: 14px; }
+    .portal-video-teaser .portal-video-teaser-meta { font-size: 12px; }
+    .section-heading h2 { font-size: 22px; }
+    .tag { font-size: 10px; }
+    .card h3 { font-size: 17px; line-height: 1.45; }
+    .card p { font-size: 14px; line-height: 1.6; }
+    .news-full { font-size: 16px; line-height: 1.75; }
+    .news-file { font-size: 14px; line-height: 1.5; }
+    .news-attachment-note { font-size: 13px; }
+    #publishedNewsList .card:not(:first-child) .news-card-text h3 {
+      font-size: 15px;
+      line-height: 1.45;
+    }
+    #publishedNewsList .card:not(:first-child) .news-card-text .tag {
+      font-size: 10px;
+    }
+    #publishedNewsList .card:not(:first-child) .news-card-text p {
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .document-title { font-size: 15px; }
+    .document-meta { font-size: 13px; }
+    .document-open { font-size: 13px; }
+    .document-ticker-item { font-size: 13px !important; }
+    .document-ticker-empty { font-size: 13px; }
+    #homepageVideoTitle { font-size: 17px; }
+    #homepageVideoMeta, #homepageVideoDescription { font-size: 13px; line-height: 1.5; }
+    .homepage-video-list-title { font-size: 15px; }
+    .homepage-video-item strong { font-size: 13px; }
+    .homepage-video-item small { font-size: 12px; }
+    .homepage-video-state { font-size: 13px; }
+    @media (max-width: 700px) {
+      .section-heading h2 { font-size: 20px; }
+      .card h3 { font-size: 16px; }
+      .card p { font-size: 14px; }
+      .news-full { font-size: 15px; }
+      #publishedNewsList .card:not(:first-child) .news-card-text h3 { font-size: 15px; }
+      #publishedNewsList .card:not(:first-child) .news-card-text p { font-size: 13px; }
+    }
+</style>
 </head>
 <body>
   <div class="topline">ĐẢNG CỘNG SẢN VIỆT NAM - ĐOÀN KẾT, DÂN CHỦ, ĐỔI MỚI</div>
