@@ -22,7 +22,22 @@
 </nav>
 <section class="panel" id="accountsPanel" hidden>
 <h2>Quản lý tài khoản người dùng</h2>
-<p class="muted">Quản trị viên có thể xem email, thay đổi vai trò, đơn vị công tác, trạng thái hoạt động và hỗ trợ khôi phục mật khẩu.</p>
+<p class="muted">Quản trị viên có thể xem email, thay đổi vai trò, đơn vị công tác, trạng thái hoạt động, tạo tài khoản và hỗ trợ khôi phục mật khẩu.</p>
+<div style="margin:12px 0"><button class="btn" type="button" id="showCreateAccountBtn">+ Tạo tài khoản mới</button></div>
+<div id="createAccountPanel" class="post-card" hidden>
+ <h3>Tạo tài khoản người dùng</h3>
+ <p class="muted">Hệ thống sẽ gửi email mời người dùng thiết lập tài khoản. Không nhập hoặc chia sẻ mật khẩu tại đây.</p>
+ <form id="createAccountForm">
+  <div class="form-grid">
+   <div class="field"><label for="newAccountName">Họ và tên *</label><input id="newAccountName" type="text" maxlength="120" required autocomplete="name"></div>
+   <div class="field"><label for="newAccountEmail">Email đăng nhập *</label><input id="newAccountEmail" type="email" maxlength="254" required autocomplete="email"></div>
+   <div class="field"><label for="newAccountOrg">Đơn vị công tác *</label><select id="newAccountOrg" required><option value="">-- Chọn đơn vị --</option></select></div>
+   <div class="field"><label for="newAccountRole">Vai trò *</label><select id="newAccountRole" required><option value="contributor">Cộng tác viên</option><option value="editor">Biên tập viên</option></select></div>
+  </div>
+  <div class="actions"><button class="btn" id="createAccountSubmit" type="submit">Tạo và gửi email mời</button><button class="btn secondary" id="cancelCreateAccountBtn" type="button">Hủy</button></div>
+ </form>
+ <div class="status" id="createAccountStatus" role="status"></div>
+</div>
 <div class="hint">Mật khẩu cũ không thể xem lại. Admin có thể gửi liên kết khôi phục qua email hoặc cấp mật khẩu tạm. Mật khẩu tạm chỉ hiển thị một lần; người dùng bắt buộc đổi mật khẩu khi đăng nhập.</div>
 <div class="table-wrap"><table><thead><tr><th>Email / Mã tài khoản</th><th>Đơn vị</th><th>Vai trò</th><th>Trạng thái</th><th>Hỗ trợ mật khẩu</th><th>Thao tác</th></tr></thead><tbody id="accountsBody"><tr><td colspan="6">Đang tải...</td></tr></tbody></table></div>
 <div class="status" id="accountStatus" role="status"></div>
@@ -121,6 +136,7 @@ async function init(){
    document.getElementById('createAdminPostBtn').addEventListener('click',()=>{resetPostForm();document.getElementById('contributorPanel').hidden=false;document.getElementById('adminOrganizationField').hidden=false;document.getElementById('postEditorHeading').textContent='Tạo / chỉnh sửa bài viết';document.getElementById('postEditorIntro').textContent='Quản trị viên có thể đăng bài cho mọi đơn vị, lưu nháp hoặc xuất bản trực tiếp.';document.getElementById('saveDraftBtn').hidden=false;document.getElementById('submitPostBtn').textContent='Xuất bản bài viết';document.getElementById('contributorPanel').scrollIntoView({behavior:'smooth'});});
    setupContributor(true);
    document.getElementById('contributorPanel').hidden=true;
+   setupAccountCreation();
    await loadAccounts();
    await loadAdminPosts();
   }else if(profile.role==='contributor'){
@@ -442,6 +458,42 @@ async function callAdminFunction(body){
   const result = await response.json().catch(()=>({error:'Phản hồi máy chủ không hợp lệ.'}));
   if(!response.ok) throw new Error(result.error || `Lỗi máy chủ (${response.status})`);
   return result;
+}
+function setupAccountCreation(){
+ const panel=document.getElementById('createAccountPanel');
+ const form=document.getElementById('createAccountForm');
+ const orgSelect=document.getElementById('newAccountOrg');
+ orgSelect.innerHTML='<option value="">-- Chọn đơn vị --</option>'+organizations.map(o=>`<option value="${safeText(o.id)}">${safeText(o.name)}</option>`).join('');
+ document.getElementById('showCreateAccountBtn').addEventListener('click',()=>{
+  panel.hidden=!panel.hidden;
+  if(!panel.hidden)panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+ });
+ document.getElementById('cancelCreateAccountBtn').addEventListener('click',()=>{
+  form.reset();document.getElementById('createAccountStatus').textContent='';panel.hidden=true;
+ });
+ form.addEventListener('submit',async event=>{
+  event.preventDefault();
+  const submit=document.getElementById('createAccountSubmit');
+  const status=document.getElementById('createAccountStatus');
+  const fullName=document.getElementById('newAccountName').value.trim();
+  const email=document.getElementById('newAccountEmail').value.trim().toLowerCase();
+  const organizationId=orgSelect.value;
+  const role=document.getElementById('newAccountRole').value;
+  if(!fullName||!email||!organizationId||!['contributor','editor'].includes(role)){
+   status.textContent='Vui lòng nhập đầy đủ thông tin hợp lệ.';return;
+  }
+  if(!organizations.some(o=>o.id===organizationId)){
+   status.textContent='Đơn vị được chọn không hợp lệ hoặc đã ngừng hoạt động.';return;
+  }
+  if(!confirm(`Tạo tài khoản ${email} thuộc ${organizations.find(o=>o.id===organizationId)?.name||'đơn vị đã chọn'} với vai trò ${roleNames[role]}?`))return;
+  submit.disabled=true;status.textContent='Đang tạo tài khoản và gửi email mời...';
+  try{
+   const result=await callAdminFunction({action:'create_user',email,full_name:fullName,organization_id:organizationId,role});
+   status.textContent=result.message||'Đã tạo tài khoản và gửi email mời.';
+   form.reset();await loadAccounts();
+  }catch(error){status.textContent='Không tạo được tài khoản: '+error.message;}
+  finally{submit.disabled=false;}
+ });
 }
 async function loadAccounts(){
   const body=document.getElementById('accountsBody');body.innerHTML='<tr><td colspan="6">Đang tải danh sách...</td></tr>';
