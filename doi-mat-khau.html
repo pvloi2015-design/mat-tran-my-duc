@@ -7,8 +7,114 @@
 <div class="field"><label for="confirmPassword">Nhập lại mật khẩu mới</label><input id="confirmPassword" type="password" minlength="10" maxlength="128" autocomplete="new-password" required></div><button class="btn" id="submitBtn" type="submit">CẬP NHẬT MẬT KHẨU</button></form><div id="message" class="msg" role="status" aria-live="polite"></div></section></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 const SUPABASE_URL='https://qijfoxuumauvnpdgoxjl.supabase.co',SUPABASE_ANON_KEY='sb_publishable_w5gO3Y-E6DC2tgZG5Jj6eQ_pjzNIIkJ';
-const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY),form=document.getElementById('changeForm'),btn=document.getElementById('submitBtn'),msg=document.getElementById('message');
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{
+  auth:{
+    persistSession:true,
+    autoRefreshToken:true,
+    detectSessionInUrl:true,
+    flowType:'pkce'
+  }
+});
+const form=document.getElementById('changeForm');
+const btn=document.getElementById('submitBtn');
+const msg=document.getElementById('message');
+
 function show(t,c){msg.textContent=t;msg.className='msg '+c;}
-(async()=>{const {data:{session}}=await client.auth.getSession();if(!session){show('Phiên đổi mật khẩu không hợp lệ hoặc đã hết hạn. Vui lòng đăng nhập lại hoặc yêu cầu liên kết mới.','error');form.hidden=true;}})();
-form.addEventListener('submit',async e=>{e.preventDefault();const p=document.getElementById('newPassword').value,c=document.getElementById('confirmPassword').value;if(p.length<10){show('Mật khẩu mới phải có ít nhất 10 ký tự.','error');return;}if(p!==c){show('Hai mật khẩu không trùng khớp.','error');return;}btn.disabled=true;btn.textContent='ĐANG CẬP NHẬT...';try{const {data:{session}}=await client.auth.getSession();if(!session)throw new Error('Phiên đăng nhập đã hết hạn.');const r=await fetch(`${SUPABASE_URL}/functions/v1/admin-user-tools`,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${session.access_token}`},body:JSON.stringify({action:'complete_password_change',new_password:p})});const out=await r.json().catch(()=>({error:'Phản hồi máy chủ không hợp lệ.'}));if(!r.ok)throw new Error(out.error||'Không thể đổi mật khẩu.');show('Đổi mật khẩu thành công. Đang chuyển đến trang quản trị...','success');sessionStorage.removeItem('matran_profile');setTimeout(()=>location.replace('./quan-tri.html'),900);}catch(err){show(err.message||'Đã xảy ra lỗi.','error');}finally{btn.disabled=false;btn.textContent='CẬP NHẬT MẬT KHẨU';}});
+
+let authReady=false;
+let authError='';
+
+async function establishInviteSession(){
+  // Đợi SDK xử lý callback OAuth/PKCE tự động.
+  const url=new URL(window.location.href);
+  const code=url.searchParams.get('code');
+  const tokenHash=url.searchParams.get('token_hash');
+  const type=url.searchParams.get('type');
+  const hashParams=new URLSearchParams(url.hash.replace(/^#/,''));
+  const accessToken=hashParams.get('access_token');
+  const refreshToken=hashParams.get('refresh_token');
+  const hashType=hashParams.get('type');
+
+  if(code){
+    const {error}=await client.auth.exchangeCodeForSession(code);
+    if(error) throw error;
+  }else if(tokenHash && (type==='invite' || type==='recovery' || type==='magiclink' || type==='signup')){
+    const {error}=await client.auth.verifyOtp({
+      token_hash:tokenHash,
+      type:type
+    });
+    if(error) throw error;
+  }else if(accessToken && refreshToken){
+    const {error}=await client.auth.setSession({
+      access_token:accessToken,
+      refresh_token:refreshToken
+    });
+    if(error) throw error;
+  }
+
+  // Lấy session sau khi xử lý callback; không kiểm tra quá sớm.
+  const {data,error}=await client.auth.getSession();
+  if(error) throw error;
+  if(!data.session) throw new Error('Liên kết mời/đổi mật khẩu không hợp lệ, đã hết hạn hoặc chưa được xác nhận.');
+  return data.session;
+}
+
+(async()=>{
+  try{
+    await establishInviteSession();
+    authReady=true;
+    form.hidden=false;
+    show('Liên kết hợp lệ. Vui lòng đặt mật khẩu mới để kích hoạt tài khoản.','success');
+
+    // Xóa thông tin token khỏi thanh địa chỉ sau khi SDK đã lưu phiên.
+    const cleanUrl=new URL(window.location.href);
+    cleanUrl.searchParams.delete('code');
+    cleanUrl.searchParams.delete('token_hash');
+    cleanUrl.searchParams.delete('type');
+    cleanUrl.hash='';
+    window.history.replaceState({},document.title,cleanUrl.pathname+cleanUrl.search);
+  }catch(err){
+    authError=err?.message||'Không thể xác thực liên kết.';
+    show('Không xác thực được liên kết: '+authError+' Vui lòng yêu cầu Admin gửi liên kết mới.','error');
+    form.hidden=true;
+  }
+})();
+
+form.addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!authReady){show('Phiên xác thực chưa sẵn sàng. Vui lòng tải lại liên kết từ email.','error');return;}
+  const p=document.getElementById('newPassword').value;
+  const c=document.getElementById('confirmPassword').value;
+  if(p.length<10){show('Mật khẩu mới phải có ít nhất 10 ký tự.','error');return;}
+  if(p!==c){show('Hai mật khẩu không trùng khớp.','error');return;}
+  btn.disabled=true;
+  btn.textContent='ĐANG CẬP NHẬT...';
+  try{
+    const {data:{session},error:sessionError}=await client.auth.getSession();
+    if(sessionError) throw sessionError;
+    if(!session) throw new Error('Phiên đăng nhập đã hết hạn. Vui lòng yêu cầu liên kết mới.');
+
+    const r=await fetch(`${SUPABASE_URL}/functions/v1/admin-user-tools`,{
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'apikey':SUPABASE_ANON_KEY,
+        'Authorization':`Bearer ${session.access_token}`
+      },
+      body:JSON.stringify({action:'complete_password_change',new_password:p})
+    });
+    const out=await r.json().catch(()=>({error:'Phản hồi máy chủ không hợp lệ.'}));
+    if(!r.ok) throw new Error(out.error||'Không thể đổi mật khẩu.');
+
+    show('Đổi mật khẩu thành công. Đang chuyển đến trang đăng nhập...','success');
+    await client.auth.signOut();
+    sessionStorage.removeItem('matran_profile');
+    setTimeout(()=>location.replace('./dang-nhap.html'),1200);
+  }catch(err){
+    show(err.message||'Đã xảy ra lỗi khi đổi mật khẩu.','error');
+  }finally{
+    btn.disabled=false;
+    btn.textContent='CẬP NHẬT MẬT KHẨU';
+  }
+});
 </script></body></html>
