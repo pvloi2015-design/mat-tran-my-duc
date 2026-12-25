@@ -1290,35 +1290,48 @@
         el.textContent = value || '';
         return el;
       };
-      // Chỉ cho phép các thẻ định dạng nội dung an toàn do trình soạn thảo tạo ra.
-      const safeNewsHtml = (html) => {
+
+      // Chỉ cho phép các thẻ định dạng cơ bản từ trình soạn thảo; loại bỏ thuộc tính nguy hiểm.
+      const renderNewsContent = (container, value) => {
+        const source = String(value || '').trim();
+        if (!source) return;
+        if (!/[<>]/.test(source)) {
+          container.textContent = source;
+          return;
+        }
+        const parsed = new DOMParser().parseFromString(source, 'text/html');
         const allowed = new Set(['P','DIV','BR','STRONG','B','EM','I','U','UL','OL','LI','BLOCKQUOTE','H1','H2','H3','H4','A','SPAN']);
-        const doc = new DOMParser().parseFromString(String(html || ''), 'text/html');
-        const clean = (node) => {
-          for (const child of [...node.childNodes]) {
-            if (child.nodeType === Node.ELEMENT_NODE) {
-              if (!allowed.has(child.tagName)) {
-                child.replaceWith(...child.childNodes);
-                continue;
-              }
-              const rawHref = child.tagName === 'A' ? child.getAttribute('href') : null;
-              for (const attr of [...child.attributes]) child.removeAttribute(attr.name);
-              if (child.tagName === 'A' && rawHref && /^(https?:|mailto:)/i.test(rawHref)) {
-                child.setAttribute('href', rawHref);
-                child.setAttribute('target', '_blank');
-                child.setAttribute('rel', 'noopener noreferrer');
-              }
-              clean(child);
-            } else if (child.nodeType !== Node.TEXT_NODE) child.remove();
+        const cleanNode = (node) => {
+          if (node.nodeType === Node.TEXT_NODE) return document.createTextNode(node.nodeValue || '');
+          if (node.nodeType !== Node.ELEMENT_NODE) return document.createDocumentFragment();
+          const tag = node.tagName.toUpperCase();
+          if (!allowed.has(tag)) {
+            const fragment = document.createDocumentFragment();
+            [...node.childNodes].forEach(child => fragment.append(cleanNode(child)));
+            return fragment;
           }
+          const clean = document.createElement(tag.toLowerCase());
+          if (tag === 'A') {
+            const href = node.getAttribute('href') || '';
+            if (/^(https?:|mailto:)/i.test(href)) {
+              clean.setAttribute('href', href);
+              clean.setAttribute('target', '_blank');
+              clean.setAttribute('rel', 'noopener noreferrer');
+            }
+          }
+          [...node.childNodes].forEach(child => clean.append(cleanNode(child)));
+          return clean;
         };
-        clean(doc.body);
-        return doc.body.innerHTML;
+        [...parsed.body.childNodes].forEach(node => container.append(cleanNode(node)));
+      };
+      const plainNewsText = (value) => {
+        const parsed = new DOMParser().parseFromString(String(value || ''), 'text/html');
+        return (parsed.body.textContent || String(value || '')).replace(/\\s+/g, ' ').trim();
       };
 
       try {
         const [{data: posts, error: postError}, {data: orgs, error: orgError}] = await Promise.all([
-          db.from('posts').select('id,organization_id,title,summary,content,published_at,created_at')
+          db.from('posts').select('id,organization_id,title,summary,content,cover_image,published_at,created_at')
             .eq('status','published').order('published_at',{ascending:false}).limit(5),
           db.from('organizations').select('id,name').eq('is_active',true)
         ]);
@@ -1363,14 +1376,21 @@
           card.append(date);
 
           const body = String(post.content || post.summary || '').trim();
-          const summary = String(post.summary || post.content || '').replace(/\\s+/g,' ').trim();
+          const summary = plainNewsText(post.summary || post.content || '');
           const files = filesByPost.get(post.id) || [];
           const images = files.filter(f => String(f.mime_type || '').startsWith('image/'));
           const docs = files.filter(f => !String(f.mime_type || '').startsWith('image/'));
 
+          // Ưu tiên ảnh được lưu trong posts.cover_image; các ảnh còn lại là thư viện.
+          const orderedImages = [...images].sort((a,b) => {
+            const aCover = post.cover_image && a.file_path === post.cover_image ? 1 : 0;
+            const bCover = post.cover_image && b.file_path === post.cover_image ? 1 : 0;
+            return bCover - aCover || new Date(a.created_at || 0) - new Date(b.created_at || 0);
+          });
+
           // Tạo URL tạm cho ảnh/tài liệu thuộc bài viết đã xuất bản.
           const signedImages = [];
-          for (const file of images) {
+          for (const file of orderedImages) {
             const {data:signed,error} = await db.storage.from(BUCKET).createSignedUrl(file.file_path,3600);
             if (!error && signed?.signedUrl) {
               signedImages.push({file,url:signed.signedUrl});
@@ -1414,12 +1434,11 @@
           const detail = document.createElement('div');
           detail.className = 'news-detail';
           detail.hidden = true;
-          if (body.length > 220) {
-            const full = document.createElement('div');
-            full.className = 'news-full';
-            // Nội dung định dạng từ trình soạn thảo được làm sạch trước khi hiển thị.
-            full.innerHTML = safeNewsHtml(body);
-            detail.append(full);
+          if (body.length > 0) {
+            const fullContent = document.createElement('div');
+            fullContent.className = 'news-full';
+            renderNewsContent(fullContent, body);
+            detail.append(fullContent);
           }
 
           const attachmentBox = document.createElement('div');
@@ -1463,7 +1482,7 @@
           }
           if (attachmentBox.children.length) detail.append(attachmentBox);
 
-          const hasMore = body.length > 220 || attachmentBox.children.length > 0;
+          const hasMore = body.length > 0 || attachmentBox.children.length > 0;
           if (hasMore) {
             const toggle = makeText('button','news-more-btn','Xem chi tiết');
             toggle.type = 'button';
