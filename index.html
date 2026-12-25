@@ -1399,6 +1399,22 @@
             else console.warn('Không tạo được URL ảnh:',file.file_name,error);
           }
 
+          // Dùng ảnh bìa được lưu trực tiếp trong bản ghi bài viết nếu chưa có trong danh sách tệp đính kèm.
+          const coverPath = String(post.cover_image || '').trim();
+          if (coverPath && !orderedImages.some(file => file.file_path === coverPath)) {
+            if (/^https?:\/\//i.test(coverPath)) {
+              signedImages.unshift({file:{file_name:'Ảnh bìa bài viết'},url:coverPath});
+            } else {
+              const {data:coverSigned,error:coverError} = await db.storage.from(BUCKET).createSignedUrl(coverPath,3600);
+              if (!coverError && coverSigned?.signedUrl) {
+                signedImages.unshift({file:{file_name:'Ảnh bìa bài viết'},url:coverSigned.signedUrl});
+                if (bannerImageUrls.length < 20) bannerImageUrls.push(coverSigned.signedUrl);
+              } else {
+                console.warn('Không tạo được URL ảnh bìa:',coverPath,coverError);
+              }
+            }
+          }
+
           const layout = document.createElement('div');
           layout.className = 'news-card-layout';
           if (signedImages.length) {
@@ -1414,6 +1430,14 @@
             thumb.loading = 'lazy';
             thumbLink.append(thumb);
             layout.append(thumbLink);
+          } else {
+            // Luôn giữ chỗ ảnh đồng nhất cho mọi tin; không tự tạo ảnh giả khi bài chưa có ảnh.
+            const placeholder = document.createElement('div');
+            placeholder.className = 'news-thumb-placeholder';
+            placeholder.setAttribute('role','img');
+            placeholder.setAttribute('aria-label','Bài viết chưa có ảnh đại diện');
+            placeholder.innerHTML = '<span class="news-thumb-placeholder-mark">MĐ</span><span>ẢNH HOẠT ĐỘNG<br>MẶT TRẬN MỸ ĐỨC</span>';
+            layout.append(placeholder);
           }
 
           const textBox = document.createElement('div');
@@ -2441,5 +2465,64 @@
 }
 
 </style>
+
+<style>
+/* Ảnh thay thế cho tin chưa có ảnh: giữ đúng cột ảnh để các thẻ luôn cân đối. */
+#publishedNewsList .news-thumb-placeholder {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  gap:5px;
+  overflow:hidden;
+  color:#8f1717;
+  background:linear-gradient(135deg,#f8eee8,#e9eef3);
+  border:1px solid #e5d5ca;
+  border-radius:3px;
+  text-align:center;
+  font-size:9px;
+  font-weight:700;
+  line-height:1.35;
+  letter-spacing:.2px;
+  box-sizing:border-box;
+}
+#publishedNewsList .news-thumb-placeholder-mark {
+  display:grid;
+  place-items:center;
+  width:30px;
+  height:30px;
+  border:2px solid #a60000;
+  border-radius:50%;
+  color:#a60000;
+  font-size:12px;
+  font-weight:800;
+}
+#publishedNewsList .news-feature-column .news-thumb-placeholder {
+  width:100%;
+  aspect-ratio:16 / 9;
+  margin-bottom:2px;
+}
+#publishedNewsList .news-list-column .news-thumb-placeholder {
+  grid-column:1;
+  width:112px;
+  height:82px;
+  min-width:112px;
+}
+@media (min-width:651px) and (max-width:1000px) {
+  #publishedNewsList .news-list-column .news-thumb-placeholder {
+    width:90px;
+    min-width:90px;
+    height:70px;
+  }
+}
+@media (max-width:650px) {
+  #publishedNewsList .news-list-column .news-thumb-placeholder {
+    width:92px;
+    min-width:92px;
+    height:70px;
+  }
+}
+</style>
+
 </body>
 </html>
