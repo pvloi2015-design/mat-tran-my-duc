@@ -1704,6 +1704,7 @@
     .homepage-featured-video{min-width:0;padding:12px}
     .homepage-video-player{width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:7px;background:#111;display:grid;place-items:center}
     .homepage-video-player iframe,.homepage-video-player video{display:block;width:100%;height:100%;border:0}
+    .homepage-video-player img.home-video-cover{display:block;width:100%;height:100%;object-fit:contain}
     .homepage-video-placeholder{padding:20px;color:#fff;text-align:center;font-size:13px}
     #homepageVideoTitle{margin:10px 0 3px;color:var(--red);font-size:15px}
     #homepageVideoMeta,#homepageVideoDescription{margin:0;color:var(--muted);font-size:11px}
@@ -1930,16 +1931,27 @@
   }
   setInfo(v);
  }
- function showCover(v, exactListImageUrl=''){
+ function showCover(v, sourceThumbNode=null){
   player.replaceChildren();
-  // Ưu tiên đúng URL ảnh đang dùng ở thẻ video tương ứng trong danh sách bên phải.
-  const cover=exactListImageUrl||thumbnailFor(v);
-  if(cover){
-   const img=document.createElement('img');
+  // Clone chính phần tử ảnh đang hiển thị ở danh sách bên phải.
+  let img=null;
+  if(sourceThumbNode && sourceThumbNode.tagName==='IMG'){
+   img=sourceThumbNode.cloneNode(true);
+   img.removeAttribute('loading');
+   img.src=sourceThumbNode.currentSrc||sourceThumbNode.src;
+  }else{
+   const cover=thumbnailFor(v);
+   if(cover){
+    img=document.createElement('img');
+    img.src=cover;
+   }
+  }
+  if(img){
    img.className='home-video-cover';
    img.alt='Ảnh đại diện video: '+(v.title||'Video hoạt động');
-   // Dùng nguyên URL đang hiển thị ở thumbnail; không tạo URL mới hoặc thêm cache-buster lần nữa.
-   img.src=cover;
+   img.style.width='100%';
+   img.style.height='100%';
+   img.style.objectFit='contain';
    img.style.cursor='pointer';
    img.addEventListener('click',()=>playVideo(v));
    img.onerror=()=>{
@@ -2013,7 +2025,7 @@
    if(thumb){
     const img=document.createElement('img');
     img.alt='';
-    img.loading='eager';
+    img.loading='lazy';
     img.src=freshUrl(thumb);
     img.onerror=()=>{
      const fallback=document.createElement('div');
@@ -2044,7 +2056,7 @@
   });
 
   // Render the same row and same thumbnail resolver as the first item in the side list.
-  if(showFeatured)showCover(rows[0],list.querySelector('.homepage-video-item img')?.currentSrc||list.querySelector('.homepage-video-item img')?.src||'');
+  if(showFeatured)showCover(rows[0],list.querySelector('.homepage-video-item img'));
   else{
    player.replaceChildren();
    if(title)title.textContent='Danh sách video hoạt động';
