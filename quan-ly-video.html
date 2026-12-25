@@ -43,7 +43,7 @@ textarea{min-height:105px;resize:vertical}.choice{display:flex;gap:18px;flex-wra
  <h2>Thiết lập video hiển thị trên trang chủ</h2>
  <p class="muted">Các thiết lập này được lưu trong cơ sở dữ liệu. Sau khi trang chủ được kết nối với bảng thiết lập, Admin có thể thay đổi số lượng video và chế độ video nổi bật tại đây mà không cần sửa mã nguồn.</p>
  <div class="settings-grid">
-  <div class="field"><label for="homepageDisplayLimit">Số video tối đa hiển thị</label><input id="homepageDisplayLimit" type="number" min="1" max="12" value="8"></div>
+  <div class="field"><label for="homepageDisplayLimit">Số video tối đa hiển thị (từ 2 đến 12)</label><input id="homepageDisplayLimit" type="number" min="2" max="12" value="8"></div>
   <div class="field"><label>Chế độ video nổi bật</label><label class="setting-check"><input id="homepageShowFeatured" type="checkbox" checked> Hiển thị khu vực video nổi bật</label></div>
  </div>
  <div class="actions"><button class="primary" id="saveHomepageSettingsBtn" type="button">Lưu thiết lập trang chủ</button></div>
@@ -152,7 +152,7 @@ async function loadHomepageSettings(){
 async function saveHomepageSettings(){
  const btn=$('saveHomepageSettingsBtn'),status=$('homepageSettingsStatus');
  const limit=Number($('homepageDisplayLimit').value),show=$('homepageShowFeatured').checked;
- if(!Number.isInteger(limit)||limit<1||limit>12){status.textContent='Số lượng video phải từ 1 đến 12.';return;}
+ if(!Number.isInteger(limit)||limit<2||limit>12){status.textContent='Số lượng video phải từ 2 đến 12.';return;}
  btn.disabled=true;status.textContent='Đang lưu thiết lập...';
  try{
   const {error}=await client.from('homepage_video_settings').upsert({
