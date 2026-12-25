@@ -136,6 +136,7 @@
     .portal-video-teaser .portal-video-teaser-play{position:relative;display:block;width:100%;height:auto;aspect-ratio:16/9;min-height:170px;padding:0;overflow:hidden;border:0;border-radius:5px;background:#20242b;cursor:pointer}
     .portal-video-teaser .portal-video-teaser-play img{display:block;width:100%;height:100%;object-fit:cover}
     .portal-video-teaser .portal-video-teaser-play iframe,.portal-video-teaser .portal-video-teaser-play video{position:absolute;inset:0;width:100%;height:100%;min-height:0;border:0;background:#111;object-fit:contain}
+    .portal-video-teaser .portal-video-teaser-player iframe,.portal-video-teaser .portal-video-teaser-player video{display:block;position:absolute;inset:0;width:100%;height:100%;border:0;background:#111;object-fit:contain}
     .portal-video-teaser .portal-video-teaser-play::after{content:"▶";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#a00000e8;color:#fff;font-size:17px;box-shadow:0 2px 8px #0005}
     .portal-video-teaser .portal-video-teaser-title{display:block;margin:7px 0 3px;color:#8b0000;font-size:12px;font-weight:700;line-height:1.4}
     .portal-video-teaser .portal-video-teaser-meta{display:block;color:var(--muted);font-size:10px;line-height:1.4}
@@ -2088,15 +2089,15 @@
     image.onerror=()=>{image.remove();playButton.textContent='▶ Phát video';};
     playButton.append(image);
     playButton.addEventListener('click',async()=>{
-     // Phát trực tiếp trong thẻ video nhỏ bên phải, không phụ thuộc khung video lớn.
-     playButton.disabled=true;
-     playButton.replaceChildren();
-     playButton.style.cursor='default';
+     // Chuyển nút ảnh thành vùng phát riêng; bỏ hẳn nút và lớp phủ ▶ khi video bắt đầu.
+     const playerBox=document.createElement('div');
+     playerBox.className='portal-video-teaser-player';
+     playerBox.style.cssText='position:relative;width:100%;aspect-ratio:16/9;min-height:170px;overflow:hidden;border-radius:5px;background:#111';
+     playButton.replaceWith(playerBox);
      if(v.source_type==='youtube'){
       const videoId=yt(v.source_url||'');
       if(!videoId){
-       playButton.disabled=false;
-       playButton.textContent='Không nhận diện được đường dẫn YouTube';
+       playerBox.textContent='Không nhận diện được đường dẫn YouTube.';
        return;
       }
       const frame=document.createElement('iframe');
@@ -2105,12 +2106,11 @@
       frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
       frame.allowFullscreen=true;
       frame.style.cssText='display:block;width:100%;height:100%;min-height:112px;border:0';
-      playButton.append(frame);
+      playerBox.append(frame);
      }else if(v.source_type==='upload'&&v.storage_path){
       const {data,error}=await db.storage.from(BUCKET).createSignedUrl(v.storage_path,3600);
       if(error||!data?.signedUrl){
-       playButton.disabled=false;
-       playButton.textContent='Không tải được video. Thử lại.';
+       playerBox.textContent='Không tải được video. Vui lòng thử lại.';
        console.error('Không tạo được signed URL cho video sidebar:',error);
        return;
       }
@@ -2120,11 +2120,10 @@
       video.autoplay=true;
       video.playsInline=true;
       video.style.cssText='display:block;width:100%;height:100%;min-height:112px;background:#111';
-      playButton.append(video);
+      playerBox.append(video);
       try{await video.play();}catch(e){console.warn('Trình duyệt yêu cầu nhấn nút phát:',e);}
      }else{
-      playButton.disabled=false;
-      playButton.textContent='Video chưa có nguồn phát hợp lệ';
+      playerBox.textContent='Video chưa có nguồn phát hợp lệ.';
      }
     });
     teaser.append(playButton);
