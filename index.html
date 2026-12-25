@@ -856,11 +856,18 @@
     #publishedNewsList .card:not(:first-child) {
       grid-column:2;
       display:grid;
-      grid-template-columns:112px minmax(0,1fr);
-      align-items:start;
+      grid-template-columns:minmax(105px, 42%) minmax(0,1fr);
+      align-items:center;
       gap:10px;
-      padding:9px;
-      min-height:104px;
+      padding:10px;
+      min-height:116px;
+      cursor:pointer;
+      transition:box-shadow .18s ease, border-color .18s ease, transform .18s ease;
+    }
+    #publishedNewsList .card:not(:first-child):hover,
+    #publishedNewsList .card:not(:first-child):focus-within {
+      border-color:#b66a35;
+      box-shadow:0 4px 14px #1c2b3a18;
     }
     #publishedNewsList .card:not(:first-child) .news-card-layout {
       display:contents;
@@ -1548,6 +1555,79 @@
           }
 
           host.append(card);
+        }
+
+        // Bài đầu tiên là khung bài đại diện; các bài nhỏ ở giữa mở toàn bài trong khung này.
+        const featureCard = host.querySelector('.card:first-child');
+        if (featureCard) {
+          const featureLayout = featureCard.querySelector('.news-card-layout');
+          const featureDetail = featureCard.querySelector('.news-detail');
+          const featureText = featureCard.querySelector('.news-card-text');
+          if (featureDetail) featureDetail.hidden = false;
+          const featureToggle = featureCard.querySelector('.news-more-btn');
+          if (featureToggle) {
+            featureToggle.textContent = 'Xem chi tiết';
+            featureToggle.setAttribute('aria-expanded','true');
+            featureToggle.addEventListener('click', () => {
+              if (featureDetail) featureDetail.hidden = !featureDetail.hidden;
+              featureToggle.textContent = featureDetail && featureDetail.hidden ? 'Xem chi tiết' : 'Thu gọn';
+              featureToggle.setAttribute('aria-expanded',String(!featureDetail?.hidden));
+            });
+          }
+
+          const secondaryCards = [...host.querySelectorAll('.card')].slice(1);
+          secondaryCards.forEach((smallCard) => {
+            smallCard.setAttribute('role','button');
+            smallCard.setAttribute('tabindex','0');
+            smallCard.setAttribute('aria-label','Mở bài viết trong khung bài đại diện');
+            const smallDetail = smallCard.querySelector('.news-detail');
+            const smallToggle = smallCard.querySelector('.news-more-btn');
+            if (smallToggle) smallToggle.hidden = true;
+            if (smallDetail) smallDetail.hidden = true;
+
+            const showInFeature = () => {
+              const smallLayout = smallCard.querySelector('.news-card-layout');
+              const smallText = smallCard.querySelector('.news-card-text');
+              if (!smallLayout || !smallText || !featureLayout || !featureText || !featureDetail) return;
+              const sourceImage = smallLayout.querySelector('.news-thumb-link');
+              const targetImage = featureLayout.querySelector('.news-thumb-link');
+              if (sourceImage && targetImage) targetImage.replaceWith(sourceImage.cloneNode(true));
+              else if (sourceImage && !targetImage) featureLayout.prepend(sourceImage.cloneNode(true));
+              else if (!sourceImage && targetImage) targetImage.remove();
+
+              const sourceTag = smallText.querySelector('.tag');
+              const sourceTitle = smallText.querySelector('h3');
+              const sourceDate = smallText.querySelector('p');
+              const targetTag = featureText.querySelector('.tag');
+              const targetTitle = featureText.querySelector('h3');
+              const targetDate = featureText.querySelector('p');
+              if (sourceTag && targetTag) targetTag.textContent = sourceTag.textContent;
+              if (sourceTitle && targetTitle) targetTitle.textContent = sourceTitle.textContent;
+              if (sourceDate && targetDate) targetDate.textContent = sourceDate.textContent;
+
+              const sourceDetail = smallCard.querySelector('.news-detail');
+              if (sourceDetail) {
+                featureDetail.replaceChildren(...[...sourceDetail.childNodes].map(node => node.cloneNode(true)));
+              } else featureDetail.replaceChildren();
+              featureDetail.hidden = false;
+              if (featureToggle) {
+                featureToggle.hidden = false;
+                featureToggle.textContent = 'Thu gọn';
+                featureToggle.setAttribute('aria-expanded','true');
+              }
+              featureCard.scrollIntoView({behavior:'smooth',block:'nearest'});
+            };
+            smallCard.addEventListener('click',(event) => {
+              if (event.target.closest('a')) return;
+              showInFeature();
+            });
+            smallCard.addEventListener('keydown',(event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                showInFeature();
+              }
+            });
+          });
         }
         // Banner được nạp riêng từ cấu hình quản trị Supabase.
       } catch (error) {
