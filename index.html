@@ -2010,15 +2010,21 @@
   if(layout)layout.classList.toggle('homepage-video-list-only',!showFeatured);
 
   const {data:videos,error}=await db.from('videos')
-   .select('id,title,description,category,organization_id,source_type,source_url,storage_path,thumbnail_url,thumbnail_path,published_at,is_featured,show_in_news_sidebar,show_in_video_section,sort_order,updated_at')
+   .select('id,title,description,category,organization_id,source_type,source_url,storage_path,thumbnail_url,thumbnail_path,published_at,is_featured,is_featured_in_news_sidebar,is_featured_in_video_section,show_in_news_sidebar,show_in_video_section,sort_order,updated_at')
    .eq('status','published')
    .order('is_featured',{ascending:false})
    .order('sort_order',{ascending:true})
    .order('published_at',{ascending:false});
   if(error)throw error;
   const allPublished=videos||[];
-  const rows=allPublished.filter(v=>v.show_in_video_section!==false).slice(0,limit);
-  const sidebarRows=allPublished.filter(v=>v.show_in_news_sidebar!==false).slice(0,1);
+  const rows=allPublished
+   .filter(v=>v.show_in_video_section!==false)
+   .sort((a,b)=>Number(b.is_featured_in_video_section===true)-Number(a.is_featured_in_video_section===true)||Number(a.sort_order||0)-Number(b.sort_order||0))
+   .slice(0,limit);
+  const sidebarCandidates=allPublished
+   .filter(v=>v.show_in_news_sidebar!==false)
+   .sort((a,b)=>Number(b.is_featured_in_news_sidebar===true)-Number(a.is_featured_in_news_sidebar===true)||Number(a.sort_order||0)-Number(b.sort_order||0));
+  const sidebarRows=sidebarCandidates.slice(0,1);
 
   const orgIds=[...new Set([...rows,...sidebarRows].map(v=>v.organization_id).filter(Boolean))];
   if(orgIds.length){
