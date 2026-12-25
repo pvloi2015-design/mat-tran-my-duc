@@ -2038,7 +2038,7 @@
    ].filter(Boolean).join(' · ');
    copy.append(itemTitle,itemMeta);
    item.append(copy);
-   item.addEventListener('click',()=>showCover(v,item.querySelector('img')?.currentSrc||item.querySelector('img')?.src||''));
+   item.addEventListener('click',()=>playVideo(v));
    list.append(item);
   });
 
