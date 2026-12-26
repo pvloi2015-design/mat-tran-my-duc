@@ -1133,6 +1133,41 @@
     .document-ticker-item { font-size: 15px !important; }
   }
 
+
+/* Biểu mẫu Gửi góp ý */
+.feedback-dialog {
+  width:min(560px,calc(100% - 28px)); max-width:560px; max-height:calc(100% - 32px);
+  padding:0; border:0; border-radius:14px; color:#24313d; background:#fff;
+  box-shadow:0 22px 70px #10203045;
+}
+.feedback-dialog::backdrop { background:#102030a6; backdrop-filter:blur(2px); }
+.feedback-dialog-head { display:flex; justify-content:space-between; gap:16px; padding:24px 26px 16px; border-bottom:1px solid #e7edf0; }
+.feedback-eyebrow { color:#9a2020; font-size:10px; font-weight:800; letter-spacing:.5px; }
+.feedback-dialog-head h2 { margin:7px 0 5px; color:#8d1717; font-size:22px; }
+.feedback-dialog-head p { margin:0; color:#64717c; font-size:13px; line-height:1.5; }
+.feedback-close { flex:0 0 34px; width:34px; height:34px; border:0; border-radius:50%; background:#f1f3f5; color:#39434c; font-size:25px; cursor:pointer; }
+.feedback-form { display:grid; gap:8px; padding:20px 26px 24px; }
+.feedback-form label { margin-top:5px; color:#263746; font-size:13px; font-weight:700; }
+.feedback-form label span { color:#77838c; font-weight:400; }
+.feedback-form label strong { color:#b42318; }
+.feedback-form input, .feedback-form textarea { width:100%; box-sizing:border-box; border:1px solid #cfd8df; border-radius:7px; padding:11px 12px; color:#263746; background:#fff; font:inherit; font-size:14px; outline:none; }
+.feedback-form input:focus, .feedback-form textarea:focus { border-color:#159da5; box-shadow:0 0 0 3px #159da51c; }
+.feedback-form textarea { resize:vertical; min-height:130px; }
+.feedback-form-note { color:#75818a; font-size:11px; line-height:1.5; }
+.feedback-form-status { min-height:18px; margin:4px 0 0; font-size:13px; line-height:1.5; }
+.feedback-form-status.is-error { color:#b42318; }
+.feedback-form-status.is-success { color:#167344; }
+.feedback-form-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:4px; }
+.feedback-form-actions button { border:0; border-radius:7px; padding:11px 18px; font-weight:700; cursor:pointer; }
+.feedback-cancel { color:#344451; background:#edf1f3; }
+.feedback-submit { color:#fff; background:#a51d1d; }
+.feedback-submit:disabled { opacity:.65; cursor:wait; }
+.feedback-honeypot { position:absolute !important; left:-10000px !important; width:1px !important; height:1px !important; overflow:hidden !important; }
+@media (max-width:600px) {
+  .feedback-dialog-head { padding:20px 18px 14px; }
+  .feedback-form { padding:16px 18px 20px; }
+  .feedback-dialog-head h2 { font-size:19px; }
+}
 </style>
 </head>
 <body>
@@ -2906,41 +2941,6 @@ grid-template-columns:
     #publishedNewsList .news-list-column .news-card-text time { font-size: 13px !important; }
     .document-ticker-item { white-space: normal !important; }
   }
-
-/* Biểu mẫu Gửi góp ý */
-.feedback-dialog {
-  width:min(560px,calc(100% - 28px)); max-width:560px; max-height:calc(100% - 32px);
-  padding:0; border:0; border-radius:14px; color:#24313d; background:#fff;
-  box-shadow:0 22px 70px #10203045;
-}
-.feedback-dialog::backdrop { background:#102030a6; backdrop-filter:blur(2px); }
-.feedback-dialog-head { display:flex; justify-content:space-between; gap:16px; padding:24px 26px 16px; border-bottom:1px solid #e7edf0; }
-.feedback-eyebrow { color:#9a2020; font-size:10px; font-weight:800; letter-spacing:.5px; }
-.feedback-dialog-head h2 { margin:7px 0 5px; color:#8d1717; font-size:22px; }
-.feedback-dialog-head p { margin:0; color:#64717c; font-size:13px; line-height:1.5; }
-.feedback-close { flex:0 0 34px; width:34px; height:34px; border:0; border-radius:50%; background:#f1f3f5; color:#39434c; font-size:25px; cursor:pointer; }
-.feedback-form { display:grid; gap:8px; padding:20px 26px 24px; }
-.feedback-form label { margin-top:5px; color:#263746; font-size:13px; font-weight:700; }
-.feedback-form label span { color:#77838c; font-weight:400; }
-.feedback-form label strong { color:#b42318; }
-.feedback-form input, .feedback-form textarea { width:100%; box-sizing:border-box; border:1px solid #cfd8df; border-radius:7px; padding:11px 12px; color:#263746; background:#fff; font:inherit; font-size:14px; outline:none; }
-.feedback-form input:focus, .feedback-form textarea:focus { border-color:#159da5; box-shadow:0 0 0 3px #159da51c; }
-.feedback-form textarea { resize:vertical; min-height:130px; }
-.feedback-form-note { color:#75818a; font-size:11px; line-height:1.5; }
-.feedback-form-status { min-height:18px; margin:4px 0 0; font-size:13px; line-height:1.5; }
-.feedback-form-status.is-error { color:#b42318; }
-.feedback-form-status.is-success { color:#167344; }
-.feedback-form-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:4px; }
-.feedback-form-actions button { border:0; border-radius:7px; padding:11px 18px; font-weight:700; cursor:pointer; }
-.feedback-cancel { color:#344451; background:#edf1f3; }
-.feedback-submit { color:#fff; background:#a51d1d; }
-.feedback-submit:disabled { opacity:.65; cursor:wait; }
-.feedback-honeypot { position:absolute !important; left:-10000px !important; width:1px !important; height:1px !important; overflow:hidden !important; }
-@media (max-width:600px) {
-  .feedback-dialog-head { padding:20px 18px 14px; }
-  .feedback-form { padding:16px 18px 20px; }
-  .feedback-dialog-head h2 { font-size:19px; }
-}
 </style>
 
 
@@ -3003,12 +3003,20 @@ grid-template-columns:
         'sb_publishable_w5gO3Y-E6DC2tgZG5Jj6eQ_pjzNIIkJ',
         { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }
       );
+      const feedbackId = crypto.randomUUID();
       const { error } = await db.from('feedback_messages').insert({
+        id: feedbackId,
         full_name: fullName || null,
         contact_info: contactInfo || null,
         content
       });
       if (error) throw error;
+
+      // Email notification runs server-side; failure must not undo successful feedback submission.
+      const { error: noticeError } = await db.functions.invoke('notify-feedback', {
+        body: { feedback_id: feedbackId }
+      });
+      if (noticeError) console.warn('Góp ý đã được lưu nhưng chưa gửi được email thông báo:', noticeError);
 
       form.reset();
       showStatus('Cảm ơn quý vị. Góp ý đã được gửi đến Mặt trận xã.', 'success');
@@ -3022,6 +3030,5 @@ grid-template-columns:
   });
 })();
 </script>
-
 </body>
 </html>
