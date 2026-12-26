@@ -204,7 +204,9 @@ async function init(){
    document.getElementById('feedbackPanel')?.remove();
    document.getElementById('contributorPanel').hidden=false;
    setupContributor(false);
+   addRoleEventsAccess('contributor');
    await loadMyPosts();
+   await loadEvents();
   }else if(profile.role==='editor'){
    document.getElementById('adminNav')?.remove();
    document.getElementById('accountsPanel')?.remove();
@@ -214,12 +216,36 @@ async function init(){
    document.getElementById('contributorPanel')?.remove();
    document.getElementById('editorPanel').hidden=false;
    setupEditor();
+   addRoleEventsAccess('editor');
    await loadReviewQueue();
+   await loadEvents();
   }else{
    await client.auth.signOut();window.location.replace('./dang-nhap.html');return;
   }
  }catch(e){console.error(e);titleEl.textContent='Không thể tải trang quản trị';infoEl.textContent='';accountStatus.textContent=e.message||'Đã xảy ra lỗi. Vui lòng kiểm tra Console.';}
 }
+function addRoleEventsAccess(role){
+ const wrap=document.querySelector('.wrap');
+ const welcome=document.querySelector('.welcome');
+ if(!wrap||!welcome||document.getElementById('roleEventsNav'))return;
+ const nav=document.createElement('div');
+ nav.id='roleEventsNav';
+ nav.className='nav';
+ nav.innerHTML='<button type="button" id="openRoleEventsBtn">Lịch hoạt động - Sự kiện</button>';
+ welcome.insertAdjacentElement('afterend',nav);
+ document.getElementById('openRoleEventsBtn').addEventListener('click',()=>{
+  const panel=document.getElementById('eventsPanel');
+  const opening=panel.hidden;
+  panel.hidden=!opening;
+  document.getElementById('contributorPanel')?.toggleAttribute('hidden',opening);
+  document.getElementById('editorPanel')?.toggleAttribute('hidden',opening);
+  document.getElementById('openRoleEventsBtn').classList.toggle('active',opening);
+  if(opening)loadEvents();
+  else if(role==='contributor')document.getElementById('contributorPanel').hidden=false;
+  else document.getElementById('editorPanel').hidden=false;
+ });
+}
+
 const MAX_FILE_SIZE=50*1024*1024;
 const ALLOWED_MIMES=new Set(['application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/pdf','image/jpeg','image/png','image/webp']);
 function slugify(text){return text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,70)||'bai-viet';}
@@ -752,6 +778,10 @@ function setupEvents(){
  }else{
   orgSelect.innerHTML='<option value="">-- Chọn đơn vị --</option>'+organizations.map(o=>`<option value="${safeText(o.id)}">${safeText(o.name)}</option>`).join('');
  }
+ if(currentProfile?.role==='contributor'){
+  document.getElementById('saveEventBtn').textContent='Gửi sự kiện chờ duyệt';
+  document.getElementById('eventStatus').textContent='Sự kiện của đơn vị sẽ được gửi chờ Admin/Editor duyệt trước khi công bố.';
+ }
  document.getElementById('eventForm').addEventListener('submit',saveEvent);
  document.getElementById('resetEventBtn').addEventListener('click',resetEventForm);
  document.getElementById('refreshEventsBtn').addEventListener('click',loadEvents);
@@ -762,7 +792,7 @@ function eventStatusText(s){return ({draft:'Bản nháp',pending:'Chờ duyệt'
 function resetEventForm(){
  document.getElementById('eventForm').reset();document.getElementById('eventId').value='';
  if(currentProfile?.role==='contributor')document.getElementById('eventOrganization').value=currentProfile.organization_id||'';
- document.getElementById('saveEventBtn').textContent='Lưu sự kiện';
+ document.getElementById('saveEventBtn').textContent=currentProfile?.role==='contributor'?'Gửi sự kiện chờ duyệt':'Lưu sự kiện';
 }
 async function loadEvents(){
  const body=document.getElementById('eventsBody');if(!body)return;
