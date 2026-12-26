@@ -957,6 +957,118 @@
       .quick-access .quick-icon { flex-basis:42px; width:42px; height:42px; }
       .quick-access .quick-copy strong { font-size:12px; }
     }
+
+    /* Hoàn thiện riêng khu vực Truy cập nhanh */
+    .quick-access-section {
+      margin: 22px 0 30px;
+    }
+    .quick-access-section .section-heading {
+      margin-bottom: 13px;
+    }
+    .quick-access {
+      gap: 14px;
+    }
+    .quick-access a {
+      position: relative;
+      isolation: isolate;
+      min-height: 108px;
+      padding: 19px 20px;
+      gap: 15px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.22);
+      border-radius: 9px;
+      box-shadow: 0 3px 11px rgba(28,43,58,.10);
+    }
+    .quick-access a::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      width: 118px;
+      height: 118px;
+      right: -35px;
+      bottom: -68px;
+      border: 1px solid rgba(255,255,255,.13);
+      border-radius: 50%;
+      box-shadow: 0 0 0 14px rgba(255,255,255,.045),
+                  0 0 0 29px rgba(255,255,255,.035);
+      pointer-events: none;
+    }
+    .quick-access a:nth-child(1) {
+      background: linear-gradient(125deg,#76256f 0%,#91347f 100%);
+    }
+    .quick-access a:nth-child(2) {
+      background: linear-gradient(125deg,#687f74 0%,#82988b 100%);
+    }
+    .quick-access a:nth-child(3) {
+      background: linear-gradient(125deg,#118f98 0%,#1aa9ad 100%);
+    }
+    .quick-access a:hover {
+      filter: brightness(1.045);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 18px rgba(28,43,58,.16);
+    }
+    .quick-access a:focus-visible {
+      outline: 3px solid #e5a52b;
+      outline-offset: 3px;
+    }
+    .quick-access a:active {
+      transform: translateY(-1px);
+    }
+    .quick-access .quick-icon {
+      flex: 0 0 46px;
+      width: 46px;
+      height: 46px;
+      border-color: rgba(255,255,255,.58);
+      background: rgba(255,255,255,.13);
+      font-size: 22px;
+      transition: background .2s ease, transform .2s ease;
+    }
+    .quick-access a:hover .quick-icon {
+      background: rgba(255,255,255,.23);
+      transform: scale(1.04);
+    }
+    .quick-access .quick-copy {
+      min-width: 0;
+      gap: 5px;
+    }
+    .quick-access .quick-copy strong {
+      font-size: 13px;
+      line-height: 1.4;
+      letter-spacing: .25px;
+    }
+    .quick-access .quick-copy small {
+      font-size: 11px;
+      line-height: 1.5;
+    }
+    @media (max-width: 900px) {
+      .quick-access { gap: 11px; }
+      .quick-access a { padding: 15px 13px; gap: 10px; }
+      .quick-access .quick-icon {
+        flex-basis: 40px;
+        width: 40px;
+        height: 40px;
+        font-size: 20px;
+      }
+      .quick-access .quick-copy strong { font-size: 11px; }
+      .quick-access .quick-copy small { font-size: 10px; }
+    }
+    @media (max-width: 650px) {
+      .quick-access-section { margin: 18px 0 24px; }
+      .quick-access { grid-template-columns: 1fr; gap: 10px; }
+      .quick-access a {
+        min-height: 76px;
+        padding: 13px 15px;
+        gap: 13px;
+      }
+      .quick-access .quick-icon {
+        flex-basis: 42px;
+        width: 42px;
+        height: 42px;
+      }
+      .quick-access .quick-copy strong { font-size: 13px; }
+      .quick-access .quick-copy small { font-size: 11px; }
+    }
+
     .section-heading h2 { text-transform:uppercase; }
     @media(max-width:1000px) {
       .portal-section { grid-template-columns:minmax(0,1.3fr) minmax(220px,1fr); }
@@ -1550,8 +1662,7 @@
             // Khi thu gọn, đưa nút về ngay sau phần tóm tắt.
             const setDetailState = (expanded) => {
               detail.hidden = !expanded;
-              // Phần tóm tắt thường đã nằm trong nội dung đầy đủ của bài viết.
-              // Ẩn tóm tắt khi mở bài để không hiển thị cùng một đoạn văn hai lần.
+              // Ẩn phần tóm tắt khi mở toàn bài để tránh lặp lại nội dung.
               excerpt.hidden = expanded;
 
               if (expanded) {
