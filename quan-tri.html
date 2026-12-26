@@ -55,7 +55,9 @@
   <option value="all">Tất cả trạng thái</option><option value="new">Mới tiếp nhận</option><option value="processing">Đang xử lý</option><option value="resolved">Đã giải quyết</option>
  </select>
  <button class="btn secondary" type="button" id="refreshFeedbackBtn">Tải lại danh sách</button>
+ <button class="btn secondary" type="button" id="showFeedbackTrashBtn">Thùng rác</button>
 </div>
+<div class="status" id="feedbackTrashInfo" hidden>Góp ý trong thùng rác sẽ tự động xóa vĩnh viễn sau 30 ngày kể từ ngày đưa vào thùng rác. Bạn có thể khôi phục trước thời hạn này.</div>
 <div class="table-wrap"><table style="min-width:1050px"><thead><tr><th>Thời gian</th><th>Người gửi / Liên hệ</th><th>Nội dung góp ý</th><th>Trạng thái</th><th>Ghi chú xử lý</th><th>Thao tác</th></tr></thead><tbody id="feedbackBody"><tr><td colspan="6">Nhấn tải lại danh sách để xem góp ý.</td></tr></tbody></table></div>
 <div class="status" id="feedbackStatus" role="status" aria-live="polite"></div>
 </section>
@@ -160,6 +162,12 @@ async function init(){
    await loadAccounts();
    await loadAdminPosts();
    document.getElementById('refreshFeedbackBtn').addEventListener('click',loadFeedback);
+   document.getElementById('showFeedbackTrashBtn').addEventListener('click',()=>{
+    feedbackView=feedbackView==='trash'?'active':'trash';
+    document.getElementById('showFeedbackTrashBtn').textContent=feedbackView==='trash'?'Quay lại góp ý':'Thùng rác';
+    document.getElementById('feedbackFilter').disabled=feedbackView==='trash';
+    loadFeedback();
+   });
    document.getElementById('feedbackFilter').addEventListener('change',renderFeedback);
    document.getElementById('feedbackSearch').addEventListener('input',renderFeedback);
    document.getElementById('feedbackBellBtn').addEventListener('click',openFeedbackPanelFromNotice);
@@ -559,6 +567,7 @@ async function toggleProfile(row,rows,button){
  await loadAccounts();
 }
 let feedbackRows=[];
+let feedbackView="active";
 function updateFeedbackBell(count){
  const badge=document.getElementById('feedbackBellCount');
  if(!badge)return;
@@ -586,7 +595,7 @@ function startFeedbackRealtime(){
  feedbackRealtimeChannel=client.channel('admin-feedback-live')
   .on('postgres_changes',{event:'INSERT',schema:'public',table:'feedback_messages'},payload=>{
    const row=payload.new||{};
-   if(row.status!=='new')return;
+   if(row.status!=='new'||row.deleted_at)return;
    if(!feedbackRows.some(item=>item.id===row.id)){
     feedbackRows.unshift(row);
     feedbackRows=feedbackRows.slice(0,200);
@@ -607,7 +616,9 @@ async function loadFeedback(){
  body.innerHTML='<tr><td colspan="6">Đang tải góp ý...</td></tr>';statusEl.textContent='';
  try{
   if(currentProfile?.role!=='admin')throw new Error('Bạn không có quyền xem danh sách góp ý.');
-  const {data,error}=await client.from('feedback_messages').select('id,full_name,contact_info,content,status,admin_note,created_at,updated_at').order('created_at',{ascending:false}).limit(200);
+  let query=client.from('feedback_messages').select('id,full_name,contact_info,content,status,admin_note,created_at,updated_at,deleted_at,deleted_by').order('created_at',{ascending:false}).limit(200);
+  query=feedbackView==='trash'?query.not('deleted_at','is',null):query.is('deleted_at',null);
+  const {data,error}=await query;
   if(error)throw error;
   feedbackRows=data||[];renderFeedback();
  }catch(e){body.innerHTML='<tr><td colspan="6">Không tải được danh sách góp ý.</td></tr>';statusEl.textContent='Lỗi: '+(e.message||'Không xác định');}
@@ -618,26 +629,52 @@ function renderFeedback(){
  const term=(document.getElementById('feedbackSearch')?.value||'').trim().toLocaleLowerCase('vi');
  const counts={all:feedbackRows.length,new:0,processing:0,resolved:0};feedbackRows.forEach(r=>{if(counts[r.status]!==undefined)counts[r.status]++;});
  document.getElementById('feedbackCounts').innerHTML=`<span>Tổng số: <strong>${counts.all}</strong></span><span>Mới tiếp nhận: <strong>${counts.new}</strong></span><span>Đang xử lý: <strong>${counts.processing}</strong></span><span>Đã giải quyết: <strong>${counts.resolved}</strong></span>`;
- updateFeedbackBell(counts.new);
- const rows=feedbackRows.filter(r=>(filter==='all'||r.status===filter)&&(!term||[r.full_name,r.contact_info,r.content].some(v=>String(v||'').toLocaleLowerCase('vi').includes(term))));
+ updateFeedbackBell(feedbackView==='active'?counts.new:0);
+ const trashInfo=document.getElementById('feedbackTrashInfo');
+ if(trashInfo)trashInfo.hidden=feedbackView!=='trash';
+ const rows=feedbackRows.filter(r=>(feedbackView==='trash'||filter==='all'||r.status===filter)&&(!term||[r.full_name,r.contact_info,r.content].some(v=>String(v||'').toLocaleLowerCase('vi').includes(term))));
  body.innerHTML='';
  if(!rows.length){body.innerHTML='<tr><td colspan="6">Không có góp ý phù hợp.</td></tr>';return;}
  rows.forEach(r=>{
   const tr=document.createElement('tr');
-  tr.innerHTML=`<td>${formatFeedbackDate(r.created_at)}</td><td><strong>${safeText(r.full_name||'Ẩn danh')}</strong><br><small>${safeText(r.contact_info||'Không cung cấp liên hệ')}</small></td><td><div class="feedback-content">${safeText(r.content)}</div></td><td><select class="feedback-status" aria-label="Trạng thái xử lý"><option value="new" ${r.status==='new'?'selected':''}>Mới tiếp nhận</option><option value="processing" ${r.status==='processing'?'selected':''}>Đang xử lý</option><option value="resolved" ${r.status==='resolved'?'selected':''}>Đã giải quyết</option></select></td><td><textarea class="feedback-note" maxlength="5000" aria-label="Ghi chú xử lý" placeholder="Nhập ghi chú...">${safeText(r.admin_note||'')}</textarea></td><td><div class="actions"><button class="btn saveFeedbackBtn" type="button">Lưu xử lý</button><button class="btn secondary historyFeedbackBtn" type="button">Xem lịch sử</button></div></td>`;
-  const statusSelect=tr.querySelector('select'),noteInput=tr.querySelector('textarea'),saveBtn=tr.querySelector('.saveFeedbackBtn');
+  tr.innerHTML=`<td>${formatFeedbackDate(r.created_at)}${feedbackView==='trash'&&r.deleted_at?`<br><small>Đưa vào thùng rác: ${formatFeedbackDate(r.deleted_at)}</small>`:''}</td><td><strong>${safeText(r.full_name||'Ẩn danh')}</strong><br><small>${safeText(r.contact_info||'Không cung cấp liên hệ')}</small></td><td><div class="feedback-content">${safeText(r.content)}</div></td><td>${feedbackView==='trash'?feedbackStatusLabel(r.status):`<select class="feedback-status" aria-label="Trạng thái xử lý"><option value="new" ${r.status==='new'?'selected':''}>Mới tiếp nhận</option><option value="processing" ${r.status==='processing'?'selected':''}>Đang xử lý</option><option value="resolved" ${r.status==='resolved'?'selected':''}>Đã giải quyết</option></select>`}</td><td>${feedbackView==='trash'?safeText(r.admin_note||'—'):`<textarea class="feedback-note" maxlength="5000" aria-label="Ghi chú xử lý" placeholder="Nhập ghi chú...">${safeText(r.admin_note||'')}</textarea>`}</td><td><div class="actions">${feedbackView==='trash'?'<button class="btn restoreFeedbackBtn" type="button">Khôi phục</button>':'<button class="btn saveFeedbackBtn" type="button">Lưu xử lý</button><button class="btn secondary moveFeedbackTrashBtn" type="button">Đưa vào thùng rác</button>'}<button class="btn secondary historyFeedbackBtn" type="button">Xem lịch sử</button></div></td>`;
   tr.querySelector('.historyFeedbackBtn').addEventListener('click',()=>openFeedbackHistory(r.id));
-  saveBtn.addEventListener('click',async()=>{
-   if(currentProfile?.role!=='admin'){document.getElementById('feedbackStatus').textContent='Không có quyền thực hiện thao tác này.';return;}
-   const nextStatus=statusSelect.value,note=noteInput.value.trim();
+  const saveBtn=tr.querySelector('.saveFeedbackBtn');
+  if(saveBtn)saveBtn.addEventListener('click',async()=>{
+   if(currentProfile?.role!=='admin')return;
+   const nextStatus=tr.querySelector('select').value,note=tr.querySelector('textarea').value.trim();
    if(!confirm('Lưu trạng thái và ghi chú xử lý cho góp ý này?'))return;
-   saveBtn.disabled=true;saveBtn.textContent='Đang lưu...';
+   saveBtn.disabled=true;
    try{
-    const {error}=await client.from('feedback_messages').update({status:nextStatus,admin_note:note||null,updated_at:new Date().toISOString()}).eq('id',r.id);
+    const {error}=await client.from('feedback_messages').update({status:nextStatus,admin_note:note||null,updated_at:new Date().toISOString()}).eq('id',r.id).is('deleted_at',null);
     if(error)throw error;
     document.getElementById('feedbackStatus').textContent='Đã lưu cập nhật góp ý.';
     await loadFeedback();
-   }catch(e){document.getElementById('feedbackStatus').textContent='Không lưu được: '+(e.message||'Lỗi không xác định');saveBtn.disabled=false;saveBtn.textContent='Lưu xử lý';}
+   }catch(e){document.getElementById('feedbackStatus').textContent='Không lưu được: '+(e.message||'Lỗi không xác định');saveBtn.disabled=false;}
+  });
+  const trashBtn=tr.querySelector('.moveFeedbackTrashBtn');
+  if(trashBtn)trashBtn.addEventListener('click',async()=>{
+   if(currentProfile?.role!=='admin')return;
+   if(!confirm('Đưa góp ý này vào thùng rác? Góp ý có thể khôi phục trong 30 ngày.'))return;
+   trashBtn.disabled=true;
+   try{
+    const {error}=await client.from('feedback_messages').update({deleted_at:new Date().toISOString(),deleted_by:currentProfile.id,updated_at:new Date().toISOString()}).eq('id',r.id).is('deleted_at',null);
+    if(error)throw error;
+    document.getElementById('feedbackStatus').textContent='Đã chuyển góp ý vào thùng rác.';
+    await loadFeedback();
+   }catch(e){document.getElementById('feedbackStatus').textContent='Không chuyển được: '+(e.message||'Lỗi không xác định');trashBtn.disabled=false;}
+  });
+  const restoreBtn=tr.querySelector('.restoreFeedbackBtn');
+  if(restoreBtn)restoreBtn.addEventListener('click',async()=>{
+   if(currentProfile?.role!=='admin')return;
+   if(!confirm('Khôi phục góp ý này khỏi thùng rác?'))return;
+   restoreBtn.disabled=true;
+   try{
+    const {error}=await client.from('feedback_messages').update({deleted_at:null,deleted_by:null,updated_at:new Date().toISOString()}).eq('id',r.id).not('deleted_at','is',null);
+    if(error)throw error;
+    document.getElementById('feedbackStatus').textContent='Đã khôi phục góp ý.';
+    await loadFeedback();
+   }catch(e){document.getElementById('feedbackStatus').textContent='Không khôi phục được: '+(e.message||'Lỗi không xác định');restoreBtn.disabled=false;}
   });
   body.appendChild(tr);
  });
@@ -686,7 +723,12 @@ document.querySelectorAll('.nav button').forEach(btn=>btn.addEventListener('clic
  document.getElementById('overviewPanel').hidden=btn.dataset.panel!=='overview';
  document.getElementById('feedbackPanel').hidden=btn.dataset.panel!=='feedback';
  if(btn.dataset.panel==='adminPosts')loadAdminPosts();
- if(btn.dataset.panel==='feedback')loadFeedback();
+ if(btn.dataset.panel==='feedback'){
+  feedbackView='active';
+  document.getElementById('showFeedbackTrashBtn').textContent='Thùng rác';
+  document.getElementById('feedbackFilter').disabled=false;
+  loadFeedback();
+ }
 }));
 document.getElementById('logoutBtn').addEventListener('click',async()=>{await client.auth.signOut();window.location.replace('./dang-nhap.html');});
 init();
