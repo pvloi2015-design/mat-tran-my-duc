@@ -1409,12 +1409,19 @@
     <section class="section" id="su-kien">
       <div class="section-heading">
         <h2>LỊCH HOẠT ĐỘNG - SỰ KIỆN</h2>
-        <a class="more" href="#su-kien">Xem tất cả ›</a>
+        <a class="more" id="viewAllEvents" href="#su-kien">Xem tất cả ›</a>
       </div>
-      <div class="card wide-card">
-        <p>Thông tin ngày, giờ, địa điểm và hoạt động phong trào, hội nghị, sự kiện của các tổ chức được cập nhật tại đây.</p>
+      <div class="card wide-card" id="publicEventsHost" aria-live="polite">
+        <p>Đang tải lịch hoạt động và sự kiện...</p>
       </div>
     </section>
+    <dialog id="eventDetailDialog" class="event-detail-dialog" aria-labelledby="eventDetailTitle">
+      <div class="event-detail-head">
+        <h2 id="eventDetailTitle">Chi tiết sự kiện</h2>
+        <button type="button" class="event-detail-close" id="closeEventDetail" aria-label="Đóng">×</button>
+      </div>
+      <div id="eventDetailContent" class="event-detail-content"></div>
+    </dialog>
 
     <section class="section" id="thu-vien">
       <div class="section-heading">
@@ -3033,30 +3040,68 @@ grid-template-columns:
 
 <script>
 (async function loadPublicEvents(){
- const host=document.querySelector('#su-kien .wide-card');
+ const host=document.getElementById('publicEventsHost');
+ const viewAll=document.getElementById('viewAllEvents');
+ const dialog=document.getElementById('eventDetailDialog');
+ const detail=document.getElementById('eventDetailContent');
+ const closeDetail=document.getElementById('closeEventDetail');
  if(!host||!window.supabase)return;
  const db=window.supabase.createClient('https://qijfoxuumauvnpdgoxjl.supabase.co','sb_publishable_w5gO3Y-E6DC2tgZG5Jj6eQ_pjzNIIkJ',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
- const fmt=v=>v?new Date(v).toLocaleString('vi-VN',{dateStyle:'full',timeStyle:'short'}):'Thời gian đang cập nhật';
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const fmt=v=>v?new Date(v).toLocaleString('vi-VN',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'Chưa cập nhật';
+ let events=[]; let orgNames=new Map(); let expanded=false;
+ const now=Date.now();
+ const eventOrder=(a,b)=>{
+   const aTime=new Date(a.start_time||0).getTime(), bTime=new Date(b.start_time||0).getTime();
+   const aPast=aTime<now, bPast=bTime<now;
+   if(aPast!==bPast)return aPast?1:-1;
+   return aPast?bTime-aTime:aTime-bTime;
+ };
+ function render(){
+   if(!events.length){host.innerHTML='<p>Hiện chưa có sự kiện được công bố. Thông tin lịch hoạt động sẽ được cập nhật tại đây.</p>';viewAll.hidden=true;return;}
+   const visible=expanded?events:events.slice(0,3);
+   host.innerHTML='<div class="event-public-list">'+visible.map(ev=>`<button type="button" class="event-public-card" data-event-id="${esc(ev.id)}" aria-label="Xem chi tiết sự kiện ${esc(ev.title)}"><span class="event-public-date">${esc(fmt(ev.start_time))}</span><span class="event-public-title">${esc(ev.title)}</span><span class="event-public-line"><strong>Địa điểm:</strong> ${esc(ev.location||'Đang cập nhật')}</span><span class="event-public-line"><strong>Đơn vị:</strong> ${esc(orgNames.get(ev.organization_id)||'Mặt trận xã Mỹ Đức')}</span>${ev.description?`<span class="event-public-description">${esc(ev.description.length>180&&!expanded?ev.description.slice(0,180)+'…':ev.description)}</span>`:''}<span class="event-card-more">Xem chi tiết ›</span></button>`).join('')+'</div>';
+   viewAll.hidden=false;
+   viewAll.textContent=expanded?'Thu gọn ‹':'Xem tất cả ›';
+ }
+ function openDetail(ev){
+   detail.innerHTML=`<p class="event-detail-date"><strong>Thời gian bắt đầu:</strong> ${esc(fmt(ev.start_time))}</p>${ev.end_time?`<p><strong>Thời gian kết thúc:</strong> ${esc(fmt(ev.end_time))}</p>`:''}<p><strong>Địa điểm:</strong> ${esc(ev.location||'Đang cập nhật')}</p><p><strong>Đơn vị tổ chức:</strong> ${esc(orgNames.get(ev.organization_id)||'Mặt trận xã Mỹ Đức')}</p><div class="event-detail-description"><strong>Nội dung chi tiết</strong><p>${esc(ev.description||'Thông tin nội dung đang được cập nhật.')}</p></div>`;
+   document.getElementById('eventDetailTitle').textContent=ev.title||'Chi tiết sự kiện';
+   if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');
+ }
  try{
-  const {data,error}=await db.from('events').select('id,title,description,location,start_time,end_time,organization_id').eq('status','published').gte('start_time',new Date(Date.now()-86400000).toISOString()).order('start_time',{ascending:true}).limit(12);
+  const {data,error}=await db.from('events').select('id,title,description,location,start_time,end_time,organization_id').eq('status','published').order('start_time',{ascending:true});
   if(error)throw error;
-  if(!data?.length){host.innerHTML='<p>Hiện chưa có sự kiện được công bố. Thông tin lịch hoạt động sẽ được cập nhật tại đây.</p>';return;}
-  const ids=[...new Set(data.map(x=>x.organization_id).filter(Boolean))];
-  let orgs=[];
-  if(ids.length){const r=await db.from('organizations').select('id,name').in('id',ids);if(!r.error)orgs=r.data||[];}
-  const names=new Map(orgs.map(o=>[o.id,o.name]));
-  host.innerHTML='<div class="event-public-list">'+data.map(ev=>`<article class="event-public-card"><div class="event-public-date">${esc(fmt(ev.start_time))}</div><h3>${esc(ev.title)}</h3><p><strong>Địa điểm:</strong> ${esc(ev.location||'Đang cập nhật')}</p><p><strong>Đơn vị:</strong> ${esc(names.get(ev.organization_id)||'Mặt trận xã Mỹ Đức')}</p>${ev.description?`<p class="event-public-description">${esc(ev.description)}</p>`:''}</article>`).join('')+'</div>';
+  events=(data||[]).sort(eventOrder);
+  const ids=[...new Set(events.map(x=>x.organization_id).filter(Boolean))];
+  if(ids.length){const r=await db.from('organizations').select('id,name').in('id',ids);if(!r.error)orgNames=new Map((r.data||[]).map(o=>[o.id,o.name]));}
+  render();
+  host.addEventListener('click',e=>{const card=e.target.closest('[data-event-id]');if(!card)return;const ev=events.find(x=>x.id===card.dataset.eventId);if(ev)openDetail(ev);});
+  viewAll.addEventListener('click',e=>{e.preventDefault();expanded=!expanded;render();if(expanded)host.scrollIntoView({behavior:'smooth',block:'nearest'});});
+  closeDetail.addEventListener('click',()=>dialog.close());
+  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
  }catch(e){console.error('Không tải được lịch sự kiện:',e);host.innerHTML='<p>Chưa thể tải lịch hoạt động. Vui lòng thử lại sau.</p>';}
 })();
 </script>
 <style>
 .event-public-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
-.event-public-card{background:#fff;border:1px solid #e5e9ef;border-left:4px solid #a90000;border-radius:9px;padding:16px;box-shadow:0 2px 8px #00000008}
-.event-public-card h3{margin:8px 0;color:#8f1111;font-size:18px}
-.event-public-card p{margin:6px 0;line-height:1.55}
+.event-public-card{display:flex;flex-direction:column;align-items:flex-start;text-align:left;width:100%;min-width:0;background:#fff;border:1px solid #e5e9ef;border-left:4px solid #a90000;border-radius:9px;padding:16px;box-shadow:0 2px 8px #00000008;color:inherit;cursor:pointer;font:inherit;transition:box-shadow .18s,transform .18s}
+.event-public-card:hover,.event-public-card:focus-visible{box-shadow:0 5px 16px #00000014;transform:translateY(-2px);outline:2px solid #a90000;outline-offset:2px}
 .event-public-date{font-weight:700;color:#73520b;font-size:13px}
-.event-public-description{white-space:pre-wrap}
+.event-public-title{display:block;margin:8px 0;color:#8f1111;font-size:18px;font-weight:700}
+.event-public-line{display:block;margin:4px 0;line-height:1.55;font-size:14px}
+.event-public-description{display:block;margin-top:7px;line-height:1.55;white-space:pre-wrap;color:#555;font-size:13px}
+.event-card-more{margin-top:10px;color:#9b0000;font-weight:700;font-size:13px}
+.event-detail-dialog{width:min(680px,calc(100% - 28px));max-width:680px;max-height:85vh;overflow:auto;border:0;border-radius:12px;padding:0;box-shadow:0 18px 60px #0004}
+.event-detail-dialog::backdrop{background:#1119}
+.event-detail-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 22px;background:#fff8f8;border-bottom:1px solid #eee}
+.event-detail-head h2{margin:0;color:#8f1111;font-size:20px}
+.event-detail-close{border:0;background:#eee;border-radius:50%;width:34px;height:34px;font-size:24px;line-height:1;cursor:pointer;color:#333}
+.event-detail-content{padding:20px 22px;line-height:1.7}
+.event-detail-content p{margin:0 0 12px}
+.event-detail-description{margin-top:18px;padding-top:14px;border-top:1px solid #eee;white-space:pre-wrap}
+.event-detail-description p{margin-top:8px}
+@media(max-width:600px){.event-public-list{grid-template-columns:1fr}.event-detail-head h2{font-size:17px}.event-detail-content{padding:16px}}
 </style>
 
 </body>
