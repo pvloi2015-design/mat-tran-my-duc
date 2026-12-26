@@ -989,7 +989,36 @@
       .quick-access .quick-copy small { font-size:10px; }
     }
 
-  </style>
+  
+  /* Tinh chỉnh cuối: chữ phụ rõ hơn, khoảng cách thoáng nhưng không đổi bố cục */
+  #publishedNewsList .news-feature-column .news-card-text .news-category,
+  #publishedNewsList .news-list-column .news-card-text .news-category {
+    font-size: 13px !important; line-height: 1.55 !important; letter-spacing: .05px;
+  }
+  #publishedNewsList .news-feature-column .news-card-text small,
+  #publishedNewsList .news-feature-column .news-card-text time,
+  #publishedNewsList .news-list-column .news-card-text small,
+  #publishedNewsList .news-list-column .news-card-text time {
+    font-size: 14px !important; line-height: 1.6 !important;
+  }
+  .document-ticker-item { font-size: 15px !important; line-height: 1.65 !important; padding: 10px 7px !important; }
+  .document-sidebox .document-search-link,
+  .document-title, .document-meta, .document-open { font-size: 15px !important; line-height: 1.65 !important; }
+  #homepageVideoMeta, #homepageVideoDescription,
+  .homepage-video-item small { font-size: 14px !important; line-height: 1.65 !important; }
+  #tin-moi > .portal-sidebar .portal-sidebox > h2,
+  #tin-moi > .portal-sidebar .portal-sidebox > h3,
+  #tin-moi > .portal-sidebar .portal-sidebox .sidebox-title {
+    padding-top: 11px !important; padding-bottom: 11px !important;
+  }
+  #publishedNewsList .news-list-column > .card { margin-bottom: 2px !important; }
+  @media (max-width: 650px) {
+    #publishedNewsList .news-feature-column .news-card-text .news-category,
+    #publishedNewsList .news-list-column .news-card-text .news-category { font-size: 13px !important; }
+    .document-ticker-item { font-size: 15px !important; }
+  }
+
+</style>
 </head>
 <body>
   <div class="topline">ĐẢNG CỘNG SẢN VIỆT NAM - ĐOÀN KẾT, DÂN CHỦ, ĐỔI MỚI</div>
