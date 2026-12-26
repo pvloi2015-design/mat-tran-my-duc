@@ -593,14 +593,22 @@ async function openFeedbackHistory(feedbackId){
  try{
   if(currentProfile?.role!=='admin')throw new Error('Bạn không có quyền xem lịch sử xử lý.');
   const {data,error}=await client.from('feedback_history')
-   .select('event_type,old_status,new_status,admin_note,changed_by,changed_at')
+   .select('event_type,old_status,new_status,old_admin_note,admin_note,changed_by,changed_at')
    .eq('feedback_id',feedbackId).order('changed_at',{ascending:true});
   if(error)throw error;
   if(!data||!data.length){status.textContent='Chưa có lịch sử xử lý cho góp ý này.';return;}
   status.textContent=`Có ${data.length} mốc lịch sử.`;
   list.innerHTML=data.map(item=>{
    const received=item.event_type==='received';
-   const heading=received?'Người dân gửi góp ý':`Cập nhật xử lý: ${feedbackStatusLabel(item.old_status||'new')} → ${feedbackStatusLabel(item.new_status)}`;
+   const statusChanged=!received && item.old_status!==item.new_status;
+   const noteChanged=!received && item.old_admin_note!==item.admin_note;
+   let heading='Người dân gửi góp ý';
+   if(!received){
+    if(statusChanged && noteChanged) heading='Cập nhật trạng thái và ghi chú';
+    else if(statusChanged) heading=`Cập nhật trạng thái: ${feedbackStatusLabel(item.old_status||'new')} → ${feedbackStatusLabel(item.new_status)}`;
+    else if(noteChanged) heading='Cập nhật ghi chú';
+    else heading='Cập nhật xử lý';
+   }
    const actor=item.changed_by?'Quản trị viên':'Hệ thống / dữ liệu ghi nhận trước khi bật lịch sử';
    return `<div class="history-item"><strong>${safeText(heading)}</strong><small>${formatFeedbackDate(item.changed_at)} · ${safeText(actor)}</small>${item.admin_note?`<p><b>Ghi chú:</b> ${safeText(item.admin_note)}</p>`:'<p><b>Ghi chú:</b> Không có</p>'}</div>`;
   }).join('');
