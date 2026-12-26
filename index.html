@@ -123,6 +123,117 @@
     .ticker-track span { color:#8f111a; font-size:12px; font-weight:800; letter-spacing:.1px; }
     @keyframes tickerMove { from { transform: translateX(0); } to { transform: translateX(-100%); } }
     .portal-section { margin-top: 18px; }
+
+    /* Bố cục chuyên mục dạng lưới ngang: 4 cột desktop, 2 cột tablet, 1 cột mobile. */
+    #dynamicCategories.dynamic-categories {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      align-items: stretch;
+      gap: 14px;
+      margin-top: 14px;
+    }
+    #dynamicCategories .dynamic-category {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      padding: 13px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--red);
+      border-radius: 7px;
+      box-shadow: 0 2px 8px #17253608;
+    }
+    #dynamicCategories .dynamic-category-heading {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 42px;
+      padding-bottom: 9px;
+      margin-bottom: 9px;
+      border-bottom: 1px solid #edf0f3;
+    }
+    #dynamicCategories .dynamic-category-heading h3 {
+      margin: 0;
+      color: var(--red-dark);
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.4;
+      text-transform: uppercase;
+      overflow-wrap: anywhere;
+    }
+    #dynamicCategories .dynamic-category-heading a {
+      flex: 0 0 auto;
+      color: var(--red);
+      font-size: 10px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    #dynamicCategories .dynamic-category-heading a:hover { text-decoration: underline; }
+    #dynamicCategories .dynamic-category-cards {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: 9px;
+      min-width: 0;
+    }
+    #dynamicCategories .dynamic-category-card {
+      min-width: 0;
+      padding: 9px;
+      border: 1px solid #edf0f3;
+      border-radius: 5px;
+      background: #fff;
+      box-shadow: none;
+    }
+    #dynamicCategories .dynamic-category-card .tag {
+      display: inline-block;
+      margin-bottom: 5px;
+      color: var(--red);
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    #dynamicCategories .dynamic-category-card h4 {
+      margin: 0 0 5px;
+      color: #263445;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+    #dynamicCategories .dynamic-category-card p:not(.dynamic-category-date) {
+      display: -webkit-box;
+      margin: 0 0 6px;
+      overflow: hidden;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.5;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+    }
+    #dynamicCategories .dynamic-category-card .dynamic-category-date {
+      margin: 5px 0 0;
+      color: #8993a0;
+      font-size: 9px;
+    }
+    #dynamicCategories .category-empty {
+      margin: 0;
+      padding: 10px 8px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.5;
+      background: #f8f9fb;
+      border-radius: 4px;
+    }
+    @media (max-width: 1000px) {
+      #dynamicCategories.dynamic-categories { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 650px) {
+      #dynamicCategories.dynamic-categories { grid-template-columns: minmax(0, 1fr); gap: 11px; }
+      #dynamicCategories .dynamic-category { padding: 12px; }
+      #dynamicCategories .dynamic-category-heading { min-height: 0; }
+    }
     .portal-section .section-heading { padding: 0 0 8px; border-bottom: 2px solid #a65a25; }
     .portal-section .section-heading h2 { border-left-color: #a65a25; }
     #publishedNewsList { grid-template-columns: repeat(3,minmax(0,1fr)); }
