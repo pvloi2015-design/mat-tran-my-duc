@@ -1535,7 +1535,53 @@
           }
           if (attachmentBox.children.length) detail.append(attachmentBox);
 
-          const hasMore = body.length > 0 || attachmentBox.children.length > 0;
+         
+const hasMore = body.length > 0 || attachmentBox.children.length > 0;
+
+if (hasMore) {
+  const toggle = makeText(
+    'button',
+    'news-more-btn',
+    'Xem chi tiết'
+  );
+
+  toggle.type = 'button';
+  toggle.setAttribute('aria-expanded', 'false');
+
+  // Mở toàn bài: chuyển nút xuống cuối nội dung.
+  // Thu gọn: đưa nút trở lại dưới phần tóm tắt.
+  const setDetailState = (expanded) => {
+    detail.hidden = !expanded;
+
+    if (expanded) {
+      toggle.textContent = 'Ẩn bớt';
+      detail.append(toggle);
+    } else {
+      toggle.textContent = 'Xem chi tiết';
+      textBox.append(toggle);
+    }
+
+    toggle.setAttribute(
+      'aria-expanded',
+      String(expanded)
+    );
+  };
+
+  toggle.addEventListener('click', () => {
+    setDetailState(detail.hidden);
+  });
+
+  textBox.append(toggle);
+  card.append(detail);
+
+  // Lưu hàm để sử dụng khi chuyển bài viết.
+  card._setNewsDetailState = setDetailState;
+
+} else if (body.length > 0) {
+  detail.hidden = false;
+  card.append(detail);
+}
+
           if (hasMore) {
             const toggle = makeText('button','news-more-btn','Xem chi tiết');
             toggle.type = 'button';
@@ -1593,26 +1639,24 @@
           if (thumbLink) event.preventDefault();
 
           const previousFeatured = featureColumn.querySelector(':scope > .card');
-          if (previousFeatured) {
-            const previousDetail = previousFeatured.querySelector('.news-detail');
-            const previousToggle = previousFeatured.querySelector('.news-more-btn');
-            if (previousDetail) previousDetail.hidden = true;
-            if (previousToggle) {
-              previousToggle.textContent = 'Xem chi tiết';
-              previousToggle.setAttribute('aria-expanded', 'false');
-            }
-            listColumn.insertBefore(previousFeatured, listColumn.firstChild);
-          }
+          
+if (previousFeatured) {
+  if (previousFeatured._setNewsDetailState) {
+    previousFeatured._setNewsDetailState(false);
+  }
 
-          featureColumn.replaceChildren(card);
-          const selectedDetail = card.querySelector('.news-detail');
-          const selectedToggle = card.querySelector('.news-more-btn');
-          if (selectedDetail) selectedDetail.hidden = false;
-          if (selectedToggle) {
-            selectedToggle.textContent = 'Thu gọn';
-            selectedToggle.setAttribute('aria-expanded', 'true');
-          }
-        });
+  listColumn.insertBefore(
+    previousFeatured,
+    listColumn.firstChild
+  );
+}
+
+featureColumn.replaceChildren(card);
+
+if (card._setNewsDetailState) {
+  card._setNewsDetailState(true);
+}
+
 
         // Banner được nạp riêng từ cấu hình quản trị Supabase.
       } catch (error) {
