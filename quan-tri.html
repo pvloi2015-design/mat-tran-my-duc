@@ -28,6 +28,7 @@
 <button data-panel="adminPosts">Quản lý bài viết</button>
 <button data-panel="feedback">Quản lý góp ý</button>
 <button data-panel="events">Lịch hoạt động - Sự kiện</button>
+<button data-panel="agencyInfo">Thông tin cơ quan</button>
 <button data-panel="overview">Tổng quan</button>
 <button type="button" class="feedback-bell" id="feedbackBellBtn" aria-label="Xem góp ý mới">Thông báo <span class="feedback-bell-count" id="feedbackBellCount" hidden>0</span></button>
 </nav>
@@ -49,6 +50,25 @@
 <p class="status" id="eventStatus" role="status"></p>
 </form>
 <div class="table-wrap"><table><thead><tr><th>Thời gian</th><th>Sự kiện</th><th>Đơn vị</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody id="eventsBody"><tr><td colspan="5">Đang tải...</td></tr></tbody></table></div>
+</section>
+<section class="panel" id="agencyInfoPanel" hidden>
+<h2>Quản lý thông tin cơ quan</h2>
+<p class="muted">Chỉ Admin Mặt trận được cập nhật thông tin chính thức. Dữ liệu được lưu trên Supabase và hiển thị trên trang chủ công khai.</p>
+<form id="agencyInfoForm">
+<div class="form-grid">
+<div class="field"><label for="agencyName">Tên cơ quan *</label><input id="agencyName" maxlength="250" required></div>
+<div class="field"><label for="agencyAddress">Địa chỉ trụ sở</label><input id="agencyAddress" maxlength="500"></div>
+<div class="field"><label for="agencyPhone">Số điện thoại</label><input id="agencyPhone" maxlength="50" type="tel"></div>
+<div class="field"><label for="agencyEmail">Email công vụ</label><input id="agencyEmail" maxlength="200" type="email"></div>
+<div class="field"><label for="agencyHours">Thời gian làm việc</label><input id="agencyHours" maxlength="300" placeholder="Ví dụ: Thứ Hai đến thứ Sáu, sáng..."></div>
+<div class="field"><label for="agencyContactPerson">Bộ phận / đầu mối tiếp nhận</label><input id="agencyContactPerson" maxlength="200"></div>
+<div class="field" style="grid-column:1/-1"><label for="agencyMapUrl">Liên kết Google Maps</label><input id="agencyMapUrl" type="url" maxlength="1000" placeholder="https://maps.google.com/..."></div>
+</div>
+<div class="field"><label for="agencyIntro">Giới thiệu cơ quan</label><textarea id="agencyIntro" maxlength="5000" placeholder="Giới thiệu ngắn về cơ quan..."></textarea></div>
+<div class="actions"><button class="btn" type="submit" id="saveAgencyInfoBtn">Lưu thông tin cơ quan</button><button class="btn secondary" type="button" id="reloadAgencyInfoBtn">Tải lại</button></div>
+<p class="status" id="agencyInfoStatus" role="status"></p>
+</form>
+<div class="hint">Thông tin chỉ được công khai sau khi lưu thành công. Không nhập số điện thoại cá nhân nếu chưa được phép công bố.</div>
 </section>
 <section class="panel" id="accountsPanel" hidden>
 <h2>Quản lý tài khoản người dùng</h2>
@@ -152,6 +172,7 @@ async function init(){
   document.getElementById('adminNav').hidden=true;
   document.getElementById('accountsPanel').hidden=true;
   document.getElementById('overviewPanel').hidden=true;
+  document.getElementById('agencyInfoPanel').hidden=true;
   document.getElementById('feedbackPanel').hidden=true;
   document.getElementById('adminPostsPanel').hidden=true;
   document.getElementById('contributorPanel').hidden=true;
@@ -173,6 +194,7 @@ async function init(){
   infoEl.textContent=`Tài khoản: ${user.email||user.id} | Đơn vị: ${orgName} | Vai trò: ${roleNames[profile.role]||profile.role}`;
   if(profile.role==='admin'){
    document.getElementById('adminNav').hidden=false;
+   setupAgencyInfoAdmin();
    document.getElementById('accountsPanel').hidden=false;
    document.getElementById('refreshAdminPostsBtn').addEventListener('click',loadAdminPosts);
    document.getElementById('postOrganization').innerHTML='<option value="">-- Chọn đơn vị --</option>'+organizations.map(o=>`<option value="${safeText(o.id)}">${safeText(o.name)}</option>`).join('');
@@ -768,6 +790,28 @@ document.addEventListener('keydown',e=>{
 });
 
 let eventRows=[];
+function setupAgencyInfoAdmin(){
+ const form=document.getElementById('agencyInfoForm');if(!form||form.dataset.ready)return;form.dataset.ready='1';
+ document.getElementById('reloadAgencyInfoBtn').addEventListener('click',loadAgencyInfoAdmin);
+ form.addEventListener('submit',saveAgencyInfoAdmin);
+ loadAgencyInfoAdmin();
+}
+async function loadAgencyInfoAdmin(){
+ const status=document.getElementById('agencyInfoStatus');status.textContent='Đang tải thông tin...';
+ try{const {data,error}=await client.from('agency_info').select('*').eq('id',1).maybeSingle();if(error)throw error;const d=data||{};
+  document.getElementById('agencyName').value=d.agency_name||'Ủy ban Mặt trận Tổ quốc Việt Nam xã Mỹ Đức';
+  document.getElementById('agencyAddress').value=d.address||'';document.getElementById('agencyPhone').value=d.phone||'';document.getElementById('agencyEmail').value=d.email||'';
+  document.getElementById('agencyHours').value=d.working_hours||'';document.getElementById('agencyContactPerson').value=d.contact_person||'';document.getElementById('agencyMapUrl').value=d.map_url||'';document.getElementById('agencyIntro').value=d.introduction||'';
+  status.textContent=data?'Đã tải thông tin cơ quan.':'Chưa có thông tin được lưu. Bạn có thể nhập và lưu.';
+ }catch(e){status.textContent='Không tải được: '+(e.message||'Kiểm tra bảng agency_info và quyền truy cập.');}
+}
+async function saveAgencyInfoAdmin(e){
+ e.preventDefault();const status=document.getElementById('agencyInfoStatus'),btn=document.getElementById('saveAgencyInfoBtn');
+ const payload={id:1,agency_name:document.getElementById('agencyName').value.trim(),address:document.getElementById('agencyAddress').value.trim()||null,phone:document.getElementById('agencyPhone').value.trim()||null,email:document.getElementById('agencyEmail').value.trim()||null,working_hours:document.getElementById('agencyHours').value.trim()||null,contact_person:document.getElementById('agencyContactPerson').value.trim()||null,map_url:document.getElementById('agencyMapUrl').value.trim()||null,introduction:document.getElementById('agencyIntro').value.trim()||null,updated_at:new Date().toISOString(),updated_by:currentUser.id};
+ try{btn.disabled=true;const {error}=await client.from('agency_info').upsert(payload,{onConflict:'id'});if(error)throw error;status.textContent='Đã lưu thông tin cơ quan. Trang chủ sẽ hiển thị dữ liệu mới khi tải lại.';}
+ catch(err){status.textContent='Không lưu được: '+(err.message||'Kiểm tra quyền Admin và bảng agency_info.');}
+ finally{btn.disabled=false;}
+}
 function setupEvents(){
  const orgSelect=document.getElementById('eventOrganization');
  if(currentProfile?.role==='contributor'){
@@ -933,6 +977,7 @@ document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',
  document.getElementById('overviewPanel').hidden=btn.dataset.panel!=='overview';
  document.getElementById('feedbackPanel').hidden=btn.dataset.panel!=='feedback';
  document.getElementById('eventsPanel').hidden=btn.dataset.panel!=='events';
+ document.getElementById('agencyInfoPanel').hidden=btn.dataset.panel!=='agencyInfo';
  if(btn.dataset.panel==='events')loadEvents();
  if(btn.dataset.panel==='adminPosts')loadAdminPosts();
  if(btn.dataset.panel==='feedback'){
