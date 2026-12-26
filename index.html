@@ -1222,12 +1222,44 @@
           <span class="quick-icon" aria-hidden="true">✉</span>
           <span class="quick-copy"><strong>THÔNG TIN CƠ QUAN</strong><small>Địa chỉ và thông tin liên hệ Mặt trận xã</small></span>
         </a>
-        <a href="#lien-he">
+        <a href="#form-gop-y" data-open-feedback>
           <span class="quick-icon" aria-hidden="true">☏</span>
-          <span class="quick-copy"><strong>GỬI GÓP Ý</strong><small>Thông tin đầu mối tiếp nhận ý kiến</small></span>
+          <span class="quick-copy"><strong>GỬI GÓP Ý</strong><small>Gửi ý kiến trực tiếp đến Mặt trận xã</small></span>
         </a>
       </div>
     </section>
+
+    <dialog class="feedback-dialog" id="feedbackDialog" aria-labelledby="feedbackDialogTitle">
+      <div class="feedback-dialog-head">
+        <div>
+          <span class="feedback-eyebrow">ỦY BAN MẶT TRẬN TỔ QUỐC VIỆT NAM XÃ MỸ ĐỨC</span>
+          <h2 id="feedbackDialogTitle">GỬI Ý KIẾN, GÓP Ý</h2>
+          <p>Ý kiến của quý vị sẽ được chuyển đến bộ phận tiếp nhận của Mặt trận xã.</p>
+        </div>
+        <button type="button" class="feedback-close" data-close-feedback aria-label="Đóng biểu mẫu">×</button>
+      </div>
+      <form id="feedbackForm" class="feedback-form">
+        <label for="feedbackName">Họ và tên <span>(không bắt buộc)</span></label>
+        <input id="feedbackName" name="full_name" type="text" maxlength="150" autocomplete="name" placeholder="Nhập họ và tên">
+
+        <label for="feedbackContact">Số điện thoại hoặc email <span>(không bắt buộc)</span></label>
+        <input id="feedbackContact" name="contact_info" type="text" maxlength="200" autocomplete="email" placeholder="Để Mặt trận liên hệ khi cần">
+
+        <label for="feedbackContent">Nội dung góp ý <strong>*</strong></label>
+        <textarea id="feedbackContent" name="content" rows="6" minlength="5" maxlength="5000" required placeholder="Vui lòng nhập nội dung góp ý (từ 5 đến 5.000 ký tự)"></textarea>
+        <div class="feedback-form-note">Không nhập mật khẩu, mã OTP hoặc thông tin cá nhân nhạy cảm. Quý vị có thể để trống thông tin liên hệ.</div>
+
+        <div class="feedback-honeypot" aria-hidden="true">
+          <label for="feedbackWebsite">Website</label>
+          <input id="feedbackWebsite" name="website" type="text" tabindex="-1" autocomplete="off">
+        </div>
+        <p id="feedbackFormStatus" class="feedback-form-status" role="status" aria-live="polite"></p>
+        <div class="feedback-form-actions">
+          <button type="button" class="feedback-cancel" data-close-feedback>Đóng</button>
+          <button type="submit" class="feedback-submit">Gửi góp ý</button>
+        </div>
+      </form>
+    </dialog>
 
     <section class="section" id="mat-tran">
       <div class="section-heading">
@@ -2874,7 +2906,122 @@ grid-template-columns:
     #publishedNewsList .news-list-column .news-card-text time { font-size: 13px !important; }
     .document-ticker-item { white-space: normal !important; }
   }
+
+/* Biểu mẫu Gửi góp ý */
+.feedback-dialog {
+  width:min(560px,calc(100% - 28px)); max-width:560px; max-height:calc(100% - 32px);
+  padding:0; border:0; border-radius:14px; color:#24313d; background:#fff;
+  box-shadow:0 22px 70px #10203045;
+}
+.feedback-dialog::backdrop { background:#102030a6; backdrop-filter:blur(2px); }
+.feedback-dialog-head { display:flex; justify-content:space-between; gap:16px; padding:24px 26px 16px; border-bottom:1px solid #e7edf0; }
+.feedback-eyebrow { color:#9a2020; font-size:10px; font-weight:800; letter-spacing:.5px; }
+.feedback-dialog-head h2 { margin:7px 0 5px; color:#8d1717; font-size:22px; }
+.feedback-dialog-head p { margin:0; color:#64717c; font-size:13px; line-height:1.5; }
+.feedback-close { flex:0 0 34px; width:34px; height:34px; border:0; border-radius:50%; background:#f1f3f5; color:#39434c; font-size:25px; cursor:pointer; }
+.feedback-form { display:grid; gap:8px; padding:20px 26px 24px; }
+.feedback-form label { margin-top:5px; color:#263746; font-size:13px; font-weight:700; }
+.feedback-form label span { color:#77838c; font-weight:400; }
+.feedback-form label strong { color:#b42318; }
+.feedback-form input, .feedback-form textarea { width:100%; box-sizing:border-box; border:1px solid #cfd8df; border-radius:7px; padding:11px 12px; color:#263746; background:#fff; font:inherit; font-size:14px; outline:none; }
+.feedback-form input:focus, .feedback-form textarea:focus { border-color:#159da5; box-shadow:0 0 0 3px #159da51c; }
+.feedback-form textarea { resize:vertical; min-height:130px; }
+.feedback-form-note { color:#75818a; font-size:11px; line-height:1.5; }
+.feedback-form-status { min-height:18px; margin:4px 0 0; font-size:13px; line-height:1.5; }
+.feedback-form-status.is-error { color:#b42318; }
+.feedback-form-status.is-success { color:#167344; }
+.feedback-form-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:4px; }
+.feedback-form-actions button { border:0; border-radius:7px; padding:11px 18px; font-weight:700; cursor:pointer; }
+.feedback-cancel { color:#344451; background:#edf1f3; }
+.feedback-submit { color:#fff; background:#a51d1d; }
+.feedback-submit:disabled { opacity:.65; cursor:wait; }
+.feedback-honeypot { position:absolute !important; left:-10000px !important; width:1px !important; height:1px !important; overflow:hidden !important; }
+@media (max-width:600px) {
+  .feedback-dialog-head { padding:20px 18px 14px; }
+  .feedback-form { padding:16px 18px 20px; }
+  .feedback-dialog-head h2 { font-size:19px; }
+}
 </style>
+
+
+<script>
+(function setupPublicFeedbackForm() {
+  const dialog = document.getElementById('feedbackDialog');
+  const form = document.getElementById('feedbackForm');
+  if (!dialog || !form) return;
+
+  const status = document.getElementById('feedbackFormStatus');
+  const submit = form.querySelector('[type="submit"]');
+  const openButton = document.querySelector('[data-open-feedback]');
+  const closeButtons = dialog.querySelectorAll('[data-close-feedback]');
+  const showStatus = (message, type) => {
+    status.textContent = message || '';
+    status.className = 'feedback-form-status' + (type ? ' is-' + type : '');
+  };
+
+  openButton?.addEventListener('click', event => {
+    event.preventDefault();
+    showStatus('', '');
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', '');
+    document.getElementById('feedbackName')?.focus();
+  });
+  closeButtons.forEach(button => button.addEventListener('click', () => {
+    if (typeof dialog.close === 'function') dialog.close();
+    else dialog.removeAttribute('open');
+  }));
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog) {
+      if (typeof dialog.close === 'function') dialog.close();
+      else dialog.removeAttribute('open');
+    }
+  });
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const fullName = form.elements.full_name.value.trim();
+    const contactInfo = form.elements.contact_info.value.trim();
+    const content = form.elements.content.value.trim();
+
+    if (form.elements.website.value.trim()) return;
+    if (content.length < 5 || content.length > 5000) {
+      showStatus('Nội dung góp ý cần có từ 5 đến 5.000 ký tự.', 'error');
+      form.elements.content.focus();
+      return;
+    }
+    if (!window.supabase) {
+      showStatus('Chưa kết nối được hệ thống tiếp nhận. Vui lòng thử lại sau.', 'error');
+      return;
+    }
+
+    submit.disabled = true;
+    submit.textContent = 'Đang gửi...';
+    showStatus('Đang chuyển góp ý đến hệ thống...', '');
+    try {
+      const db = window.supabase.createClient(
+        'https://qijfoxuumauvnpdgoxjl.supabase.co',
+        'sb_publishable_w5gO3Y-E6DC2tgZG5Jj6eQ_pjzNIIkJ',
+        { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }
+      );
+      const { error } = await db.from('feedback_messages').insert({
+        full_name: fullName || null,
+        contact_info: contactInfo || null,
+        content
+      });
+      if (error) throw error;
+
+      form.reset();
+      showStatus('Cảm ơn quý vị. Góp ý đã được gửi đến Mặt trận xã.', 'success');
+    } catch (error) {
+      console.error('Không gửi được góp ý:', error);
+      showStatus('Chưa gửi được góp ý. Vui lòng kiểm tra kết nối và thử lại sau.', 'error');
+    } finally {
+      submit.disabled = false;
+      submit.textContent = 'Gửi góp ý';
+    }
+  });
+})();
+</script>
 
 </body>
 </html>
