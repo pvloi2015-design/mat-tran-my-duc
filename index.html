@@ -1536,64 +1536,36 @@
           if (attachmentBox.children.length) detail.append(attachmentBox);
 
          
-const hasMore = body.length > 0 || attachmentBox.children.length > 0;
-
-if (hasMore) {
-  const toggle = makeText(
-    'button',
-    'news-more-btn',
-    'Xem chi tiết'
-  );
-
-  toggle.type = 'button';
-  toggle.setAttribute('aria-expanded', 'false');
-
-  // Mở toàn bài: chuyển nút xuống cuối nội dung.
-  // Thu gọn: đưa nút trở lại dưới phần tóm tắt.
-  const setDetailState = (expanded) => {
-    detail.hidden = !expanded;
-
-    if (expanded) {
-      toggle.textContent = 'Ẩn bớt';
-      detail.append(toggle);
-    } else {
-      toggle.textContent = 'Xem chi tiết';
-      textBox.append(toggle);
-    }
-
-    toggle.setAttribute(
-      'aria-expanded',
-      String(expanded)
-    );
-  };
-
-  toggle.addEventListener('click', () => {
-    setDetailState(detail.hidden);
-  });
-
-  textBox.append(toggle);
-  card.append(detail);
-
-  // Lưu hàm để sử dụng khi chuyển bài viết.
-  card._setNewsDetailState = setDetailState;
-
-} else if (body.length > 0) {
-  detail.hidden = false;
-  card.append(detail);
-}
+          const hasMore = body.length > 0 || attachmentBox.children.length > 0;
 
           if (hasMore) {
-            const toggle = makeText('button','news-more-btn','Xem chi tiết');
+            const toggle = makeText('button', 'news-more-btn', 'Xem chi tiết');
             toggle.type = 'button';
-            toggle.setAttribute('aria-expanded','false');
-            toggle.addEventListener('click',() => {
-              const open = detail.hidden;
-              detail.hidden = !open;
-              toggle.textContent = open ? 'Thu gọn' : 'Xem chi tiết';
-              toggle.setAttribute('aria-expanded',String(open));
+            toggle.setAttribute('aria-expanded', 'false');
+
+            // Khi mở bài, đưa nút xuống cuối toàn bộ nội dung.
+            // Khi thu gọn, đưa nút về ngay sau phần tóm tắt.
+            const setDetailState = (expanded) => {
+              detail.hidden = !expanded;
+
+              if (expanded) {
+                toggle.textContent = 'Ẩn bớt';
+                detail.append(toggle);
+              } else {
+                toggle.textContent = 'Xem chi tiết';
+                textBox.append(toggle);
+              }
+
+              toggle.setAttribute('aria-expanded', String(expanded));
+            };
+
+            toggle.addEventListener('click', () => {
+              setDetailState(detail.hidden);
             });
+
             textBox.append(toggle);
             card.append(detail);
+            card._setNewsDetailState = setDetailState;
           } else if (body.length > 0) {
             detail.hidden = false;
             card.append(detail);
@@ -1639,24 +1611,22 @@ if (hasMore) {
           if (thumbLink) event.preventDefault();
 
           const previousFeatured = featureColumn.querySelector(':scope > .card');
-          
-if (previousFeatured) {
-  if (previousFeatured._setNewsDetailState) {
-    previousFeatured._setNewsDetailState(false);
-  }
 
-  listColumn.insertBefore(
-    previousFeatured,
-    listColumn.firstChild
-  );
-}
+          if (previousFeatured) {
+            // Thu gọn bài đang nổi bật trước khi chuyển nó về danh sách.
+            if (previousFeatured._setNewsDetailState) {
+              previousFeatured._setNewsDetailState(false);
+            }
+            listColumn.insertBefore(previousFeatured, listColumn.firstChild);
+          }
 
-featureColumn.replaceChildren(card);
+          featureColumn.replaceChildren(card);
 
-if (card._setNewsDetailState) {
-  card._setNewsDetailState(true);
-}
-
+          // Bài vừa chọn hiển thị ở khung chính, ở trạng thái thu gọn.
+          if (card._setNewsDetailState) {
+            card._setNewsDetailState(false);
+          }
+        });
 
         // Banner được nạp riêng từ cấu hình quản trị Supabase.
       } catch (error) {
