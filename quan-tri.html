@@ -27,10 +27,29 @@
 <button class="active" data-panel="accounts">Quản lý tài khoản</button>
 <button data-panel="adminPosts">Quản lý bài viết</button>
 <button data-panel="feedback">Quản lý góp ý</button>
+<button data-panel="events">Lịch hoạt động - Sự kiện</button>
 <button data-panel="overview">Tổng quan</button>
 <button type="button" class="feedback-bell" id="feedbackBellBtn" aria-label="Xem góp ý mới">Thông báo <span class="feedback-bell-count" id="feedbackBellCount" hidden>0</span></button>
 </nav>
 <div class="feedback-toast" id="feedbackToast" hidden role="alert" aria-live="assertive"><strong>Góp ý mới từ người dân</strong><span id="feedbackToastText"></span><br><button type="button" id="feedbackToastOpen">Xem góp ý</button></div>
+<section class="panel" id="eventsPanel" hidden>
+<h2>Quản lý lịch hoạt động và sự kiện</h2>
+<p class="muted">Tạo, cập nhật và quản lý lịch hoạt động. Sự kiện của tổ chức thành viên phải được Admin/Editor duyệt trước khi công bố.</p>
+<form id="eventForm">
+<input type="hidden" id="eventId">
+<div class="form-grid">
+<div class="field"><label for="eventTitle">Tên sự kiện *</label><input id="eventTitle" maxlength="250" required></div>
+<div class="field"><label for="eventOrganization">Đơn vị tổ chức *</label><select id="eventOrganization" required><option value="">-- Chọn đơn vị --</option></select></div>
+<div class="field"><label for="eventStart">Thời gian bắt đầu *</label><input id="eventStart" type="datetime-local" required></div>
+<div class="field"><label for="eventEnd">Thời gian kết thúc</label><input id="eventEnd" type="datetime-local"></div>
+<div class="field"><label for="eventLocation">Địa điểm</label><input id="eventLocation" maxlength="300"></div>
+</div>
+<div class="field"><label for="eventDescription">Nội dung / thông tin chi tiết</label><textarea id="eventDescription" maxlength="5000"></textarea></div>
+<div class="actions"><button class="btn" type="submit" id="saveEventBtn">Lưu sự kiện</button><button class="btn secondary" type="button" id="resetEventBtn">Làm mới</button><button class="btn secondary" type="button" id="refreshEventsBtn">Tải lại danh sách</button></div>
+<p class="status" id="eventStatus" role="status"></p>
+</form>
+<div class="table-wrap"><table><thead><tr><th>Thời gian</th><th>Sự kiện</th><th>Đơn vị</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody id="eventsBody"><tr><td colspan="5">Đang tải...</td></tr></tbody></table></div>
+</section>
 <section class="panel" id="accountsPanel" hidden>
 <h2>Quản lý tài khoản người dùng</h2>
 <p class="muted">Quản trị viên có thể xem email, thay đổi vai trò, đơn vị công tác, trạng thái hoạt động và hỗ trợ khôi phục mật khẩu.</p>
@@ -148,6 +167,7 @@ async function init(){
   const {data:orgs,error:orgError}=await client.from('organizations').select('id,name').eq('is_active',true).order('name');
   if(orgError)throw orgError;
   organizations=orgs||[];
+  setupEvents();
   const orgName=organizations.find(o=>o.id===profile.organization_id)?.name||'Đơn vị chưa xác định';
   titleEl.textContent=profile.role==='admin'?'Xin chào, Quản trị viên Mặt trận':profile.role==='editor'?'Xin chào, Biên tập viên':'Xin chào, Cộng tác viên';
   infoEl.textContent=`Tài khoản: ${user.email||user.id} | Đơn vị: ${orgName} | Vai trò: ${roleNames[profile.role]||profile.role}`;
@@ -160,6 +180,7 @@ async function init(){
    setupContributor(true);
    document.getElementById('contributorPanel').hidden=true;
    await loadAccounts();
+   await loadEvents();
    await loadAdminPosts();
    document.getElementById('refreshFeedbackBtn').addEventListener('click',loadFeedback);
    document.getElementById('showFeedbackTrashBtn').addEventListener('click',()=>{
@@ -536,6 +557,7 @@ async function loadAccounts(){
        const box=document.createElement('div');box.className='hint';
        box.innerHTML=`<strong>Mật khẩu tạm (chỉ hiển thị lần này):</strong><br><code>${safeText(out.temporary_password)}</code><br><small>Hãy chuyển riêng cho người dùng qua kênh an toàn.</small>`;
        accountStatus.replaceChildren(box);await loadAccounts();
+   await loadEvents();
      }catch(e){accountStatus.textContent='Không cấp được mật khẩu tạm: '+e.message;}
      finally{tempBtn.disabled=false;}
    });
@@ -553,6 +575,7 @@ async function saveProfile(oldRow,newRole,newOrg,rows,button){
  if(error){accountStatus.textContent='Không cập nhật được: '+error.message;return;}
  accountStatus.textContent='Đã cập nhật vai trò và đơn vị cho tài khoản '+oldRow.id+'.';
  await loadAccounts();
+   await loadEvents();
 }
 async function toggleProfile(row,rows,button){
  if(row.id===currentUser.id){alert('Không thể tự khóa tài khoản đang đăng nhập.');return;}
@@ -565,6 +588,7 @@ async function toggleProfile(row,rows,button){
  if(error){accountStatus.textContent='Không cập nhật được: '+error.message;return;}
  accountStatus.textContent=next?'Đã mở khóa tài khoản.':'Đã khóa tài khoản. Dữ liệu và lịch sử vẫn được giữ lại.';
  await loadAccounts();
+   await loadEvents();
 }
 let feedbackRows=[];
 let feedbackView="active";
@@ -716,12 +740,170 @@ document.getElementById('feedbackHistoryModal').addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&!document.getElementById('feedbackHistoryModal').hidden)closeFeedbackHistory();
 });
+
+let eventRows=[];
+function setupEvents(){
+ const orgSelect=document.getElementById('eventOrganization');
+ if(currentProfile?.role==='contributor'){
+  const own=organizations.filter(o=>o.id===currentProfile.organization_id);
+  orgSelect.innerHTML=own.map(o=>`<option value="${safeText(o.id)}">${safeText(o.name)}</option>`).join('');
+  orgSelect.value=currentProfile.organization_id||'';
+  orgSelect.disabled=true;
+ }else{
+  orgSelect.innerHTML='<option value="">-- Chọn đơn vị --</option>'+organizations.map(o=>`<option value="${safeText(o.id)}">${safeText(o.name)}</option>`).join('');
+ }
+ document.getElementById('eventForm').addEventListener('submit',saveEvent);
+ document.getElementById('resetEventBtn').addEventListener('click',resetEventForm);
+ document.getElementById('refreshEventsBtn').addEventListener('click',loadEvents);
+}
+function eventDateInput(v){if(!v)return '';const d=new Date(v);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);}
+function eventDateText(v){return v?new Date(v).toLocaleString('vi-VN',{dateStyle:'short',timeStyle:'short'}):'Chưa xác định';}
+function eventStatusText(s){return ({draft:'Bản nháp',pending:'Chờ duyệt',published:'Đã công bố'})[s]||s;}
+function resetEventForm(){
+ document.getElementById('eventForm').reset();document.getElementById('eventId').value='';
+ if(currentProfile?.role==='contributor')document.getElementById('eventOrganization').value=currentProfile.organization_id||'';
+ document.getElementById('saveEventBtn').textContent='Lưu sự kiện';
+}
+async function loadEvents(){
+ const body=document.getElementById('eventsBody');if(!body)return;
+ body.innerHTML='<tr><td colspan="5">Đang tải...</td></tr>';
+ try{
+  let q=client.from('events').select('id,organization_id,title,description,location,start_time,end_time,status,created_by').order('start_time',{ascending:true});
+  if(currentProfile?.role==='contributor')q=q.eq('organization_id',currentProfile.organization_id);
+  const {data,error}=await q;if(error)throw error;eventRows=data||[];
+  const names=new Map(organizations.map(o=>[o.id,o.name]));
+  body.innerHTML='';
+  if(!eventRows.length){body.innerHTML='<tr><td colspan="5">Chưa có sự kiện.</td></tr>';return;}
+  eventRows.forEach(ev=>{
+   const tr=document.createElement('tr');
+   const canEdit=currentProfile?.role!=='contributor'||ev.created_by===currentUser.id;
+   tr.innerHTML=`<td>${safeText(eventDateText(ev.start_time))}</td><td><strong>${safeText(ev.title)}</strong><br><small>${safeText(ev.location||'Chưa cập nhật địa điểm')}</small></td><td>${safeText(names.get(ev.organization_id)||'Chưa xác định')}</td><td>${safeText(eventStatusText(ev.status))}</td><td><div class="actions">${canEdit?'<button class="btn secondary editEventBtn" type="button">Sửa</button>':''}${currentProfile?.role!=='contributor'&&ev.status!=='published'?'<button class="btn publishEventBtn" type="button">Công bố</button>':''}${currentProfile?.role!=='contributor'&&ev.status==='published'?'<button class="btn secondary hideEventBtn" type="button">Ẩn</button>':''}${canEdit&&(currentProfile?.role!=='contributor'||ev.status==='draft')?'<button class="btn danger deleteEventBtn" type="button">Xóa</button>':''}</div></td>`;
+   tr.querySelector('.editEventBtn')?.addEventListener('click',()=>editEvent(ev));
+   tr.querySelector('.publishEventBtn')?.addEventListener('click',()=>changeEventStatus(ev,'published'));
+   tr.querySelector('.hideEventBtn')?.addEventListener('click',()=>changeEventStatus(ev,'draft'));
+   tr.querySelector('.deleteEventBtn')?.addEventListener('click',()=>deleteEvent(ev));
+   body.append(tr);
+  });
+ }catch(e){body.innerHTML='<tr><td colspan="5">Không tải được danh sách sự kiện.</td></tr>';document.getElementById('eventStatus').textContent='Lỗi: '+(e.message||'Không xác định');}
+}
+async function saveEvent(e){
+ e.preventDefault();const status=document.getElementById('eventStatus');const id=document.getElementById('eventId').value;
+ const start=document.getElementById('eventStart').value,end=document.getElementById('eventEnd').value;
+ if(end&&new Date(end)<new Date(start)){status.textContent='Thời gian kết thúc phải sau thời gian bắt đầu.';return;}
+ const payload={organization_id:document.getElementById('eventOrganization').value,title:document.getElementById('eventTitle').value.trim(),description:document.getElementById('eventDescription').value.trim()||null,location:document.getElementById('eventLocation').value.trim()||null,start_time:new Date(start).toISOString(),end_time:end?new Date(end).toISOString():null,updated_at:new Date().toISOString()};
+ if(!id){payload.created_by=currentUser.id;payload.status=currentProfile.role==='contributor'?'pending':'published';}
+ try{
+  document.getElementById('saveEventBtn').disabled=true;
+  const result=id?await client.from('events').update(payload).eq('id',id):await client.from('events').insert(payload);
+  if(result.error)throw result.error;
+  status.textContent=id?'Đã cập nhật sự kiện.':'Đã lưu sự kiện.';
+  resetEventForm();await loadEvents();
+ }catch(err){status.textContent='Không lưu được: '+(err.message||'Lỗi không xác định');}
+ finally{document.getElementById('saveEventBtn').disabled=false;}
+}
+function editEvent(ev){
+ document.getElementById('eventId').value=ev.id;document.getElementById('eventTitle').value=ev.title||'';
+ document.getElementById('eventOrganization').value=ev.organization_id||'';
+ document.getElementById('eventStart').value=eventDateInput(ev.start_time);document.getElementById('eventEnd').value=eventDateInput(ev.end_time);
+ document.getElementById('eventLocation').value=ev.location||'';document.getElementById('eventDescription').value=ev.description||'';
+ document.getElementById('saveEventBtn').textContent='Cập nhật sự kiện';document.getElementById('eventForm').scrollIntoView({behavior:'smooth'});
+}
+async function changeEventStatus(ev,next){
+ try{const {error}=await client.from('events').update({status:next,updated_at:new Date().toISOString()}).eq('id',ev.id);if(error)throw error;await loadEvents();}
+ catch(e){document.getElementById('eventStatus').textContent='Không cập nhật được: '+e.message;}
+}
+async function deleteEvent(ev){
+ if(!confirm('Bạn có chắc muốn xóa sự kiện này?'))return;
+ try{const {error}=await client.from('events').delete().eq('id',ev.id);if(error)throw error;await loadEvents();}
+ catch(e){document.getElementById('eventStatus').textContent='Không xóa được: '+e.message;}
+}
+
 document.querySelectorAll('.nav button').forEach(btn=>btn.addEventListener('click',()=>{
- document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b===btn));
+ 
+let eventRows=[];
+function setupEvents(){
+ const orgSelect=document.getElementById('eventOrganization');
+ if(currentProfile?.role==='contributor'){
+  const own=organizations.filter(o=>o.id===currentProfile.organization_id);
+  orgSelect.innerHTML=own.map(o=>`<option value="${safeText(o.id)}">${safeText(o.name)}</option>`).join('');
+  orgSelect.value=currentProfile.organization_id||'';
+  orgSelect.disabled=true;
+ }else{
+  orgSelect.innerHTML='<option value="">-- Chọn đơn vị --</option>'+organizations.map(o=>`<option value="${safeText(o.id)}">${safeText(o.name)}</option>`).join('');
+ }
+ document.getElementById('eventForm').addEventListener('submit',saveEvent);
+ document.getElementById('resetEventBtn').addEventListener('click',resetEventForm);
+ document.getElementById('refreshEventsBtn').addEventListener('click',loadEvents);
+}
+function eventDateInput(v){if(!v)return '';const d=new Date(v);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);}
+function eventDateText(v){return v?new Date(v).toLocaleString('vi-VN',{dateStyle:'short',timeStyle:'short'}):'Chưa xác định';}
+function eventStatusText(s){return ({draft:'Bản nháp',pending:'Chờ duyệt',published:'Đã công bố'})[s]||s;}
+function resetEventForm(){
+ document.getElementById('eventForm').reset();document.getElementById('eventId').value='';
+ if(currentProfile?.role==='contributor')document.getElementById('eventOrganization').value=currentProfile.organization_id||'';
+ document.getElementById('saveEventBtn').textContent='Lưu sự kiện';
+}
+async function loadEvents(){
+ const body=document.getElementById('eventsBody');if(!body)return;
+ body.innerHTML='<tr><td colspan="5">Đang tải...</td></tr>';
+ try{
+  let q=client.from('events').select('id,organization_id,title,description,location,start_time,end_time,status,created_by').order('start_time',{ascending:true});
+  if(currentProfile?.role==='contributor')q=q.eq('organization_id',currentProfile.organization_id);
+  const {data,error}=await q;if(error)throw error;eventRows=data||[];
+  const names=new Map(organizations.map(o=>[o.id,o.name]));
+  body.innerHTML='';
+  if(!eventRows.length){body.innerHTML='<tr><td colspan="5">Chưa có sự kiện.</td></tr>';return;}
+  eventRows.forEach(ev=>{
+   const tr=document.createElement('tr');
+   const canEdit=currentProfile?.role!=='contributor'||ev.created_by===currentUser.id;
+   tr.innerHTML=`<td>${safeText(eventDateText(ev.start_time))}</td><td><strong>${safeText(ev.title)}</strong><br><small>${safeText(ev.location||'Chưa cập nhật địa điểm')}</small></td><td>${safeText(names.get(ev.organization_id)||'Chưa xác định')}</td><td>${safeText(eventStatusText(ev.status))}</td><td><div class="actions">${canEdit?'<button class="btn secondary editEventBtn" type="button">Sửa</button>':''}${currentProfile?.role!=='contributor'&&ev.status!=='published'?'<button class="btn publishEventBtn" type="button">Công bố</button>':''}${currentProfile?.role!=='contributor'&&ev.status==='published'?'<button class="btn secondary hideEventBtn" type="button">Ẩn</button>':''}${canEdit&&(currentProfile?.role!=='contributor'||ev.status==='draft')?'<button class="btn danger deleteEventBtn" type="button">Xóa</button>':''}</div></td>`;
+   tr.querySelector('.editEventBtn')?.addEventListener('click',()=>editEvent(ev));
+   tr.querySelector('.publishEventBtn')?.addEventListener('click',()=>changeEventStatus(ev,'published'));
+   tr.querySelector('.hideEventBtn')?.addEventListener('click',()=>changeEventStatus(ev,'draft'));
+   tr.querySelector('.deleteEventBtn')?.addEventListener('click',()=>deleteEvent(ev));
+   body.append(tr);
+  });
+ }catch(e){body.innerHTML='<tr><td colspan="5">Không tải được danh sách sự kiện.</td></tr>';document.getElementById('eventStatus').textContent='Lỗi: '+(e.message||'Không xác định');}
+}
+async function saveEvent(e){
+ e.preventDefault();const status=document.getElementById('eventStatus');const id=document.getElementById('eventId').value;
+ const start=document.getElementById('eventStart').value,end=document.getElementById('eventEnd').value;
+ if(end&&new Date(end)<new Date(start)){status.textContent='Thời gian kết thúc phải sau thời gian bắt đầu.';return;}
+ const payload={organization_id:document.getElementById('eventOrganization').value,title:document.getElementById('eventTitle').value.trim(),description:document.getElementById('eventDescription').value.trim()||null,location:document.getElementById('eventLocation').value.trim()||null,start_time:new Date(start).toISOString(),end_time:end?new Date(end).toISOString():null,updated_at:new Date().toISOString()};
+ if(!id){payload.created_by=currentUser.id;payload.status=currentProfile.role==='contributor'?'pending':'published';}
+ try{
+  document.getElementById('saveEventBtn').disabled=true;
+  const result=id?await client.from('events').update(payload).eq('id',id):await client.from('events').insert(payload);
+  if(result.error)throw result.error;
+  status.textContent=id?'Đã cập nhật sự kiện.':'Đã lưu sự kiện.';
+  resetEventForm();await loadEvents();
+ }catch(err){status.textContent='Không lưu được: '+(err.message||'Lỗi không xác định');}
+ finally{document.getElementById('saveEventBtn').disabled=false;}
+}
+function editEvent(ev){
+ document.getElementById('eventId').value=ev.id;document.getElementById('eventTitle').value=ev.title||'';
+ document.getElementById('eventOrganization').value=ev.organization_id||'';
+ document.getElementById('eventStart').value=eventDateInput(ev.start_time);document.getElementById('eventEnd').value=eventDateInput(ev.end_time);
+ document.getElementById('eventLocation').value=ev.location||'';document.getElementById('eventDescription').value=ev.description||'';
+ document.getElementById('saveEventBtn').textContent='Cập nhật sự kiện';document.getElementById('eventForm').scrollIntoView({behavior:'smooth'});
+}
+async function changeEventStatus(ev,next){
+ try{const {error}=await client.from('events').update({status:next,updated_at:new Date().toISOString()}).eq('id',ev.id);if(error)throw error;await loadEvents();}
+ catch(e){document.getElementById('eventStatus').textContent='Không cập nhật được: '+e.message;}
+}
+async function deleteEvent(ev){
+ if(!confirm('Bạn có chắc muốn xóa sự kiện này?'))return;
+ try{const {error}=await client.from('events').delete().eq('id',ev.id);if(error)throw error;await loadEvents();}
+ catch(e){document.getElementById('eventStatus').textContent='Không xóa được: '+e.message;}
+}
+
+document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b===btn));
  document.getElementById('accountsPanel').hidden=btn.dataset.panel!=='accounts';
  document.getElementById('adminPostsPanel').hidden=btn.dataset.panel!=='adminPosts';
  document.getElementById('overviewPanel').hidden=btn.dataset.panel!=='overview';
  document.getElementById('feedbackPanel').hidden=btn.dataset.panel!=='feedback';
+ document.getElementById('eventsPanel').hidden=btn.dataset.panel!=='events';
+ if(btn.dataset.panel==='events')loadEvents();
  if(btn.dataset.panel==='adminPosts')loadAdminPosts();
  if(btn.dataset.panel==='feedback'){
   feedbackView='active';
