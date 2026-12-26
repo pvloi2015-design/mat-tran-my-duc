@@ -2524,5 +2524,79 @@
 }
 </style>
 
+
+
+<style id="readability-typography-update">
+/* Nâng cỡ chữ toàn trang để dễ đọc hơn; chỉ thay đổi trình bày, không đổi chức năng. */
+body { font-size: 16px; line-height: 1.65; }
+.topline { font-size: 13px; line-height: 1.5; }
+.nav-inner a { font-size: 14px; }
+.ticker-label { font-size: 13px; }
+.ticker-track span { font-size: 14px; }
+
+/* Khu vực tin tức nổi bật */
+.portal-section .section-heading h2,
+.section-heading h2 { font-size: 21px; line-height: 1.35; }
+#publishedNewsList .news-feature-column .news-card-text h3 {
+  font-size: clamp(21px, 1.65vw, 25px) !important;
+  line-height: 1.42 !important;
+}
+#publishedNewsList .news-list-column .news-card-text h3 {
+  font-size: 16px !important;
+  line-height: 1.45 !important;
+}
+#publishedNewsList .card p,
+#publishedNewsList .news-full,
+#publishedNewsList .news-detail,
+#publishedNewsList .news-card-text p { font-size: 15px; line-height: 1.6; }
+#publishedNewsList .tag { font-size: 12px !important; line-height: 1.4; }
+#publishedNewsList .news-file { font-size: 14px; }
+#publishedNewsList .news-attachment-note { font-size: 13px; }
+#publishedNewsList .news-more-btn,
+#publishedNewsList .card-link { font-size: 14px !important; }
+
+/* Cột văn bản và video */
+.portal-sidebox h3 { font-size: 17px; line-height: 1.4; }
+.portal-sidebox p,
+.portal-sidebox a { font-size: 14px; line-height: 1.55; }
+.portal-video-teaser .portal-video-teaser-title { font-size: 15px; line-height: 1.5; }
+.portal-video-teaser .portal-video-teaser-meta { font-size: 13px; }
+.portal-video-teaser .portal-video-teaser-empty { font-size: 14px; }
+
+/* Các khu vực nội dung còn lại */
+.hero p, .card p, .org-card p { font-size: 15px; line-height: 1.6; }
+.card h3, .org-card h3, .media-card h3, .contact-card h3 { font-size: 17px; line-height: 1.45; }
+.org-code { font-size: 12px; }
+.org-summary-title { font-size: 15px; }
+.org-count { font-size: 13px; }
+.document-title { font-size: 15px; }
+.document-meta { font-size: 13px; }
+.document-open { font-size: 14px; }
+.document-state { font-size: 14px; }
+.homepage-video-item strong { font-size: 14px; line-height: 1.5; }
+.homepage-video-item small,
+.homepage-video-state,
+#homepageVideoMeta,
+#homepageVideoDescription { font-size: 13px; line-height: 1.5; }
+#homepageVideoTitle { font-size: 17px; }
+.quick-access .quick-copy strong { font-size: 16px; }
+.quick-access .quick-copy small { font-size: 13px; }
+
+/* Không để chữ nhỏ trên thiết bị di động */
+@media (max-width: 650px) {
+  body { font-size: 15px; }
+  .nav-inner a { font-size: 13px; }
+  .ticker-label, .ticker-track span { font-size: 12px; }
+  .portal-section .section-heading h2, .section-heading h2 { font-size: 19px; }
+  #publishedNewsList .news-feature-column .news-card-text h3 { font-size: 20px !important; }
+  #publishedNewsList .news-list-column .news-card-text h3 { font-size: 15px !important; }
+  #publishedNewsList .card p,
+  #publishedNewsList .news-full,
+  #publishedNewsList .news-detail { font-size: 14px; }
+  .portal-sidebox h3 { font-size: 16px; }
+  .portal-sidebox p, .portal-sidebox a { font-size: 14px; }
+}
+</style>
+
 </body>
 </html>
