@@ -1253,7 +1253,7 @@
           <span class="quick-icon" aria-hidden="true">▦</span>
           <span class="quick-copy"><strong>LỊCH HOẠT ĐỘNG VÀ SỰ KIỆN</strong><small>Theo dõi lịch công tác, hội nghị và phong trào</small></span>
         </a>
-        <a href="#lien-he">
+        <a href="#lien-he" data-open-agency-info>
           <span class="quick-icon" aria-hidden="true">✉</span>
           <span class="quick-copy"><strong>THÔNG TIN CƠ QUAN</strong><small>Địa chỉ và thông tin liên hệ Mặt trận xã</small></span>
         </a>
@@ -1453,18 +1453,23 @@
       <div class="cards">
         <article class="card contact-card">
           <h3>Đơn vị</h3>
-          <p>Ủy ban Mặt trận Tổ quốc Việt Nam xã Mỹ Đức</p>
+          <p id="publicAgencyName">Ủy ban Mặt trận Tổ quốc Việt Nam xã Mỹ Đức</p>
         </article>
         <article class="card contact-card">
           <h3>Địa chỉ</h3>
-          <p>Trụ sở cơ quan xã Mỹ Đức</p>
+          <p id="publicAgencyAddress">Trụ sở cơ quan xã Mỹ Đức</p>
         </article>
         <article class="card contact-card">
           <h3>Thông tin điện tử</h3>
-          <p>Thông tin liên hệ và đầu mối tiếp nhận ý kiến sẽ được cập nhật.</p>
+          <p id="publicAgencyContact">Thông tin liên hệ và đầu mối tiếp nhận ý kiến sẽ được cập nhật.</p>
         </article>
       </div>
     </section>
+    <dialog id="agencyInfoDialog" class="event-detail-dialog" aria-labelledby="agencyInfoTitle">
+      <div class="event-detail-head"><h2 id="agencyInfoTitle">Thông tin cơ quan</h2><button type="button" class="event-detail-close" id="closeAgencyInfo" aria-label="Đóng">×</button></div>
+      <div id="agencyInfoSummary" class="event-detail-content"><p>Đang tải thông tin cơ quan...</p></div>
+      <div style="padding:0 22px 20px"><a class="btn" href="./thong-tin-co-quan.html" style="display:inline-block;text-decoration:none">Xem thông tin đầy đủ ›</a></div>
+    </dialog>
   </main>
 
   <footer class="site-footer">
@@ -3103,6 +3108,32 @@ grid-template-columns:
 .event-detail-description p{margin-top:8px}
 @media(max-width:600px){.event-public-list{grid-template-columns:1fr}.event-detail-head h2{font-size:17px}.event-detail-content{padding:16px}}
 </style>
+
+
+<script>
+(async function agencyInfoPublic(){
+ const url='https://qijfoxuumauvnpdgoxjl.supabase.co';
+ const key='sb_publishable_w5gO3Y-E6DC2tgZG5Jj6eQ_pjzNIIkJ';
+ const dialog=document.getElementById('agencyInfoDialog');
+ const summary=document.getElementById('agencyInfoSummary');
+ const close=document.getElementById('closeAgencyInfo');
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ let info={};
+ function apply(){
+  const name=info.agency_name||'Ủy ban Mặt trận Tổ quốc Việt Nam xã Mỹ Đức';
+  const address=info.address||'Trụ sở cơ quan xã Mỹ Đức';
+  const contact=[info.phone?`Điện thoại: ${esc(info.phone)}`:'',info.email?`Email: ${esc(info.email)}`:''].filter(Boolean).join(' · ')||'Thông tin liên hệ và đầu mối tiếp nhận ý kiến sẽ được cập nhật.';
+  document.getElementById('publicAgencyName').textContent=name;
+  document.getElementById('publicAgencyAddress').textContent=address;
+  document.getElementById('publicAgencyContact').textContent=contact;
+  const rows=[['Địa chỉ',address],['Điện thoại',info.phone||'Đang cập nhật'],['Email',info.email||'Đang cập nhật'],['Thời gian làm việc',info.working_hours||'Đang cập nhật'],['Bộ phận tiếp nhận',info.contact_person||'Đang cập nhật'],['Thông tin giới thiệu',info.introduction||'']];
+  summary.innerHTML=(info.introduction?`<p>${esc(info.introduction)}</p>`:'')+rows.filter(x=>x[1]).map(x=>`<p><strong>${esc(x[0])}:</strong> ${esc(x[1])}</p>`).join('')+(info.map_url?`<p><a href="${esc(info.map_url)}" target="_blank" rel="noopener">Xem vị trí trên bản đồ ›</a></p>`:'');
+ }
+ try{const db=window.supabase.createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});const {data,error}=await db.from('agency_info').select('agency_name,address,phone,email,working_hours,contact_person,introduction,map_url').eq('id',1).maybeSingle();if(error)throw error;info=data||{};apply();}catch(e){console.warn('Chưa tải được thông tin cơ quan:',e);apply();}
+ document.querySelectorAll('[data-open-agency-info]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();if(dialog?.showModal)dialog.showModal();else location.hash='lien-he';}));
+ close?.addEventListener('click',()=>dialog.close());dialog?.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
+})();
+</script>
 
 </body>
 </html>
