@@ -3126,7 +3126,7 @@ grid-template-columns:
   document.getElementById('publicAgencyName').textContent=name;
   document.getElementById('publicAgencyAddress').textContent=address;
   document.getElementById('publicAgencyContact').textContent=contact;
-  const rows=[['Địa chỉ',address],['Điện thoại',info.phone||'Đang cập nhật'],['Email',info.email||'Đang cập nhật'],['Thời gian làm việc',info.working_hours||'Đang cập nhật'],['Bộ phận tiếp nhận',info.contact_person||'Đang cập nhật'],['Thông tin giới thiệu',info.introduction||'']];
+  const rows=[['Địa chỉ',address],['Điện thoại',info.phone||'Đang cập nhật'],['Email',info.email||'Đang cập nhật'],['Thời gian làm việc',info.working_hours||'Đang cập nhật'],['Bộ phận tiếp nhận',info.contact_person||'Đang cập nhật']];
   summary.innerHTML=(info.introduction?`<p>${esc(info.introduction)}</p>`:'')+rows.filter(x=>x[1]).map(x=>`<p><strong>${esc(x[0])}:</strong> ${esc(x[1])}</p>`).join('')+(info.map_url?`<p><a href="${esc(info.map_url)}" target="_blank" rel="noopener">Xem vị trí trên bản đồ ›</a></p>`:'');
  }
  try{const db=window.supabase.createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});const {data,error}=await db.from('agency_info').select('agency_name,address,phone,email,working_hours,contact_person,introduction,map_url').eq('id',1).maybeSingle();if(error)throw error;info=data||{};apply();}catch(e){console.warn('Chưa tải được thông tin cơ quan:',e);apply();}
