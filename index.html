@@ -1550,6 +1550,9 @@
             // Khi thu gọn, đưa nút về ngay sau phần tóm tắt.
             const setDetailState = (expanded) => {
               detail.hidden = !expanded;
+              // Phần tóm tắt thường đã nằm trong nội dung đầy đủ của bài viết.
+              // Ẩn tóm tắt khi mở bài để không hiển thị cùng một đoạn văn hai lần.
+              excerpt.hidden = expanded;
 
               if (expanded) {
                 toggle.textContent = 'Ẩn bớt';
