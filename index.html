@@ -3030,5 +3030,34 @@ grid-template-columns:
   });
 })();
 </script>
+
+<script>
+(async function loadPublicEvents(){
+ const host=document.querySelector('#su-kien .wide-card');
+ if(!host||!window.supabase)return;
+ const db=window.supabase.createClient('https://qijfoxuumauvnpdgoxjl.supabase.co','sb_publishable_w5gO3Y-E6DC2tgZG5Jj6eQ_pjzNIIkJ',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+ const fmt=v=>v?new Date(v).toLocaleString('vi-VN',{dateStyle:'full',timeStyle:'short'}):'Thời gian đang cập nhật';
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ try{
+  const {data,error}=await db.from('events').select('id,title,description,location,start_time,end_time,organization_id').eq('status','published').gte('start_time',new Date(Date.now()-86400000).toISOString()).order('start_time',{ascending:true}).limit(12);
+  if(error)throw error;
+  if(!data?.length){host.innerHTML='<p>Hiện chưa có sự kiện được công bố. Thông tin lịch hoạt động sẽ được cập nhật tại đây.</p>';return;}
+  const ids=[...new Set(data.map(x=>x.organization_id).filter(Boolean))];
+  let orgs=[];
+  if(ids.length){const r=await db.from('organizations').select('id,name').in('id',ids);if(!r.error)orgs=r.data||[];}
+  const names=new Map(orgs.map(o=>[o.id,o.name]));
+  host.innerHTML='<div class="event-public-list">'+data.map(ev=>`<article class="event-public-card"><div class="event-public-date">${esc(fmt(ev.start_time))}</div><h3>${esc(ev.title)}</h3><p><strong>Địa điểm:</strong> ${esc(ev.location||'Đang cập nhật')}</p><p><strong>Đơn vị:</strong> ${esc(names.get(ev.organization_id)||'Mặt trận xã Mỹ Đức')}</p>${ev.description?`<p class="event-public-description">${esc(ev.description)}</p>`:''}</article>`).join('')+'</div>';
+ }catch(e){console.error('Không tải được lịch sự kiện:',e);host.innerHTML='<p>Chưa thể tải lịch hoạt động. Vui lòng thử lại sau.</p>';}
+})();
+</script>
+<style>
+.event-public-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.event-public-card{background:#fff;border:1px solid #e5e9ef;border-left:4px solid #a90000;border-radius:9px;padding:16px;box-shadow:0 2px 8px #00000008}
+.event-public-card h3{margin:8px 0;color:#8f1111;font-size:18px}
+.event-public-card p{margin:6px 0;line-height:1.55}
+.event-public-date{font-weight:700;color:#73520b;font-size:13px}
+.event-public-description{white-space:pre-wrap}
+</style>
+
 </body>
 </html>
