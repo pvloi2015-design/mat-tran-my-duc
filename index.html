@@ -1301,25 +1301,8 @@
         <h2>HOẠT ĐỘNG MẶT TRẬN</h2>
         <a class="more" href="#van-ban">Xem tất cả ›</a>
       </div>
-      <div class="cards">
-        <article class="card feature-card">
-          <span class="tag">TIN NỔI BẬT</span>
-          <h3>Chung sức xây dựng khối đại đoàn kết toàn dân tộc</h3>
-          <p>Phát huy sức mạnh cộng đồng, nâng cao đời sống vật chất và tinh thần của Nhân dân.</p>
-          <a class="card-link" href="#to-chuc">Tìm hiểu hoạt động ›</a>
-        </article>
-        <article class="card">
-          <span class="tag">AN SINH XÃ HỘI</span>
-          <h3>Chăm lo hộ nghèo và gia đình khó khăn</h3>
-          <p>Thông tin hoạt động vận động, hỗ trợ và chăm lo đời sống Nhân dân.</p>
-          <a class="card-link" href="#su-kien">Xem chi tiết ›</a>
-        </article>
-        <article class="card">
-          <span class="tag">GIÁM SÁT - PHẢN BIỆN</span>
-          <h3>Phát huy vai trò giám sát và phản biện xã hội</h3>
-          <p>Tham gia xây dựng Đảng, chính quyền và phát huy quyền làm chủ của Nhân dân.</p>
-          <a class="card-link" href="#van-ban">Xem chi tiết ›</a>
-        </article>
+      <div id="dynamicCategories" class="dynamic-categories" aria-live="polite">
+        <p class="category-loading">Đang tải chuyên mục và tin bài...</p>
       </div>
     </section>
 
@@ -3134,6 +3117,103 @@ grid-template-columns:
  close?.addEventListener('click',()=>dialog.close());dialog?.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
 })();
 </script>
+
+
+  <script>
+    // Tải chuyên mục đang hoạt động và các bài viết đã xuất bản theo từng chuyên mục.
+    (async function loadDynamicCategories() {
+      const host = document.getElementById('dynamicCategories');
+      if (!host || !window.supabase) return;
+
+      const SUPABASE_URL = 'https://qijfoxuumauvnpdgoxjl.supabase.co';
+      const SUPABASE_ANON_KEY = 'sb_publishable_w5gO3Y-E6DC2tgZG5Jj6eQ_pjzNIIkJ';
+      const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+      const make = (tag, className, value) => {
+        const element = document.createElement(tag);
+        if (className) element.className = className;
+        if (value !== undefined && value !== null) element.textContent = value;
+        return element;
+      };
+
+      try {
+        const { data: categories, error: categoryError } = await db
+          .from('categories')
+          .select('id,name,slug,description,sort_order,is_active')
+          .eq('is_active', true)
+          .order('sort_order', { ascending: true })
+          .order('name', { ascending: true });
+
+        if (categoryError) throw categoryError;
+
+        if (!categories || categories.length === 0) {
+          host.replaceChildren(make('p', 'category-empty', 'Hiện chưa có chuyên mục hoạt động.'));
+          return;
+        }
+
+        const categoryIds = categories.map(category => category.id);
+        const { data: posts, error: postsError } = await db
+          .from('posts')
+          .select('id,category_id,title,summary,published_at,created_at')
+          .eq('status', 'published')
+          .in('category_id', categoryIds)
+          .order('published_at', { ascending: false, nullsFirst: false })
+          .order('created_at', { ascending: false });
+
+        if (postsError) throw postsError;
+
+        const postsByCategory = new Map();
+        for (const post of (posts || [])) {
+          if (!postsByCategory.has(post.category_id)) postsByCategory.set(post.category_id, []);
+          postsByCategory.get(post.category_id).push(post);
+        }
+
+        const fragment = document.createDocumentFragment();
+        for (const category of categories) {
+          const section = make('section', 'dynamic-category');
+          const heading = make('div', 'dynamic-category-heading');
+          heading.append(make('h3', '', category.name || 'Chuyên mục'));
+
+          const more = make('a', '', 'Xem tất cả ›');
+          more.href = '#publishedNewsList';
+          heading.append(more);
+          section.append(heading);
+
+          const cards = make('div', 'dynamic-category-cards');
+          const categoryPosts = postsByCategory.get(category.id) || [];
+
+          if (!categoryPosts.length) {
+            cards.append(make('p', 'category-empty', 'Chuyên mục này hiện chưa có bài viết được xuất bản.'));
+          } else {
+            for (const post of categoryPosts) {
+              const card = make('article', 'card dynamic-category-card');
+              card.append(make('span', 'tag', category.name || 'Hoạt động'));
+              card.append(make('h4', '', post.title || 'Tin hoạt động'));
+              if (post.summary) card.append(make('p', '', post.summary));
+
+              const dateValue = post.published_at || post.created_at;
+              if (dateValue) {
+                const date = new Date(dateValue);
+                if (!Number.isNaN(date.getTime())) {
+                  card.append(make('p', 'dynamic-category-date', date.toLocaleDateString('vi-VN')));
+                }
+              }
+              cards.append(card);
+            }
+          }
+
+          section.append(cards);
+          fragment.append(section);
+        }
+
+        host.replaceChildren(fragment);
+      } catch (error) {
+        console.error('Không tải được chuyên mục và bài viết:', error);
+        host.replaceChildren(make('p', 'category-empty',
+          'Chưa thể tải chuyên mục và tin bài. Vui lòng thử tải lại trang sau.'));
+      }
+    })();
+  </script>
 
 </body>
 </html>
